@@ -29,7 +29,7 @@ export class Overlays {
     return el;
   }
 
-  alert(message: string, title = 'OS') {
+  alert(message: string, title = 'Oriel') {
     this.dialog({
       title,
       message,

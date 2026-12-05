@@ -1,6 +1,6 @@
 # OSL — 脚本语言
 
-OSL（Origin Software Language）是这套桌面自己使用的语言。外壳、每个内置应用
+OSL（Oriel Software Language）是这套桌面自己使用的语言。外壳、每个内置应用
 和你写的脚本都跑在同一个解释器上：一门缩进式、动态类型、语法像 Python、
 库像 JavaScript 的小语言。
 

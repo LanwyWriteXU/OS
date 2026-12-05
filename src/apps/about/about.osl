@@ -30,6 +30,6 @@ fn openTerm():
     sys.open("terminal")
 
 fn checkUpdates():
-    ui.toast("OS 1.0 is up to date.", "check")
+    ui.toast("Oriel 1.1 is up to date.", "check")
 
 onRefresh()

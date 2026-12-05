@@ -345,7 +345,7 @@ export class Kernel implements KernelApi {
   open(appId: string, rawArgs?: Record<string, any> | Map<string, any>) {
     const app = this.appDef(appId);
     if (!app) {
-      this.notify('OS', `Unknown application: ${appId}`, 'alert');
+      this.notify('Oriel', `Unknown application: ${appId}`, 'alert');
       return;
     }
     const meta = this.metaFor(app);
@@ -661,7 +661,7 @@ export class Kernel implements KernelApi {
 
   openPath(path: string) {
     if (!this.vfs.exists(path)) {
-      this.notify('OS', `No such file: ${path}`, 'alert');
+      this.notify('Oriel', `No such file: ${path}`, 'alert');
       return;
     }
     if (this.vfs.isDir(path)) {
@@ -675,7 +675,7 @@ export class Kernel implements KernelApi {
         this.open(appId);
         return;
       }
-      this.notify('OS', `Broken shortcut: ${path}`, 'alert');
+      this.notify('Oriel', `Broken shortcut: ${path}`, 'alert');
       return;
     }
     this.touchRecent(path);
@@ -783,7 +783,7 @@ export class Kernel implements KernelApi {
 
   factoryReset() {
     void this.vfs.reset().then(() => {
-      this.notify('OS', 'File system restored to factory defaults.', 'check');
+      this.notify('Oriel', 'File system restored to factory defaults.', 'check');
       setTimeout(() => location.reload(), 900);
     });
   }
@@ -795,7 +795,7 @@ export class Kernel implements KernelApi {
       alert: (message, title) => this.overlays.alert(message, title),
       confirm: (message, onOk, title) => this.overlays.confirm(message, onOk, title),
       prompt: (title, value, onOk) => this.overlays.prompt(title, value, onOk),
-      toast: (message, icon) => this.notify('OS', message, icon ?? 'check'),
+      toast: (message, icon) => this.notify('Oriel', message, icon ?? 'check'),
       menu: (items, onPick, x, y, keep) => this.overlays.menu(items, onPick, x, y, keep),
       // Wallpaper / avatar picking runs through the OS file browser instead of
       // the browser's native file dialog.
@@ -809,7 +809,7 @@ export class Kernel implements KernelApi {
    */
   private seedSystemFiles() {
     const marker = '/etc/apps-seed';
-    const version = '14';
+    const version = '15';
     // A version bump forces one refresh (so a new bundle always wins once);
     // afterwards every boot only touches files the user never edited.
     const force = !(this.vfs.exists(marker) && this.vfs.read(marker).trim() === version);
@@ -1051,7 +1051,7 @@ export class Kernel implements KernelApi {
         alert: (m, t) => this.overlays.alert(m, t),
         confirm: (m, cb, t) => this.overlays.confirm(m, cb, t),
         prompt: (t, v, cb) => this.overlays.prompt(t, v, cb),
-        toast: (m, i) => this.notify('OS', m, i),
+        toast: (m, i) => this.notify('Oriel', m, i),
         menu: (items, cb, x, y, keep) => this.overlays.menu(items, cb, x, y, keep),
         chooseImage: (onPick) => this.uiBridge().chooseImage(onPick),
       },

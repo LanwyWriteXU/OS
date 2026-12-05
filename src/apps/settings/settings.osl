@@ -62,7 +62,7 @@ fn onRefresh():
         quotaRaw = 0
         quotaText = "?"
         percent = 0
-    sysline = "OS 1.1 Origin · OSL 1.1 · OML 1.1 · " + str(navigatorCores()) + " cores"
+    sysline = "Oriel System 1.1 Origin · OSL 1.1 · OML 1.1 · " + str(navigatorCores()) + " cores"
 
 fn navigatorCores():
     return 8

@@ -1,5 +1,5 @@
 /**
- * OS — Virtual File System
+ * Oriel System — Virtual File System
  * An in-memory tree mirrored into IndexedDB. Reads are synchronous so that the
  * OSL interpreter and the shell keep a simple, blocking programming model.
  */
@@ -375,12 +375,37 @@ export class Vfs {
     for (const [p, content] of seedFiles()) this.write(p, content);
   }
 
-  /** Restores the stock demo files for installs created before 1.1. */
+  /**
+   * Restores the stock demo files for installs created before 1.1, and refreshes
+   * the ones that still carry the pre-rename wording. A file is only rewritten
+   * when its text is still the shipped 1.1 text — an edited copy is left alone.
+   */
   private ensureBasics() {
     const marker = '/etc/basics-seed';
-    const version = '1';
+    const version = '2';
     if (this.exists(marker) && this.read(marker).trim() === version) return;
-    for (const [p, content] of seedFiles()) if (!this.exists(p)) this.write(p, content);
+    const fresh = new Map(seedFiles());
+    for (const [p, content] of fresh) {
+      if (!this.exists(p)) this.write(p, content);
+    }
+    // [path, marker that proves nobody touched this file yet]
+    const stale: Array<[string, string]> = [
+      ['/etc/os-release', 'NAME="OS"'],
+      ['/etc/motd', 'Welcome to OS 1.1'],
+      ['/home/user/Documents/welcome.md', 'Welcome to OS 1.1'],
+      ['/home/user/Documents/notes.txt', 'Origin Software Language'],
+    ];
+    for (const [p, marker] of stale) {
+      const next = fresh.get(p);
+      if (!next || !this.exists(p)) continue;
+      const cur = this.read(p);
+      if (cur !== next && cur.includes(marker)) this.write(p, next);
+    }
+    // The rename moved the release notes; drop the old copy if it is still ours.
+    const oldNotes = '/home/user/Downloads/OS-1.1-release-notes.md';
+    if (this.exists(oldNotes) && this.read(oldNotes).startsWith('OS 1.1 "Origin" — release notes')) {
+      this.remove(oldNotes);
+    }
     this.write(marker, version);
   }
 
@@ -418,14 +443,14 @@ export function humanSize(bytes: number): string {
 
 function seedFiles(): Array<[string, string]> {
   return [
-    ['/etc/os-release', `NAME="OS"\nVERSION="1.1 (Origin)"\nID=os\nPRETTY_NAME="OS 1.1 Origin"\nHOME_URL="os://about"\n`],
-    ['/etc/motd', `Welcome to OS 1.1 "Origin"\nA toy desktop built with OSL and OML.\n\nType \`help\` for commands, \`fastfetch\` for system info.\n`],
+    ['/etc/os-release', `NAME="Oriel System"\nVERSION="1.1 (Origin)"\nID=oriel\nPRETTY_NAME="Oriel System 1.1 (Origin)"\nHOME_URL="oriel://about"\n`],
+    ['/etc/motd', `Welcome to Oriel System 1.1 "Origin"\nA toy desktop built with OSL and OML.\n\nType \`help\` for commands, \`fastfetch\` for system info.\n`],
     ['/home/user/Documents/welcome.md', WELCOME_DOC],
-    ['/home/user/Documents/notes.txt', `Scratch notes\n=============\n\n- OSL = Origin Software Language (Python-flavoured)\n- OML = Origin Markup Language (XAML-flavoured)\n- Every pixel of this desktop is described by .oml files.\n- The file system lives in IndexedDB and survives reloads.\n\nTry in Terminal:\n  ls ~/Projects\n  cat ~/Projects/hello.osl\n  osl ~/Projects/hello.osl\n  fastfetch\n`],
+    ['/home/user/Documents/notes.txt', `Scratch notes\n=============\n\n- OSL = Oriel Software Language (Python-flavoured)\n- OML = Oriel Markup Language (XAML-flavoured)\n- Every pixel of this desktop is described by .oml files.\n- The file system lives in IndexedDB and survives reloads.\n\nTry in Terminal:\n  ls ~/Projects\n  cat ~/Projects/hello.osl\n  osl ~/Projects/hello.osl\n  fastfetch\n`],
     ['/home/user/Projects/hello.osl', HELLO_OSL],
     ['/home/user/Projects/demo.oml', DEMO_OML],
     ['/home/user/Projects/fib.osl', FIB_OSL],
-    ['/home/user/Downloads/OS-1.1-release-notes.md', RELEASE_NOTES],
+    ['/home/user/Downloads/Oriel-1.1-release-notes.md', RELEASE_NOTES],
     ['/home/user/Pictures/readme.txt', 'Drop images here.\nThe editor opens text files; the file manager previews metadata.\n'],
   ];
 }
@@ -469,15 +494,15 @@ Everything on the desktop is a file in /home/user/Desktop.
 * Right-click the wallpaper to create a new shortcut, folder or file.
 `;
 
-const WELCOME_DOC = `# Welcome to OS 1.1 "Origin"
+const WELCOME_DOC = `# Welcome to Oriel System 1.1 "Origin"
 
-OS is a toy desktop environment that runs entirely in your browser. It is not a
+Oriel is a toy desktop environment that runs entirely in your browser. It is not a
 mock-up: the window manager, the file manager, the editor, the terminal and the
 settings panel are all declared in **OML** and driven by **OSL** scripts.
 
 ## The two languages
 
-### OSL — Origin Software Language
+### OSL — Oriel Software Language
 
 A small, Python-flavoured language. It is indentation based and Turing complete:
 it has variables, closures, classes, loops, recursion, exceptions and a standard
@@ -493,7 +518,7 @@ for i in range(10):
     print("fib(" + str(i) + ") = " + str(fib(i)))
 \`\`\`
 
-### OML — Origin Markup Language
+### OML — Oriel Markup Language
 
 An XML dialect for describing interfaces. Attributes are evaluated by OSL:
 
@@ -591,8 +616,8 @@ const DEMO_OML = `<!-- demo.oml — a minimal OML document.
 </Window>
 `;
 
-const RELEASE_NOTES = `OS 1.1 "Origin" — release notes
-================================
+const RELEASE_NOTES = `Oriel System 1.1 "Origin" — release notes
+=========================================
 
 Highlights
 ----------

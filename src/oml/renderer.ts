@@ -452,7 +452,7 @@ export class UiInstance {
       if (name === 'title' || name === 'placeholder') {
         // A <Window title> describes the OS window, not the DOM node. Writing
         // it to the element made every descendant inherit the shell's title
-        // as a browser tooltip ("OS Shell" on every title bar).
+        // as a browser tooltip ("Oriel Shell" on every title bar).
         if (build.kind === 'window' && name === 'title') {
           const applyTitle = () =>
             this.host.window.setTitle(raw.includes('{') ? this.interpolate(raw, env) : autoT(raw));

@@ -1,6 +1,6 @@
 # OML — 界面标记
 
-OML（Origin Markup Language）描述应用长什么样。它是一门类似 XML 的小语言：
+OML（Oriel Markup Language）描述应用长什么样。它是一门类似 XML 的小语言：
 元素变成 DOM 节点，{表达式} 变成活绑定，事件调用配套 OSL 脚本里的函数。
 
 每个应用都是一对文件：app.oml 负责界面，app.osl 负责行为。脚本先运行，

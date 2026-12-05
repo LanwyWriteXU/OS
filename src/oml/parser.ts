@@ -1,6 +1,6 @@
 /**
- * OML — Origin Markup Language
- * A compact XML dialect used to describe every window in OS.
+ * OML — Oriel Markup Language
+ * A compact XML dialect used to describe every window in Oriel.
  */
 
 export interface OElement {

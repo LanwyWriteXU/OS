@@ -1,6 +1,6 @@
 # OSL — the scripting language
 
-OSL (Origin Software Language) is the language the desktop itself is written in.
+OSL (Oriel Software Language) is the language the desktop itself is written in.
 The shell, every built-in application and every user script run on the same
 interpreter: a small, indentation-based, dynamically typed language with
 Python-like syntax and a JavaScript-like library.

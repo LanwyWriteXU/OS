@@ -225,7 +225,7 @@ export function createBuiltins(interp: Interpreter, host: Host): Record<string, 
       m.set('path', r.path);
       return m;
     }),
-    platform: () => 'OS 1.0 (Origin)',
+    platform: () => 'Oriel 1.1 (Origin)',
     arch: () => 'oml-runtime',
     info: () => {
       const m = new Map<string, any>();
@@ -349,11 +349,11 @@ export function createBuiltins(interp: Interpreter, host: Host): Record<string, 
       host.refresh();
       return true;
     },
-    alert: (message: any, title: any = 'OS') => {
+    alert: (message: any, title: any = 'Oriel') => {
       host.ui.alert(String(message), String(title));
       return true;
     },
-    confirm: (message: any, onOk: any, title: any = 'OS') => {
+    confirm: (message: any, onOk: any, title: any = 'Oriel') => {
       host.ui.confirm(
         String(message),
         () => {

@@ -1,6 +1,6 @@
 # OML — the interface markup
 
-OML (Origin Markup Language) describes what an application looks like. It is a
+OML (Oriel Markup Language) describes what an application looks like. It is a
 small XML-like dialect: elements become DOM nodes, {expressions} become live
 bindings, and events call functions defined in the accompanying OSL script.
 

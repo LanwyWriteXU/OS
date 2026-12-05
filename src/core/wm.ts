@@ -1,5 +1,5 @@
 /**
- * OWM — the Origin Window Manager.
+ * OWM — the Oriel Window Manager.
  * Drag, 8-way resize, edge snapping, maximize / restore, minimize, z-order.
  */
 import type { WindowInfo } from '../osl/host';

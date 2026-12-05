@@ -1,5 +1,5 @@
 /**
- * OS — boot entry point.
+ * Oriel System — boot entry point.
  */
 import './styles/base.css';
 import './styles/shell.css';
@@ -30,17 +30,19 @@ async function main() {
 
   // expose for debugging and for the in-page test harness
   (window as any).OS = { kernel, vfs, settings };
+  // `OS` stays as the historical alias — scripts and the docs use it.
+  (window as any).Oriel = (window as any).OS;
 
   const firstRun = !localStorage.getItem('os.seen');
   if (firstRun) {
     localStorage.setItem('os.seen', '1');
     setTimeout(() => kernel.open('notes', { path: '/home/user/Documents/welcome.md' }), 450);
     setTimeout(
-      () => kernel.notify(t('Welcome to OS'), t('Press Ctrl+Space for the start menu, or open Terminal and run fastfetch.'), 'sparkles'),
+      () => kernel.notify(t('Welcome to Oriel'), t('Press Ctrl+Space for the start menu, or open Terminal and run fastfetch.'), 'sparkles'),
       1500,
     );
   } else {
-    setTimeout(() => kernel.notify('OS 1.1 "Origin"', t('Welcome back. Ctrl+Alt+T opens a terminal.'), 'app-about'), 900);
+    setTimeout(() => kernel.notify('Oriel 1.1 "Origin"', t('Welcome back. Ctrl+Alt+T opens a terminal.'), 'app-about'), 900);
   }
 }
 
@@ -50,7 +52,7 @@ main().catch((err) => {
   if (root) {
     root.innerHTML = `
       <div class="fatal">
-        <h1>OS failed to start</h1>
+        <h1>Oriel failed to start</h1>
         <pre>${String(err?.stack ?? err?.message ?? err)}</pre>
       </div>`;
   }

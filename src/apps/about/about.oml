@@ -1,18 +1,18 @@
-<Window title="About OS" icon="app-about">
+<Window title="About Oriel" icon="app-about">
   <VBox class="about">
     <HBox class="about-hero">
       <Div class="about-logo"><Icon name="app-about" size="46"/></Div>
       <VBox>
-        <Label class="about-name" text="OS"/>
-        <Label class="about-sub" text="ORIGIN SYSTEM · 1.1"/>
+        <Label class="about-name" text="Oriel"/>
+        <Label class="about-sub" text="ORIEL SYSTEM · 1.1"/>
       </VBox>
     </HBox>
     <Label class="ui-muted" text="A toy desktop environment built with two small languages: OSL for behaviour, OML for every pixel of the interface."/>
     <Divider/>
     <VBox class="spec-grid">
       <Label text="Version"/><Label text="1.1 (Origin)"/>
-      <Label text="Kernel"/><Label text="osk 1.0.0"/>
-      <Label text="Shell"/><Label text="osh 1.0"/>
+      <Label text="Kernel"/><Label text="osk 1.1.0"/>
+      <Label text="Shell"/><Label text="osh 1.1"/>
       <Label text="Languages"/><Label text="OSL 1.1 · OML 1.1"/>
       <Label text="Window manager"/><Label text="OWM (drag, snap, resize)"/>
       <Label text="File system"/><Label text="IndexedDB · osvfs"/>
@@ -29,6 +29,6 @@
       <Button icon="terminal" text="Terminal" onclick="openTerm()"/>
       <Button icon="refresh" text="Check updates" onclick="checkUpdates()"/>
     </HBox>
-    <Label class="about-line" text="© 2026 Origin Software. Built as a single-page web app; no servers were harmed."/>
+    <Label class="about-line" text="© 2026 Cyberexplorer. Built as a single-page web app; no servers were harmed."/>
   </VBox>
 </Window>

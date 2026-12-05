@@ -1,5 +1,5 @@
 /**
- * OSL — Origin Software Language
+ * OSL — Oriel Software Language
  * Lexer: indentation-aware tokenizer.
  */
 

@@ -6,7 +6,7 @@
       <Button class="side-item {tab == 'system' ? 'active' : ''}" icon="monitor" text="System" onclick="go('system')"/>
       <Button class="side-item {tab == 'storage' ? 'active' : ''}" icon="hard-drive" text="Storage" onclick="go('storage')"/>
       <Spacer/>
-      <Button class="side-item" icon="info" text="About OS" onclick="openAbout()"/>
+      <Button class="side-item" icon="info" text="About Oriel" onclick="openAbout()"/>
     </VBox>
 
     <Scroll class="set-body" flex="1">

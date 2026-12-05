@@ -1045,7 +1045,7 @@ fn toggleMenu(name, e):
 fn menuItems():
     if activeMenu == "apple":
         return [
-            {"label": t("About This OS"), "id": "about"},
+            {"label": t("About Oriel"), "id": "about"},
             {"sep": True},
             {"label": t("System Settings…"), "id": "settings"},
             {"label": t("Toggle Light / Dark"), "id": "theme"},
@@ -1074,7 +1074,7 @@ fn menuItems():
         return [
             {"label": t("Welcome Guide"), "id": "welcome"},
             {"label": t("Keyboard Shortcuts"), "id": "keys"},
-            {"label": t("About OS"), "id": "about"},
+            {"label": t("About Oriel"), "id": "about"},
         ]
     if activeMenu == "app":
         return [
@@ -1151,7 +1151,7 @@ fn desktopMenu(e):
         {"label": alignLabel(), "icon": "grid", "id": "togglesnap"},
         {"label": t("Sort icons"), "icon": "sort", "id": "sort"},
         {"label": t("Refresh desktop"), "icon": "refresh", "id": "refresh"},
-        {"label": t("About OS"), "icon": "info", "id": "about"},
+        {"label": t("About Oriel"), "icon": "info", "id": "about"},
     ], desktopMenuPick, e.x, e.y)
 
 fn desktopMenuPick(it):

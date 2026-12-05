@@ -6,7 +6,7 @@
   "Settings": "设置",
   "Calculator": "计算器",
   "About": "关于",
-  "About OS": "关于本系统",
+  "About Oriel": "关于本系统",
   "Notes": "便签",
   "Calendar": "日历",
   "Monitor": "系统监视器",
@@ -35,8 +35,7 @@
   "Restart": "重启",
   "Shut Down": "关机",
   "Shut down": "关机",
-  "About This OS": "关于本系统",
-  "System Settings…": "系统设置…",
+    "System Settings…": "系统设置…",
   "Toggle Light / Dark": "切换深色 / 浅色",
   "New Terminal Window": "新建终端窗口",
   "New Editor Window": "新建编辑器窗口",
@@ -152,7 +151,7 @@
   "{0} files · {1}": "{0} 个文件 · {1}",
   "A toy desktop environment built with two small languages: OSL for behaviour, OML for every pixel of the interface.": "一个用两门自制语言搭起来的玩具桌面：OSL 负责行为，OML 描述界面的每一个像素。",
   "Check updates": "检查更新",
-  "Welcome to OS": "欢迎使用 OS",
+  "Welcome to Oriel": "欢迎使用 Oriel",
   "New note": "新建便签",
   "No notes yet": "还没有便签",
   "Write something…": "写点什么…",
@@ -382,5 +381,5 @@
   "Hello, OSL": "你好，OSL",
   "This is the template app — every line is commented in /usr/share/apps/hello.": "这是模板应用 —— 详细注释在 /usr/share/apps/hello 里。",
   "files, notes, /home/user/Projects…": "文件、便签、/home/user/Projects…",
-  "© 2026 Origin Software. Built as a single-page web app; no servers were harmed.": "© 2026 Origin Software。单页 Web 应用，没有任何服务器受到伤害。"
+  "© 2026 Cyberexplorer. Built as a single-page web app; no servers were harmed.": "© 2026 Cyberexplorer。单页 Web 应用，没有任何服务器受到伤害。"
 }
