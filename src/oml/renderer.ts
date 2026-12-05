@@ -470,6 +470,17 @@ export class UiInstance {
         continue;
       }
 
+      // Window geometry is a window-manager hint, read by the kernel
+      // (core/appspec.ts). Applying it as CSS would pin the window body to a
+      // fixed pixel size, and every layout inside it would stop responding to
+      // a resize — the window would grow while its content stayed put.
+      if (
+        build.kind === 'window' &&
+        (name === 'width' || name === 'height' || name === 'min-width' || name === 'min-height')
+      ) {
+        continue;
+      }
+
       if (LAYOUT_ATTRS.has(name)) {
         if (raw.includes('{')) updates.push(() => applyLayout(el, name, this.interpolate(raw, env)));
         else applyLayout(el, name, raw);
