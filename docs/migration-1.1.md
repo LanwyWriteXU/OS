@@ -3,6 +3,25 @@
 1.1 修掉了一批语言层面的设计缺陷。多数脚本无需改动，但下面几条属于行为变化，
 升级时请对照检查。
 
+## 更名
+
+系统从「Origin System」改名为 **Oriel System**（建筑上向外凸出的窗），缩写仍是 **OS**。
+三门语言的全称跟着换词头，缩写不变：
+
+| 旧 | 新 |
+| --- | --- |
+| OS — Origin System | OS — Oriel System |
+| OSL — Origin Software Language | OSL — Oriel Software Language |
+| OML — Origin Markup Language | OML — Oriel Markup Language |
+| OWM — Origin Window Manager | OWM — Oriel Window Manager |
+
+`1.1 (Origin)` 作为版本代号保留。页面里的 `window.OS` 仍然可用（新增
+`window.Oriel` 指向同一个对象），已有的调试脚本不用改。
+
+已安装的系统里，`/etc/os-release`、`/etc/motd`、欢迎文档、笔记示例会在下次启动时
+按新名字刷新——前提是这些文件还是出厂原样；手改过的保持不动。
+`~/Downloads/OS-1.1-release-notes.md` 会被新名字的版本替换。
+
 ## 破坏性变化
 
 ### 1. `=` 不再隐式创建变量

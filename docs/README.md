@@ -1,9 +1,9 @@
-# OS 语言与平台文档
+# Oriel System 语言与平台文档
 
-这个目录记录 OS 1.1 中两门自制语言以及围绕它们构建的平台能力。
+这个目录记录 Oriel System 1.1 中两门自制语言以及围绕它们构建的平台能力。
 代码即事实：文档描述的行为都能在 `src/osl`、`src/oml` 与 `src/i18n` 中找到对应实现。
 
-## OSL — Origin Software Language
+## OSL — Oriel Software Language
 
 驱动所有交互逻辑的缩进敏感脚本语言，语法接近 Python。
 
@@ -17,7 +17,7 @@
 | [osl/06-stdlib.md](osl/06-stdlib.md) | 全局函数与标准库命名空间 |
 | [osl/07-ast.md](osl/07-ast.md) | AST 契约：节点字段、行号来源、自举比对约定 |
 
-## OML — Origin Markup Language
+## OML — Oriel Markup Language
 
 描述界面的 XML 方言，属性值是 OSL 表达式，界面上没有一个硬编码控件。
 

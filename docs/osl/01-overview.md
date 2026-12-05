@@ -1,6 +1,6 @@
 # OSL 概览
 
-OSL（Origin Software Language）是一门树遍历解释执行的脚本语言。设计目标是：
+OSL（Oriel Software Language）是一门树遍历解释执行的脚本语言。设计目标是：
 
 1. **同步** —— 没有 Promise/async，读写文件、取窗口信息都直接返回值。
 2. **可预测** —— 变量、作用域、错误传播规则简单且固定。

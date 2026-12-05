@@ -1,12 +1,15 @@
-# OS 1.1 · Origin
+# Oriel System 1.1 · Origin
 
 一个跑在浏览器里的玩具桌面系统。窗口管理、文件管理器、编辑器、终端、设置面板
 **全部**由两门自制语言写成，宿主的 TypeScript 只负责解释、渲染和系统调用。
 
+名字取自 **oriel** —— 建筑上向外凸出的那扇窗：光从那儿进来，你能看进去，也能看出去。
+全称 **Oriel System**，缩写仍是 **OS**。
+
 | 语言 | 全称 | 干什么 | 类比 |
 | --- | --- | --- | --- |
-| **OSL** | Origin Software Language | 缩进敏感的脚本语言，所有交互逻辑 | Python |
-| **OML** | Origin Markup Language | XML 方言，所有界面结构与布局 | XAML |
+| **OSL** | Oriel Software Language | 缩进敏感的脚本语言，所有交互逻辑 | Python |
+| **OML** | Oriel Markup Language | XML 方言，所有界面结构与布局 | XAML |
 
 界面上没有一个写死的按钮 —— 任务栏、开始菜单、托盘、通知都是 `shell.oml` 里的标签。
 想改桌面长什么样，就去改那几千行 OSL/OML，不用碰 TypeScript。
@@ -15,7 +18,7 @@
 宿主 TypeScript   ≈ 9.5k 行   词法 / 语法 / 解释器 / 渲染器 / VFS / 窗口管理器
 OSL               ≈ 4.3k 行   系统外壳 + 17 个应用的全部逻辑
 OML               ≈ 1.4k 行   全部界面
-CSS               ≈ 2.1k 行   纯渲染层，不算 OS 源码
+CSS               ≈ 2.1k 行   纯渲染层，不算 Oriel 源码
 图标               82 个 SVG   构建期内联进 bundle
 ```
 

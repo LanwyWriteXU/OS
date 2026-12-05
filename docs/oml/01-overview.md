@@ -1,6 +1,6 @@
 # OML 概览
 
-OML（Origin Markup Language）是一门 XML 方言：标签是组件，属性是参数，
+OML（Oriel Markup Language）是一门 XML 方言：标签是组件，属性是参数，
 `{...}` 里是 OSL 表达式。
 
 ```xml
