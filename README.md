@@ -394,7 +394,7 @@ main.ts
 **Language Docs** 应用，可以直接在桌面里查。
 
 系统源码从 bundle 到 VFS 的完整链路、升级覆盖规则与实施计划见
-[docs/system-source.md](docs/system-source.md)；语言层自举见
+[docs/system-source.md](docs/system-source.md)；语言层自举与编译后端见
 [docs/bootstrap.md](docs/bootstrap.md)。
 
 ## License
