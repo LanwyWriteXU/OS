@@ -1,4 +1,4 @@
-<Window title="Tasks" icon="app-tasks">
+<Window title="Tasks" icon="app-tasks" width="760" height="600" min-width="520" min-height="420">
   <VBox class="tasks">
     <HBox class="tasks-head">
       <VBox class="tasks-title" flex="1">

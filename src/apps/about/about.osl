@@ -1,11 +1,16 @@
 # about.osl — system information, formatted for humans.
 
+# Name, version and codename come from /usr/share/os/brand.osl: one file, used
+# by every app that shows them.
+import "/usr/share/os/brand.osl" as brand
+
 let uptimeText = ""
 let cores = 8
 let resolution = ""
 let memory = ""
 let fileCount = 0
 let sizeText = ""
+let versionLine = brand.versionLine()
 
 fn onRefresh():
     let ms = sys.uptime()
@@ -22,6 +27,7 @@ fn onRefresh():
     memory = info.get("memory")
     fileCount = fs.count("/")
     sizeText = fs.sizeText(fs.size("/"))
+    versionLine = brand.versionLine()
 
 fn openGuide():
     sys.openPath("/home/user/Documents/welcome.md")
@@ -30,6 +36,6 @@ fn openTerm():
     sys.open("terminal")
 
 fn checkUpdates():
-    ui.toast("Oriel 1.1 is up to date.", "check")
+    ui.toast(brand.FULL_NAME + " " + brand.VERSION + " is up to date.", "check")
 
 onRefresh()

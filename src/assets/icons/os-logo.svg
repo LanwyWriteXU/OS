@@ -1,4 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <circle cx="11.4" cy="12.6" r="7.5" stroke="currentColor" stroke-width="2.3"/>
-  <circle cx="18.4" cy="5.6" r="2.5" fill="currentColor"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <g transform="translate(100 100) scale(1.16)">
+    <path d="M -15.5 -58.0
+             A 60 60 0 0 1 59.8 -5.2
+             L 29.8 3.7
+             A 30 30 0 0 0 -1.6 -30.0
+             Z" fill="#E8A33D"/>
+    <path d="M 58.7 12.5
+             A 60 60 0 0 1 -18.5 57.1
+             L -15.0 26.0
+             A 30 30 0 0 0 27.4 12.2
+             Z" fill="#4FA3B8"/>
+    <path d="M -37.0 47.3
+             A 60 60 0 0 1 -37.0 -47.3
+             L -13.1 -27.0
+             A 30 30 0 0 0 -23.0 19.3
+             Z" fill="#5A6678"/>
+  </g>
 </svg>

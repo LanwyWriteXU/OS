@@ -1,5 +1,5 @@
-<Window title="Clock" icon="app-clock">
-  <VBox class="clock">
+<Window title="Clock" icon="app-clock" width="760" height="500" min-width="460" min-height="360">
+  <VBox class="clock" style="--face:{face}px">
     <HBox class="clock-top">
       <VBox class="clock-face">
         <For each="ticks" as="tk" key="tk.key">

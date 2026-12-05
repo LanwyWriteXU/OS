@@ -1,4 +1,4 @@
-<Window title="Logs" icon="app-logs">
+<Window title="Logs" icon="app-logs" width="880" height="560" min-width="560" min-height="380">
   <VBox class="logs">
     <HBox class="logs-head">
       <VBox class="logs-title" flex="1">

@@ -1,5 +1,7 @@
 # settings.osl — reads and writes the system settings store.
 
+import "/usr/share/os/brand.osl" as brand
+
 let tab = args.get("tab")
 if tab == None:
     tab = "appearance"
@@ -62,7 +64,7 @@ fn onRefresh():
         quotaRaw = 0
         quotaText = "?"
         percent = 0
-    sysline = "Oriel System 1.1 Origin · OSL 1.1 · OML 1.1 · " + str(navigatorCores()) + " cores"
+    sysline = brand.FULL_NAME + " " + brand.VERSION + " " + brand.CODENAME + " (build " + sys.build() + ") · OSL 1.1 · OML 1.1 · " + str(navigatorCores()) + " cores"
 
 fn navigatorCores():
     return 8

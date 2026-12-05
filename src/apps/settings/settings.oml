@@ -1,4 +1,4 @@
-<Window title="Settings" icon="app-settings">
+<Window title="Settings" icon="app-settings" width="820" height="600" min-width="640" min-height="460">
   <HBox class="settings">
     <VBox class="set-nav">
       <Label class="side-title" text="Settings"/>

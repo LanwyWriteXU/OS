@@ -1,49 +1,83 @@
-<Window title="Calculator" icon="app-calc">
+<Window title="Calculator" icon="app-calc" width="340" height="480" min-width="300" min-height="420">
   <VBox class="calc">
-    <VBox class="calc-display">
-      <Label class="calc-expr" text="{expr == '' ? ' ' : expr}"/>
-      <Label class="calc-value" text="{display}"/>
+    <VBox class="calc-inner {sci ? 'wide' : ''} {histPane ? 'hist' : ''}">
+      <VBox class="calc-display">
+        <HBox class="calc-line">
+          <Spacer/>
+          <Label class="calc-expr" text="{shown == '' or shown == display ? ' ' : shown}"/>
+          <Label class="calc-preview" text="{preview}"/>
+        </HBox>
+        <Label class="calc-value" text="{display}"/>
+      </VBox>
+
+      <HBox class="calc-body" flex="1">
+        <!-- scientific panel: only mounted when the window is wide -->
+        <Grid class="calc-sci" cols="3" if="{sci}">
+          <Button class="calc-key sci unit" text="{deg ? 'DEG' : 'RAD'}" onclick="toggleDeg()"/>
+          <Button class="calc-key sci" text="sin" onclick="press('sin(')"/>
+          <Button class="calc-key sci" text="cos" onclick="press('cos(')"/>
+          <Button class="calc-key sci" text="tan" onclick="press('tan(')"/>
+          <Button class="calc-key sci" text="asin" onclick="press('asin(')"/>
+          <Button class="calc-key sci" text="acos" onclick="press('acos(')"/>
+          <Button class="calc-key sci" text="atan" onclick="press('atan(')"/>
+          <Button class="calc-key sci" text="ln" onclick="press('ln(')"/>
+          <Button class="calc-key sci" text="log" onclick="press('log(')"/>
+          <Button class="calc-key sci" text="√" onclick="press('sqrt(')"/>
+          <Button class="calc-key sci" text="x²" onclick="press('sq')"/>
+          <Button class="calc-key sci" text="xʸ" onclick="press('**')"/>
+          <Button class="calc-key sci" text="1/x" onclick="press('recip')"/>
+          <Button class="calc-key sci" text="π" onclick="press('math.pi')"/>
+          <Button class="calc-key sci" text="e" onclick="press('math.e')"/>
+          <Button class="calc-key sci" text="n!" onclick="press('fact')"/>
+          <Button class="calc-key sci" text="exp" onclick="press('exp(')"/>
+          <Button class="calc-key sci" text="abs" onclick="press('math.abs(')"/>
+        </Grid>
+
+        <Grid class="calc-grid" cols="4">
+          <Button class="calc-key fn" text="C" onclick="press('C')"/>
+          <Button class="calc-key fn" text="(" onclick="press('(')"/>
+          <Button class="calc-key fn" text=")" onclick="press(')')"/>
+          <Button class="calc-key fn" text="⌫" onclick="press('back')"/>
+          <Button class="calc-key" text="7" onclick="press('7')"/>
+          <Button class="calc-key" text="8" onclick="press('8')"/>
+          <Button class="calc-key" text="9" onclick="press('9')"/>
+          <Button class="calc-key op" text="÷" onclick="press('/')"/>
+          <Button class="calc-key" text="4" onclick="press('4')"/>
+          <Button class="calc-key" text="5" onclick="press('5')"/>
+          <Button class="calc-key" text="6" onclick="press('6')"/>
+          <Button class="calc-key op" text="×" onclick="press('*')"/>
+          <Button class="calc-key" text="1" onclick="press('1')"/>
+          <Button class="calc-key" text="2" onclick="press('2')"/>
+          <Button class="calc-key" text="3" onclick="press('3')"/>
+          <Button class="calc-key op" text="−" onclick="press('-')"/>
+          <Button class="calc-key fn" text="±" onclick="press('neg')"/>
+          <Button class="calc-key" text="0" onclick="press('0')"/>
+          <Button class="calc-key" text="." onclick="press('.')"/>
+          <Button class="calc-key op" text="+" onclick="press('+')"/>
+          <Button class="calc-key fn" text="%" onclick="press('pct')"/>
+          <Button class="calc-key fn" text="ANS" onclick="press('ans')"/>
+          <Button class="calc-key fn" text="mod" onclick="press('mod')"/>
+          <Button class="calc-key eq" text="=" onclick="press('=')"/>
+        </Grid>
+
+        <!-- history column: wide windows only, never squeezes the keypad -->
+        <VBox class="calc-history" if="{histPane}">
+          <HBox class="calc-hist-head">
+            <Label class="calc-hist-title" text="History"/>
+            <Spacer/>
+            <Button class="calc-hist-clear" text="Clear" onclick="clearHist()" if="{len(hist) > 0}"/>
+          </HBox>
+          <Scroll class="calc-hist-list" flex="1">
+            <Label class="calc-hist-empty" text="Nothing yet — press = to keep a result." if="{len(hist) == 0}"/>
+            <For each="hist" as="h">
+              <Button class="calc-hist-row" onclick="useHist(h)">
+                <Label class="calc-hist-e" text="{h.e}" flex="1"/>
+                <Label class="calc-hist-v" text="= {h.v}"/>
+              </Button>
+            </For>
+          </Scroll>
+        </VBox>
+      </HBox>
     </VBox>
-
-    <HBox class="calc-body" flex="1">
-      <!-- scientific panel: only mounted when the window is wide -->
-      <Grid class="calc-sci" cols="2" if="{sci}">
-        <Button class="calc-key sci" text="sin" onclick="press('math.sin(')"/>
-        <Button class="calc-key sci" text="cos" onclick="press('math.cos(')"/>
-        <Button class="calc-key sci" text="tan" onclick="press('math.tan(')"/>
-        <Button class="calc-key sci" text="ln" onclick="press('math.log(')"/>
-        <Button class="calc-key sci" text="log" onclick="press('math.log10(')"/>
-        <Button class="calc-key sci" text="√" onclick="press('math.sqrt(')"/>
-        <Button class="calc-key sci" text="x²" onclick="press('**2')"/>
-        <Button class="calc-key sci" text="xʸ" onclick="press('**')"/>
-        <Button class="calc-key sci" text="π" onclick="press('math.pi')"/>
-        <Button class="calc-key sci" text="e" onclick="press('math.e')"/>
-        <Button class="calc-key sci" text="1/x" onclick="press('1/')"/>
-        <Button class="calc-key sci" text="n!" onclick="press('math.fact(')"/>
-      </Grid>
-
-      <Grid class="calc-grid" cols="4">
-        <Button class="calc-key fn" text="C" onclick="press('C')"/>
-        <Button class="calc-key fn" text="(" onclick="press('(')"/>
-        <Button class="calc-key fn" text=")" onclick="press(')')"/>
-        <Button class="calc-key fn" text="⌫" onclick="press('back')"/>
-        <Button class="calc-key" text="7" onclick="press('7')"/>
-        <Button class="calc-key" text="8" onclick="press('8')"/>
-        <Button class="calc-key" text="9" onclick="press('9')"/>
-        <Button class="calc-key op" text="÷" onclick="press('/')"/>
-        <Button class="calc-key" text="4" onclick="press('4')"/>
-        <Button class="calc-key" text="5" onclick="press('5')"/>
-        <Button class="calc-key" text="6" onclick="press('6')"/>
-        <Button class="calc-key op" text="×" onclick="press('*')"/>
-        <Button class="calc-key" text="1" onclick="press('1')"/>
-        <Button class="calc-key" text="2" onclick="press('2')"/>
-        <Button class="calc-key" text="3" onclick="press('3')"/>
-        <Button class="calc-key op" text="−" onclick="press('-')"/>
-        <Button class="calc-key" text="0" onclick="press('0')"/>
-        <Button class="calc-key" text="." onclick="press('.')"/>
-        <Button class="calc-key op" text="+" onclick="press('+')"/>
-        <Button class="calc-key eq" text="=" onclick="press('=')"/>
-      </Grid>
-    </HBox>
   </VBox>
 </Window>

@@ -389,8 +389,11 @@ export class UiInstance {
 
       if (name === 'text') {
         const target = build.kind === 'button' ? (el.querySelector('.btn-text') as HTMLElement) : el;
+        // raw="true" opts out of the message catalogue: brand names and version
+        // codenames are not UI copy and must stay in their original language.
+        const literal = attrs.raw === 'true';
         const apply = () => {
-          const value = this.renderText(raw, env);
+          const value = literal ? this.interpolate(raw, env) : this.renderText(raw, env);
           if (target === el && build.kind === 'modal') return;
           if (target === el) el.textContent = value;
           else target.textContent = value;
@@ -473,7 +476,7 @@ export class UiInstance {
         continue;
       }
 
-      if (name === 'options' || name === 'size' || name === 'name' || name === 'min' || name === 'max' || name === 'step') {
+      if (name === 'raw' || name === 'options' || name === 'size' || name === 'name' || name === 'min' || name === 'max' || name === 'step') {
         continue;
       }
 

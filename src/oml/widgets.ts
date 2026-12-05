@@ -96,6 +96,11 @@ export function createWidget(tag: string, attrs: Record<string, string>, ui: UiI
       el.className = 'ui-icon';
       el.style.display = 'inline-flex';
       el.style.flex = 'none';
+      // Centre the glyph in its slot: CSS can legitimately resize the svg
+      // inside the box, and a flex-start slot would then push it off-centre
+      // by the difference (the About mark sat 2px up-left for this reason).
+      el.style.alignItems = 'center';
+      el.style.justifyContent = 'center';
       return { el, kind: 'icon', noChildren: true };
     }
     case 'Image': {

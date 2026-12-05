@@ -1,0 +1,28 @@
+# brand.osl — the system's identity lives here and nowhere else.
+#
+# Apps import this file instead of hard-coding a name, a version or a codename:
+#
+#   import "/usr/share/os/brand.osl" as brand
+#   Label(text="{brand.FULL_NAME}")
+#
+# The build number is not a constant: it comes from sys.build(), which reads
+# the seed marker the kernel writes on every shipped change.
+
+let NAME = "Oriel"
+let QUALIFIER = "System"
+let FULL_NAME = NAME + " " + QUALIFIER
+
+let VERSION = "1.1"
+let CODENAME = "Origin"
+
+# `1.1 (Origin)` — the release, without the build.
+fn release():
+    return VERSION + " (" + CODENAME + ")"
+
+# `1.1 (Origin) · build 21` — what About and the settings header show.
+fn versionLine():
+    return release() + " · build " + sys.build()
+
+# `Oriel System 1.1 Origin` — the one-line system string.
+fn sysline():
+    return FULL_NAME + " " + VERSION + " " + CODENAME

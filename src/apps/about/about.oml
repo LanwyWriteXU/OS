@@ -1,16 +1,17 @@
-<Window title="About Oriel" icon="app-about">
+<Window title="About Oriel" icon="app-about" width="360" height="610" min-width="360" min-height="520">
   <VBox class="about">
     <HBox class="about-hero">
-      <Div class="about-logo"><Icon name="app-about" size="46"/></Div>
-      <VBox>
-        <Label class="about-name" text="Oriel"/>
-        <Label class="about-sub" text="ORIEL SYSTEM · 1.1"/>
-      </VBox>
+      <Div class="about-logo"><Icon name="os-logo" size="44"/></Div>
+      <HBox class="wordmark">
+        <Label class="wordmark-name" text="{brand.NAME}"/>
+        <Label class="wordmark-qual" text="{brand.QUALIFIER}"/>
+        <Label class="wordmark-ver" text="{brand.CODENAME}"/>
+      </HBox>
     </HBox>
     <Label class="ui-muted" text="A toy desktop environment built with two small languages: OSL for behaviour, OML for every pixel of the interface."/>
     <Divider/>
     <VBox class="spec-grid">
-      <Label text="Version"/><Label text="1.1 (Origin)"/>
+      <Label text="Version"/><Label text="{versionLine}"/>
       <Label text="Kernel"/><Label text="osk 1.1.0"/>
       <Label text="Shell"/><Label text="osh 1.1"/>
       <Label text="Languages"/><Label text="OSL 1.1 · OML 1.1"/>
@@ -24,7 +25,7 @@
       <Label text="Renderer"/><Label text="OML 1.1 · keyed bindings"/>
     </VBox>
     <Divider/>
-    <HBox gap="8">
+    <HBox class="about-actions" gap="8">
       <Button icon="book" text="Welcome Guide" variant="primary" onclick="openGuide()"/>
       <Button icon="terminal" text="Terminal" onclick="openTerm()"/>
       <Button icon="refresh" text="Check updates" onclick="checkUpdates()"/>

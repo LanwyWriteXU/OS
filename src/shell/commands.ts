@@ -139,7 +139,7 @@ def('help', 'List available commands', 'help [command]', (ctx) => {
   }
   const names = Object.keys(commands).sort();
   const width = 78;
-  let out = `${C.b}Oriel Shell (osh 1.1)${C.r} — ${names.length} built-in commands\n\n`;
+  let out = `${C.b}${ctx.term.host.kernel.brand().NAME} Shell (osh 1.1)${C.r} — ${names.length} built-in commands\n\n`;
   let line = '';
   for (const n of names) {
     const cell = n.padEnd(13);
@@ -592,13 +592,23 @@ def('whoami', 'Print the current user', 'whoami', (ctx) => ({ out: ctx.term.env.
 def('hostname', 'Print the host name', 'hostname', () => ({ out: 'origin' }));
 def('uname', 'Print system information', 'uname [-a]', (ctx) => {
   const { flags } = parseArgs(ctx.argv);
-  if (flags.has('a')) return { out: 'Oriel System origin 1.1.0-osk #1 SMP PREEMPT origin x86_64 oml' };
-  return { out: 'Oriel System' };
+  const b = ctx.term.host.kernel.brand();
+  const build = ctx.term.host.kernel.build();
+  if (flags.has('a')) {
+    return { out: `${b.FULL_NAME} ${b.CODENAME.toLowerCase()} ${b.VERSION}.0-osk #${build} SMP PREEMPT origin x86_64 oml` };
+  }
+  return { out: b.FULL_NAME };
 });
-def('ver', 'Print the OS version (Windows)', 'ver', () => ({ out: 'Oriel System [Version 1.1.2601]' }));
-def('sw_vers', 'Print the OS version (macOS)', 'sw_vers', () => ({
-  out: ['ProductName:\t\tOriel System', 'ProductVersion:\t1.1', 'BuildVersion:\t\tOrigin'].join('\n'),
-}));
+def('ver', 'Print the OS version (Windows)', 'ver', (ctx) => {
+  const b = ctx.term.host.kernel.brand();
+  return { out: `${b.FULL_NAME} [Version ${b.VERSION}.2601 build ${ctx.term.host.kernel.build()}]` };
+});
+def('sw_vers', 'Print the OS version (macOS)', 'sw_vers', (ctx) => {
+  const b = ctx.term.host.kernel.brand();
+  return {
+    out: ['ProductName:\t\t' + b.FULL_NAME, 'ProductVersion:\t' + b.VERSION, 'BuildVersion:\t\t' + b.CODENAME].join('\n'),
+  };
+});
 
 def('uptime', 'Show system uptime', 'uptime', (ctx) => {
   const ms = ctx.term.host.kernel.uptime();
@@ -637,7 +647,7 @@ def('which', 'Locate a command', 'which <command>', (ctx) => {
 
 def('where', 'Locate a command (Windows)', 'where <command>', (ctx) => {
   if (!ctx.argv[0]) return { err: 'where: missing argument', code: 1 };
-  return commands[ctx.argv[0]] ? { out: `C:\\Oriel\\System32\\${ctx.argv[0]}.exe` } : { err: `INFO: Could not find files for the given pattern.`, code: 1 };
+  return commands[ctx.argv[0]] ? { out: `C:\\${ctx.term.host.kernel.brand().NAME}\\System32\\${ctx.argv[0]}.exe` } : { err: `INFO: Could not find files for the given pattern.`, code: 1 };
 });
 
 def('man', 'Show the manual for a command', 'man <command>', (ctx) => {
@@ -645,7 +655,7 @@ def('man', 'Show the manual for a command', 'man <command>', (ctx) => {
   const d = name ? commands[name] : null;
   if (!d) return { err: `No manual entry for ${name ?? ''}`, code: 1 };
   return {
-    out: `${C.b}${name.toUpperCase()}${C.r}(1)\n\n${C.b}NAME${C.r}\n    ${name} — ${d.desc}\n\n${C.b}SYNOPSIS${C.r}\n    ${d.usage}\n\n${C.b}DESCRIPTION${C.r}\n    Part of the Oriel shell (osh 1.1). Runs in the origin virtual machine.\n`,
+    out: `${C.b}${name.toUpperCase()}${C.r}(1)\n\n${C.b}NAME${C.r}\n    ${name} — ${d.desc}\n\n${C.b}SYNOPSIS${C.r}\n    ${d.usage}\n\n${C.b}DESCRIPTION${C.r}\n    Part of the ${ctx.term.host.kernel.brand().NAME} shell (osh 1.1). Runs in the origin virtual machine.\n`,
   };
 });
 
@@ -819,7 +829,7 @@ def('fortune', 'Print a random aphorism', 'fortune', () => {
 });
 
 def('cowsay', 'A cow says your text', 'cowsay <text>', (ctx) => {
-  const text = ctx.argv.join(' ') || 'Oriel is a toy, and that is fine.';
+  const text = ctx.argv.join(' ') || `${ctx.term.host.kernel.brand().NAME} is a toy, and that is fine.`;
   const line = '─'.repeat(text.length + 2);
   return {
     out: ` ${line}\n< ${text} >\n ${line}\n        \\   ^__^\n         \\  (oo)\\_______\n            (__)\\       )\\/\\\n                ||----w |\n                ||     ||`,
@@ -869,7 +879,7 @@ def('fastfetch', 'Display system information', 'fastfetch [--logo none]', (ctx) 
   const info = [
     `${C.bgreen}${s.get('user')}@${C.bgreen}origin${C.r}`,
     `${C.d}──────────────────────${C.r}`,
-    `${C.bcyan}Oriel${C.r}      Oriel System 1.1 "Origin" x86_64`,
+    `${C.bcyan}OS${C.r}         ${ctx.term.host.kernel.brand().FULL_NAME} ${ctx.term.host.kernel.brand().VERSION} "${ctx.term.host.kernel.brand().CODENAME}" x86_64`,
     `${C.bcyan}Host${C.r}       Origin Virtual Machine`,
     `${C.bcyan}Kernel${C.r}     osk 1.1.0 (oml-runtime)`,
     `${C.bcyan}Uptime${C.r}     ${h > 0 ? `${h} hour${h > 1 ? 's' : ''}, ` : ''}${m} min${m === 1 ? '' : 's'}`,

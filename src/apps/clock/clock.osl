@@ -11,6 +11,21 @@ let swRunning = False
 let swStart = 0
 let swElapsed = 0
 let swText = "00:00.0"
+let face = 264
+
+fn fitFace():
+    let s = win.size()
+    let w = s.get("width")
+    let h = s.get("height")
+    let byH = h - 110
+    let byW = math.floor(w * 0.42)
+    let f = math.min(byH, byW, 420)
+    if f < 150:
+        f = 150
+    face = f
+
+fn onRefresh():
+    fitFace()
 
 fn pad2(n):
     if n < 10:

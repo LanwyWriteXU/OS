@@ -1,4 +1,4 @@
-<Window title="Preview" icon="app-preview">
+<Window title="Preview" icon="app-preview" width="900" height="620" min-width="520" min-height="380">
   <HBox class="preview">
     <VBox class="preview-side">
       <HBox class="preview-side-head">

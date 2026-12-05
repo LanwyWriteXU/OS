@@ -1,4 +1,4 @@
-<Window title="Language Docs" icon="app-docs">
+<Window title="Language Docs" icon="app-docs" width="900" height="620" min-width="620" min-height="440">
   <HBox class="docs">
     <!-- ---------------------------- navigation ---------------------------- -->
     <VBox class="docs-side">

@@ -1,4 +1,4 @@
-<Window title="Monitor" icon="app-monitor">
+<Window title="Monitor" icon="app-monitor" width="760" height="540" min-width="520" min-height="380">
   <VBox class="mon">
     <HBox class="mon-cards">
       <VBox class="ui-card mon-card">

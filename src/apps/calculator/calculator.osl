@@ -1,21 +1,96 @@
 # calculator.osl — expression evaluation is delegated to the OSL evaluator.
 #
-# The layout is responsive: a compact 4-column keypad while the window is
-# narrow, and a scientific panel beside it once the window is wide enough.
-# `onRefresh` reads `win.size()`, and the kernel repaints an app whenever its
-# window is resized, so dragging the corner switches the mode live.
+# Keys write evaluable tokens (`sin(`, `sqrt(`, `math.pi`) into `expr`;
+# `pretty()` turns them into what the display shows (`sin(`, `√(`, `π`), so the
+# expression line never leaks host module names into the UI.
+#
+# While an expression is being typed, `preview` evaluates it on every keystroke
+# and the display shows `= 8` next to it. Completed calculations are pushed to
+# `hist`, newest first, and the clock button in the display opens the list.
 
 let expr = ""
+let shown = ""
 let display = "0"
 let justEval = False
 let sci = False
+# Live answer for the expression currently being typed.
+let preview = ""
+# Most recent first; each entry is {"e": expression, "v": result}.
+let hist = store.get("calc.hist", [])
+# The history list lives in a third column, and only when the window can
+# afford it: it must never squeeze the keypad.
+let histPane = False
+# Last successful result, recalled with the ANS key.
+let ans = 0
+# Trigonometry works in degrees until the DEG key is toggled to RAD.
+let deg = True
 # Below this content width the scientific panel would squeeze the digits.
-let SPLIT = 460
+let SPLIT = 500
+let HIST_SPLIT = 820
+let HIST_MAX = 24
 
 fn onRefresh():
-    let wide = win.size().get("width") >= SPLIT
+    let w = win.size().get("width")
+    let wide = w >= SPLIT
     if wide != sci:
         sci = wide
+    let pane = w >= HIST_SPLIT
+    if pane != histPane:
+        histPane = pane
+
+# ------------------------------------------------------- math wrappers
+# `eval()` runs in the interpreter globals, so these are visible to it.
+
+fn sin(x):
+    if deg:
+        return math.sin(x * math.pi / 180)
+    return math.sin(x)
+
+fn cos(x):
+    if deg:
+        return math.cos(x * math.pi / 180)
+    return math.cos(x)
+
+fn tan(x):
+    if deg:
+        return math.tan(x * math.pi / 180)
+    return math.tan(x)
+
+fn asin(x):
+    let v = math.asin(x)
+    if deg:
+        return v * 180 / math.pi
+    return v
+
+fn acos(x):
+    let v = math.acos(x)
+    if deg:
+        return v * 180 / math.pi
+    return v
+
+fn atan(x):
+    let v = math.atan(x)
+    if deg:
+        return v * 180 / math.pi
+    return v
+
+fn ln(x):
+    return math.log(x)
+
+fn log(x):
+    return math.log10(x)
+
+fn sqrt(x):
+    return math.sqrt(x)
+
+fn fact(x):
+    return math.fact(x)
+
+fn exp(x):
+    return math.exp(x)
+
+fn rnd():
+    return math.random()
 
 # ------------------------------------------------------------ formatting
 
@@ -30,18 +105,57 @@ fn fmt(v):
         out = out[:len(out) - 2]
     return out
 
+# The expression line prints operators and constants the way a calculator
+# does, without the `math.` module prefix.
+fn pretty(s):
+    let out = s
+    out = out.replace("math.pi", "π")
+    out = out.replace("math.e", "e")
+    out = out.replace("math.", "")
+    out = out.replace("**", "^")
+    out = out.replace("/100", "%")
+    out = out.replace("*", "×")
+    out = out.replace("/", "÷")
+    return out
+
+fn sync():
+    shown = pretty(expr)
+    preview = ""
+    if expr == "" or justEval:
+        return
+    try:
+        let v = eval(expr)
+        let t = fmt(v)
+        if t != "Error" and t != display:
+            preview = "= " + t
+    except e:
+        preview = ""
+
+fn record():
+    if shown == display:
+        return
+    hist.insert(0, {"e": shown, "v": display})
+    if len(hist) > HIST_MAX:
+        hist.pop()
+    store.set("calc.hist", hist)
+
 fn evaluate():
     if expr == "":
         return
     try:
         let value = eval(expr)
         display = fmt(value)
-        expr = display == "Error" ? "" : display
         justEval = display != "Error"
+        if justEval:
+            ans = value
+            if shown != display:
+                record()
+        expr = display == "Error" ? "" : display
     except e:
         display = "Error"
         expr = ""
         justEval = False
+    sync()
 
 # A key that starts with an arithmetic operator continues from the result;
 # anything else (a digit, a function, a constant) starts a new expression.
@@ -49,6 +163,32 @@ fn isOp(k):
     if len(k) == 0:
         return False
     return k[0] in "+-*/"
+
+# Postfix keys (n!, x², 1/x) evaluate what is on screen right away, the way a
+# desk calculator does. Leaving `fact(5)` in the expression line would be both
+# unreadable and impossible to continue from.
+fn apply(kind):
+    let src = expr
+    if src == "":
+        src = "0"
+    try:
+        if kind == "fact":
+            let v = eval("fact(" + src + ")")
+            expr = fmt(v)
+        elif kind == "sq":
+            let v = eval("(" + src + ")**2")
+            expr = fmt(v)
+        else:
+            let v = eval("1/(" + src + ")")
+            expr = fmt(v)
+        display = expr
+    except e:
+        display = "Error"
+        expr = ""
+    if display != "Error":
+        record()
+    sync()
+    refresh()
 
 # --------------------------------------------------------------- keypad
 
@@ -60,11 +200,46 @@ fn press(k):
     elif k == "back":
         if len(expr) > 0:
             expr = expr[:len(expr) - 1]
-        display = expr
+        display = pretty(expr)
         if display == "":
             display = "0"
+        justEval = False
     elif k == "=":
         evaluate()
+        return
+    elif k == "fact" or k == "sq" or k == "recip":
+        apply(k)
+        return
+    elif k == "neg":
+        # Toggle the sign of the whole expression. After `=` the result is the
+        # thing being negated, so start from the display value.
+        if justEval:
+            expr = display
+            justEval = False
+        if expr.startswith("-"):
+            expr = expr[1:]
+        else:
+            expr = "-" + expr
+        display = pretty(expr)
+    elif k == "pct":
+        if justEval:
+            expr = ""
+            justEval = False
+        expr = expr + "/100"
+        display = pretty(expr)
+    elif k == "ans":
+        if justEval:
+            expr = ""
+            justEval = False
+        expr = expr + fmt(ans)
+        display = pretty(expr)
+    elif k == "mod":
+        # After a result, `mod` continues from it like an arithmetic operator.
+        if justEval:
+            expr = display
+            justEval = False
+        expr = expr + "%"
+        display = pretty(expr)
     else:
         if justEval:
             if isOp(k):
@@ -73,5 +248,26 @@ fn press(k):
                 expr = ""
             justEval = False
         expr = expr + k
-        display = expr
+        display = pretty(expr)
+    sync()
+    refresh()
+
+fn toggleDeg():
+    deg = deg == False
+    sync()
+    refresh()
+
+# ------------------------------------------------------------- history
+
+fn clearHist():
+    hist = []
+    store.set("calc.hist", hist)
+    refresh()
+
+fn useHist(h):
+    expr = h.v
+    display = h.v
+    shown = h.v
+    justEval = True
+    preview = ""
     refresh()

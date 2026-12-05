@@ -1,4 +1,4 @@
-<Window title="Notes" icon="app-notes">
+<Window title="Notes" icon="app-notes" width="780" height="560" min-width="520" min-height="380">
   <HBox class="notes">
     <VBox class="notes-side">
       <HBox class="notes-side-head">

@@ -1,4 +1,4 @@
-<Window title="Calendar" icon="app-calendar">
+<Window title="Calendar" icon="app-calendar" width="660" height="580" min-width="460" min-height="460">
   <VBox class="cal">
     <HBox class="cal-head">
       <IconButton icon="chevron-left" title="Previous month" onclick="prevMonth()"/>

@@ -1,4 +1,4 @@
-<Window title="Run" icon="command">
+<Window title="Run" icon="command" width="520" height="430" min-width="420" min-height="340">
   <VBox class="run">
     <HBox class="run-head">
       <Icon name="command" size="18"/>

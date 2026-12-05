@@ -1,4 +1,4 @@
-<Window title="Image Viewer" icon="app-image">
+<Window title="Image Viewer" icon="app-image" width="940" height="640" min-width="540" min-height="400">
   <HBox class="viewer" onkeydown="onKey(event)">
     <VBox class="viewer-side">
       <HBox class="viewer-side-head">

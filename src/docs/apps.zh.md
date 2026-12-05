@@ -19,20 +19,25 @@ OML 界面随后挂载，状态一变外壳就重绘。
 真正让它能被启动的是注册表里的那条记录：
 
 ```json
-{
-  "id": "hello",
-  "name": "Hello",
-  "icon": "sparkles",
-  "width": 560, "height": 470,
-  "minWidth": 420, "minHeight": 360
-}
+{ "id": "hello", "name": "Hello", "icon": "sparkles" }
 ```
 
 - id —— 目录名，也是 .desktop 文件里的内容
 - name —— 开始菜单里显示的名字（词库里有对应条目就会翻译）
 - icon —— /usr/share/icons 里的任意图标 id
+
+窗口尺寸**不**属于注册表：它属于应用本身，写在 OML 根元素上，布局和它所在的
+窗口框因此能在同一处编辑。
+
+```xml
+<Window title="Hello" icon="sparkles"
+        width="560" height="470" min-width="420" min-height="360">
+```
+
 - width/height —— 窗口打开时的尺寸
-- minWidth/minHeight —— 拖拽缩小的下限，窗口管理器不会越过它
+- min-width/min-height —— 拖拽缩小的下限，窗口管理器不会越过它
+
+`/etc/apps.json` 仍可为单次安装覆盖 `width`/`height`，但出厂值在应用源码里。
 
 ## 2. 模板应用
 
@@ -101,11 +106,17 @@ fn greet():
 3. 用 IDE 打开 /etc/apps.json，加一条记录：
 
 ```json
-{ "id": "mynotes", "name": "My Notes", "icon": "app-notes",
-  "width": 720, "height": 520, "minWidth": 520, "minHeight": 380 }
+{ "id": "mynotes", "name": "My Notes", "icon": "app-notes" }
 ```
 
-4. 在 IDE 里运行一次，让注册表重新加载：
+4. 在 `mynotes.oml` 里给它窗口尺寸：
+
+```xml
+<Window title="My Notes" icon="app-notes"
+        width="720" height="520" min-width="520" min-height="380">
+```
+
+5. 在 IDE 里运行一次，让注册表重新加载：
 
 ```osl
 sys.reloadApps()

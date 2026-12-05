@@ -15,6 +15,10 @@ import docOmlEn from '../docs/oml.md?raw';
 import docOmlZh from '../docs/oml.zh.md?raw';
 import docAppsEn from '../docs/apps.md?raw';
 import docAppsZh from '../docs/apps.zh.md?raw';
+import brandOsl from '../system/brand.osl?raw';
+import { readWindowSpec } from './appspec';
+import { parseBrand, type BrandInfo } from './brandfile';
+import { BUILD } from './build';
 import { Vfs, basename } from './fs';
 import { SystemManifest } from './manifest';
 import { SettingsStore } from './settings';
@@ -78,6 +82,8 @@ export class Kernel implements KernelApi {
   private extraApps: AppDef[] = [];
   /** Icons read from /usr/share/icons, cached until the file system changes. */
   private iconCache = new Map<string, string | null>();
+  /** Parsed /usr/share/os/brand.osl, recomputed when the VFS changes. */
+  private brandCache?: BrandInfo;
   /** Tracks the system-owned files that live in the VFS (see manifest.ts). */
   private manifest!: SystemManifest;
   /** Real IndexedDB quota/usage, read once at boot (bytes). */
@@ -92,6 +98,7 @@ export class Kernel implements KernelApi {
     setIconSource((name) => this.resolveIcon(name));
     this.vfs.onChange(() => {
       this.iconCache.clear();
+      this.brandCache = undefined;
       for (const inst of this.instances.values()) inst.ui.scheduleRefresh();
     });
     this.wm.onChange = () => this.shellUi?.scheduleRefresh();
@@ -345,23 +352,33 @@ export class Kernel implements KernelApi {
   open(appId: string, rawArgs?: Record<string, any> | Map<string, any>) {
     const app = this.appDef(appId);
     if (!app) {
-      this.notify('Oriel', `Unknown application: ${appId}`, 'alert');
+      this.notify(this.brand().NAME, `Unknown application: ${appId}`, 'alert');
       return;
     }
     const meta = this.metaFor(app);
+    // The app's own <Window> declares its geometry; install a copy first so the
+    // user's edited OML is what decides the size. apps.json still wins.
+    const src = this.appSources(app);
+    const spec = readWindowSpec(src.omlSrc);
     const win = this.wm.open({
       appId: app.id,
       title: tr(meta.name),
       icon: meta.icon,
-      width: meta.width,
-      height: meta.height,
-      minWidth: meta.minWidth,
-      minHeight: meta.minHeight,
+      width: meta.width ?? spec.width ?? 720,
+      height: meta.height ?? spec.height ?? 480,
+      minWidth: meta.minWidth ?? spec.minWidth ?? 320,
+      minHeight: meta.minHeight ?? spec.minHeight ?? 240,
     });
 
     const args = new Map<string, any>();
     if (rawArgs instanceof Map) for (const [k, v] of rawArgs) args.set(k, v);
     else if (rawArgs) for (const [k, v] of Object.entries(rawArgs)) args.set(k, v);
+
+    // Anything opened with a file path counts as a recent document, whichever
+    // app renders it (Notes and the IDE never went through `openPath`, so the
+    // start menu's "Recent" list used to stay empty).
+    const openedPath = args.get('path');
+    if (typeof openedPath === 'string' && openedPath.startsWith('/')) this.touchRecent(openedPath);
 
     const interp = new Interpreter();
     let ui: UiInstance;
@@ -411,20 +428,7 @@ export class Kernel implements KernelApi {
     };
     this.log('app', `open ${app.id}`);
 
-    // Prefer the editable copy in the VFS so edits made in Files take effect;
-    // fall back to the bundled source if the file was removed.
-    const oslPath = `/usr/share/apps/${app.id}/${app.id}.osl`;
-    const omlPath = `/usr/share/apps/${app.id}/${app.id}.oml`;
-    // Re-check right before loading: during development the bundle can change
-    // while the page stays open, and an untouched copy must never shadow it.
-    const synced = [
-      this.manifest.install(oslPath, app.osl),
-      this.manifest.install(omlPath, app.oml),
-    ];
-    if (synced.includes('updated') || synced.includes('created')) this.manifest.save();
-    const oslSrc = this.vfs.exists(oslPath) ? this.vfs.read(oslPath) : app.osl;
-    const omlSrc = this.vfs.exists(omlPath) ? this.vfs.read(omlPath) : app.oml;
-
+    const { oslSrc, omlSrc } = src;
     try {
       interp.run(oslSrc, interp.globals);
     } catch (e: any) {
@@ -494,11 +498,32 @@ export class Kernel implements KernelApi {
     return {
       name: typeof m.name === 'string' && m.name ? m.name : app.name,
       icon: typeof m.icon === 'string' && m.icon ? m.icon : app.icon,
-      width: Number(m.width) > 0 ? Number(m.width) : app.width,
-      height: Number(m.height) > 0 ? Number(m.height) : app.height,
-      minWidth: Number(m.minWidth) > 0 ? Number(m.minWidth) : app.minWidth,
-      minHeight: Number(m.minHeight) > 0 ? Number(m.minHeight) : app.minHeight,
+      // Geometry is declared by the app's own <Window> element; apps.json
+      // can override it per install. Both are optional here.
+      width: Number(m.width) > 0 ? Number(m.width) : undefined,
+      height: Number(m.height) > 0 ? Number(m.height) : undefined,
+      minWidth: Number(m.minWidth) > 0 ? Number(m.minWidth) : undefined,
+      minHeight: Number(m.minHeight) > 0 ? Number(m.minHeight) : undefined,
       hidden: m.hidden === undefined ? !!app.hidden : !!m.hidden,
+    };
+  }
+
+  /**
+   * The source pair the kernel will run: the editable copy in the VFS when it
+   * exists, else the bundled string. Installed (and manifest-synced) first, so
+   * a user edit in Files is never shadowed by the bundle.
+   */
+  private appSources(app: AppDef) {
+    const oslPath = `/usr/share/apps/${app.id}/${app.id}.osl`;
+    const omlPath = `/usr/share/apps/${app.id}/${app.id}.oml`;
+    const synced = [
+      this.manifest.install(oslPath, app.osl),
+      this.manifest.install(omlPath, app.oml),
+    ];
+    if (synced.includes('updated') || synced.includes('created')) this.manifest.save();
+    return {
+      oslSrc: this.vfs.exists(oslPath) ? this.vfs.read(oslPath) : app.osl,
+      omlSrc: this.vfs.exists(omlPath) ? this.vfs.read(omlPath) : app.oml,
     };
   }
 
@@ -531,6 +556,27 @@ export class Kernel implements KernelApi {
       const data = JSON.parse(this.vfs.read(p));
       const list = Array.isArray(data) ? data : data?.apps;
       if (!Array.isArray(list)) return;
+      // v1 copied the bundle's width/height/minWidth/minHeight into every entry,
+      // so a stale /etc/apps.json silently pinned window sizes and masked every
+      // change to registry.ts. v2 keeps only the fields a user really edits;
+      // sizes fall back to the bundle unless an entry overrides them.
+      if (!Array.isArray(data) && Number(data?.version ?? 1) < 2) {
+        let changed = false;
+        for (const entry of list) {
+          if (!entry || !getApp(entry.id)) continue;
+          for (const k of ['width', 'height', 'minWidth', 'minHeight']) {
+            if (k in entry) {
+              delete entry[k];
+              changed = true;
+            }
+          }
+        }
+        if (changed) {
+          data.version = 2;
+          this.vfs.write(p, JSON.stringify(data, null, 2));
+          this.log('info', 'apps.json: dropped bundled window sizes (they follow the build now)');
+        }
+      }
       for (const entry of list) {
         if (!entry || typeof entry.id !== 'string') continue;
         this.appMeta.set(entry.id, entry);
@@ -547,10 +593,6 @@ export class Kernel implements KernelApi {
           id: entry.id,
           name: typeof entry.name === 'string' && entry.name ? entry.name : entry.id,
           icon: typeof entry.icon === 'string' && entry.icon ? entry.icon : 'app-about',
-          width: Number(entry.width) > 0 ? Number(entry.width) : 680,
-          height: Number(entry.height) > 0 ? Number(entry.height) : 480,
-          minWidth: Number(entry.minWidth) > 0 ? Number(entry.minWidth) : 420,
-          minHeight: Number(entry.minHeight) > 0 ? Number(entry.minHeight) : 300,
           osl: this.vfs.read(oslPath),
           oml: this.vfs.read(omlPath),
         });
@@ -661,7 +703,7 @@ export class Kernel implements KernelApi {
 
   openPath(path: string) {
     if (!this.vfs.exists(path)) {
-      this.notify('Oriel', `No such file: ${path}`, 'alert');
+      this.notify(this.brand().NAME, `No such file: ${path}`, 'alert');
       return;
     }
     if (this.vfs.isDir(path)) {
@@ -675,7 +717,7 @@ export class Kernel implements KernelApi {
         this.open(appId);
         return;
       }
-      this.notify('Oriel', `Broken shortcut: ${path}`, 'alert');
+      this.notify(this.brand().NAME, `Broken shortcut: ${path}`, 'alert');
       return;
     }
     this.touchRecent(path);
@@ -702,8 +744,33 @@ export class Kernel implements KernelApi {
     return Date.now() - this.bootTime;
   }
 
+  /** Identity of this install, read from /usr/share/os/brand.osl. */
+  brand(): BrandInfo {
+    if (this.brandCache) return this.brandCache;
+    const source = this.vfs.exists('/usr/share/os/brand.osl')
+      ? this.vfs.read('/usr/share/os/brand.osl')
+      : brandOsl;
+    this.brandCache = parseBrand(source);
+    return this.brandCache;
+  }
+
   version() {
-    return '1.1 (Origin)';
+    const b = this.brand();
+    return `${b.VERSION} (${b.CODENAME})`;
+  }
+
+  /**
+   * Build number: the seed epoch this install was mirrored from. Comparable to
+   * a Windows release tag (22H2) — it moves whenever the shipped system
+   * sources change, so two "1.1 (Origin)" installs can still be told apart.
+   */
+  build() {
+    try {
+      const id = this.vfs.read('/etc/apps-seed').trim();
+      return id || '0';
+    } catch {
+      return '0';
+    }
   }
 
   lock() {
@@ -783,7 +850,7 @@ export class Kernel implements KernelApi {
 
   factoryReset() {
     void this.vfs.reset().then(() => {
-      this.notify('Oriel', 'File system restored to factory defaults.', 'check');
+      this.notify(this.brand().NAME, 'File system restored to factory defaults.', 'check');
       setTimeout(() => location.reload(), 900);
     });
   }
@@ -792,10 +859,10 @@ export class Kernel implements KernelApi {
 
   private uiBridge(): UiBridge {
     return {
-      alert: (message, title) => this.overlays.alert(message, title),
+      alert: (message, title) => this.overlays.alert(message, title ?? this.brand().NAME),
       confirm: (message, onOk, title) => this.overlays.confirm(message, onOk, title),
       prompt: (title, value, onOk) => this.overlays.prompt(title, value, onOk),
-      toast: (message, icon) => this.notify('Oriel', message, icon ?? 'check'),
+      toast: (message, icon) => this.notify(this.brand().NAME, message, icon ?? 'check'),
       menu: (items, onPick, x, y, keep) => this.overlays.menu(items, onPick, x, y, keep),
       // Wallpaper / avatar picking runs through the OS file browser instead of
       // the browser's native file dialog.
@@ -809,7 +876,7 @@ export class Kernel implements KernelApi {
    */
   private seedSystemFiles() {
     const marker = '/etc/apps-seed';
-    const version = '15';
+    const version = BUILD;
     // A version bump forces one refresh (so a new bundle always wins once);
     // afterwards every boot only touches files the user never edited.
     const force = !(this.vfs.exists(marker) && this.vfs.read(marker).trim() === version);
@@ -839,10 +906,6 @@ export class Kernel implements KernelApi {
             id: app.id,
             name: app.name,
             icon: app.icon,
-            width: app.width,
-            height: app.height,
-            minWidth: app.minWidth,
-            minHeight: app.minHeight,
             hidden: !!app.hidden,
           },
           null,
@@ -857,16 +920,12 @@ export class Kernel implements KernelApi {
         '/etc/apps.json',
         JSON.stringify(
           {
-            version: 1,
-            note: 'Application registry. name/icon/width/height/hidden can be overridden; call sys.reloadApps() after editing.',
+            version: 2,
+            note: 'Application registry. name/icon/hidden (and width/height for apps you add) can be overridden; call sys.reloadApps() after editing.',
             apps: APPS.map((a) => ({
               id: a.id,
               name: a.name,
               icon: a.icon,
-              width: a.width,
-              height: a.height,
-              minWidth: a.minWidth,
-              minHeight: a.minHeight,
               hidden: !!a.hidden,
             })),
           },
@@ -888,6 +947,8 @@ export class Kernel implements KernelApi {
     // The Markdown reader is a library, not an app: Notes, Preview and the
     // manual all import this one file.
     this.manifest.install('/usr/share/os/lib/markdown.osl', markdownOsl, force);
+    // The identity file: name, version and codename in one editable place.
+    this.manifest.install('/usr/share/os/brand.osl', brandOsl, force);
     this.manifest.install(
       '/usr/share/os/README.md',
       `# System sources\n\n- \`shell.osl\` / \`shell.oml\` — the desktop, taskbar and dock\n- \`dialog.oml\` / \`menu.oml\` — dialogs and context menus\n- \`lib/markdown.osl\` — the Markdown reader shared by Notes, Preview and Docs\n- \`/usr/share/apps/<id>/\` — one folder per application\n- \`/usr/share/icons/*.svg\` — every icon, editable and overridable\n- \`/usr/share/i18n/*.json\` — UI translations\n\nUse \`i18n.reload()\` in OSL to re-read the catalogues after editing them.\n\n## Upgrading\n\nThe kernel installs these files and records their hashes in\n\`/etc/system-manifest.json\`. On boot an untouched file is refreshed from\nthe bundle, while a file you edited is left alone — so local changes survive\nan upgrade. Delete a file to get the shipped copy back.\n`,
@@ -940,7 +1001,7 @@ export class Kernel implements KernelApi {
     if (!this.vfs.exists('/usr/share/apps/hello/app.json')) this.vfs.write(
       '/usr/share/apps/hello/app.json',
       JSON.stringify(
-        { id: 'hello', name: 'Hello', icon: 'sparkles', width: 560, height: 470, minWidth: 420, minHeight: 360 },
+        { id: 'hello', name: 'Hello', icon: 'sparkles' },
         null,
         2,
       ),
@@ -1019,7 +1080,13 @@ export class Kernel implements KernelApi {
       toggleFullscreen: () => this.wm.toggleFullscreen(win),
       isFullscreen: () => win.fullscreen,
       isMaximized: () => win.maximized,
-      size: () => ({ width: Math.round(win.rect.width), height: Math.round(win.rect.height) }),
+      // Read the element, not the stored rect: maximised and full-screen
+      // windows are laid out with CSS (position: fixed), so `win.rect` still
+      // holds the pre-maximise size and responsive apps never see the change.
+      size: () => {
+        const r = win.el.getBoundingClientRect();
+        return { width: Math.round(r.width), height: Math.round(r.height) };
+      },
     };
   }
 
@@ -1051,7 +1118,7 @@ export class Kernel implements KernelApi {
         alert: (m, t) => this.overlays.alert(m, t),
         confirm: (m, cb, t) => this.overlays.confirm(m, cb, t),
         prompt: (t, v, cb) => this.overlays.prompt(t, v, cb),
-        toast: (m, i) => this.notify('Oriel', m, i),
+        toast: (m, i) => this.notify(this.brand().NAME, m, i),
         menu: (items, cb, x, y, keep) => this.overlays.menu(items, cb, x, y, keep),
         chooseImage: (onPick) => this.uiBridge().chooseImage(onPick),
       },

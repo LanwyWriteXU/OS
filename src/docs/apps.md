@@ -21,20 +21,27 @@ the practical walkthrough.
 The registry entry is what makes an app launchable:
 
 ```json
-{
-  "id": "hello",
-  "name": "Hello",
-  "icon": "sparkles",
-  "width": 560, "height": 470,
-  "minWidth": 420, "minHeight": 360
-}
+{ "id": "hello", "name": "Hello", "icon": "sparkles" }
 ```
 
 - id — the folder name and the .desktop content
 - name — shown in the start menu (translated when a catalogue entry exists)
 - icon — any icon id from /usr/share/icons
+
+The window size is **not** registry data: it belongs to the app and is declared
+on the root element of its OML file. That way the layout and the box it lives in
+are edited in the same place.
+
+```xml
+<Window title="Hello" icon="sparkles"
+        width="560" height="470" min-width="420" min-height="360">
+```
+
 - width/height — the size the window opens with
-- minWidth/minHeight — the floor the resize handles stop at
+- min-width/min-height — the floor the resize handles stop at
+
+`/etc/apps.json` may still override `width`/`height` for one install, but the
+shipped value lives in the app's own source.
 
 ## 2. The template app
 
@@ -106,11 +113,17 @@ mutate state and repaint.
 3. Edit /etc/apps.json (open it in the IDE) and add an entry:
 
 ```json
-{ "id": "mynotes", "name": "My Notes", "icon": "app-notes",
-  "width": 720, "height": 520, "minWidth": 520, "minHeight": 380 }
+{ "id": "mynotes", "name": "My Notes", "icon": "app-notes" }
 ```
 
-4. Run this once in the IDE to re-read the registry:
+4. Give the window its size in `mynotes.oml`:
+
+```xml
+<Window title="My Notes" icon="app-notes"
+        width="720" height="520" min-width="520" min-height="380">
+```
+
+5. Run this once in the IDE to re-read the registry:
 
 ```osl
 sys.reloadApps()

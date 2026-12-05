@@ -1,4 +1,4 @@
-<Window title="Hello" icon="sparkles">
+<Window title="Hello" icon="sparkles" width="560" height="470" min-width="420" min-height="360">
   <VBox class="hello" pad="16" gap="12">
     <Label class="ui-title" text="Hello, OSL"/>
     <Label class="ui-muted" text="This is the template app — every line is commented in /usr/share/apps/hello."/>

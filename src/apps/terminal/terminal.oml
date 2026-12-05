@@ -1,4 +1,4 @@
-<Window title="Terminal" icon="app-terminal">
+<Window title="Terminal" icon="app-terminal" width="800" height="500" min-width="460" min-height="280">
   <VBox class="term-wrap">
     <TerminalView/>
   </VBox>

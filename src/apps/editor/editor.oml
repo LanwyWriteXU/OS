@@ -1,4 +1,4 @@
-<Window title="Editor" icon="app-editor">
+<Window title="Editor" icon="app-editor" width="820" height="600" min-width="520" min-height="360">
   <VBox class="editor">
     <HBox class="editor-bar">
       <Button icon="file-plus" text="New" onclick="newFile()"/>

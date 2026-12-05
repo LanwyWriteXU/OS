@@ -4,6 +4,13 @@
  * OSL interpreter and the shell keep a simple, blocking programming model.
  */
 
+import brandOsl from '../system/brand.osl?raw';
+import { parseBrand } from './brandfile';
+import { BUILD } from './build';
+
+/** Identity comes from brand.osl, not from duplicate strings in here. */
+const BRAND = parseBrand(brandOsl);
+
 export type NodeType = 'dir' | 'file';
 
 export interface FsNode {
@@ -443,10 +450,11 @@ export function humanSize(bytes: number): string {
 
 function seedFiles(): Array<[string, string]> {
   return [
-    ['/etc/os-release', `NAME="Oriel System"\nVERSION="1.1 (Origin)"\nID=oriel\nPRETTY_NAME="Oriel System 1.1 (Origin)"\nHOME_URL="oriel://about"\n`],
-    ['/etc/motd', `Welcome to Oriel System 1.1 "Origin"\nA toy desktop built with OSL and OML.\n\nType \`help\` for commands, \`fastfetch\` for system info.\n`],
+    ['/etc/os-release', `NAME="${BRAND.FULL_NAME}"\nVERSION="${BRAND.VERSION} (${BRAND.CODENAME})"\nBUILD_ID=${BUILD}\nID=${BRAND.NAME.toLowerCase()}\nPRETTY_NAME="${BRAND.FULL_NAME} ${BRAND.VERSION} (${BRAND.CODENAME})"\nHOME_URL="oriel://about"\n`],
+    ['/etc/motd', `Welcome to ${BRAND.FULL_NAME} ${BRAND.VERSION} "${BRAND.CODENAME}"\nA toy desktop built with OSL and OML.\n\nType \`help\` for commands, \`fastfetch\` for system info.\n`],
     ['/home/user/Documents/welcome.md', WELCOME_DOC],
-    ['/home/user/Documents/notes.txt', `Scratch notes\n=============\n\n- OSL = Oriel Software Language (Python-flavoured)\n- OML = Oriel Markup Language (XAML-flavoured)\n- Every pixel of this desktop is described by .oml files.\n- The file system lives in IndexedDB and survives reloads.\n\nTry in Terminal:\n  ls ~/Projects\n  cat ~/Projects/hello.osl\n  osl ~/Projects/hello.osl\n  fastfetch\n`],
+    ['/home/user/Documents/notes.txt', `Scratch notes\n=============\n\n- OSL = ${BRAND.NAME} Software Language (Python-flavoured)
+- OML = ${BRAND.NAME} Markup Language (XAML-flavoured)\n- Every pixel of this desktop is described by .oml files.\n- The file system lives in IndexedDB and survives reloads.\n\nTry in Terminal:\n  ls ~/Projects\n  cat ~/Projects/hello.osl\n  osl ~/Projects/hello.osl\n  fastfetch\n`],
     ['/home/user/Projects/hello.osl', HELLO_OSL],
     ['/home/user/Projects/demo.oml', DEMO_OML],
     ['/home/user/Projects/fib.osl', FIB_OSL],
@@ -494,15 +502,15 @@ Everything on the desktop is a file in /home/user/Desktop.
 * Right-click the wallpaper to create a new shortcut, folder or file.
 `;
 
-const WELCOME_DOC = `# Welcome to Oriel System 1.1 "Origin"
+const WELCOME_DOC = `# Welcome to ${BRAND.FULL_NAME} ${BRAND.VERSION} "${BRAND.CODENAME}"
 
-Oriel is a toy desktop environment that runs entirely in your browser. It is not a
+${BRAND.NAME} is a toy desktop environment that runs entirely in your browser. It is not a
 mock-up: the window manager, the file manager, the editor, the terminal and the
 settings panel are all declared in **OML** and driven by **OSL** scripts.
 
 ## The two languages
 
-### OSL — Oriel Software Language
+### OSL — ${BRAND.NAME} Software Language
 
 A small, Python-flavoured language. It is indentation based and Turing complete:
 it has variables, closures, classes, loops, recursion, exceptions and a standard
@@ -518,7 +526,7 @@ for i in range(10):
     print("fib(" + str(i) + ") = " + str(fib(i)))
 \`\`\`
 
-### OML — Oriel Markup Language
+### OML — ${BRAND.NAME} Markup Language
 
 An XML dialect for describing interfaces. Attributes are evaluated by OSL:
 
@@ -616,7 +624,7 @@ const DEMO_OML = `<!-- demo.oml — a minimal OML document.
 </Window>
 `;
 
-const RELEASE_NOTES = `Oriel System 1.1 "Origin" — release notes
+const RELEASE_NOTES = `${BRAND.FULL_NAME} ${BRAND.VERSION} "${BRAND.CODENAME}" — release notes
 =========================================
 
 Highlights

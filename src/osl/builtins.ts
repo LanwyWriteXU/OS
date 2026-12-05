@@ -212,6 +212,7 @@ export function createBuiltins(interp: Interpreter, host: Host): Record<string, 
       return true;
     },
     version: () => host.kernel.version(),
+    build: () => host.kernel.build(),
     uptime: () => host.kernel.uptime(),
     user: () => host.settings.get('user'),
     hostname: () => 'origin',

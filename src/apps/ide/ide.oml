@@ -1,4 +1,4 @@
-<Window title="IDE" icon="app-ide">
+<Window title="IDE" icon="app-ide" width="1140" height="700" min-width="780" min-height="520">
   <HBox class="ide" onkeydown="onKey(event)">
 
     <!-- explorer -->

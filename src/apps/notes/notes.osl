@@ -86,7 +86,13 @@ fn rememberExternal(p):
     external.append(p)
 
 fn seed():
-    let p = paths.join(dir, "Welcome.md")
+    let p = paths.join(dir, "Welcome to Notes.md")
+    # Older installs seeded "Welcome.md", which sat beside the system's own
+    # ~/Documents/welcome.md and showed up as two notes differing only in case.
+    let old = paths.join(dir, "Welcome.md")
+    if fs.exists(old) and not fs.exists(p):
+        if fs.read(old).find("# Welcome to Notes") == 0:
+            fs.rename(old, p)
     if fs.exists(p):
         return
     fs.write(p, "# Welcome to Notes\n\nEverything you type here is a plain Markdown file in\n~/Documents/Notes. Create as many notes as you like.\n\n- Click a note on the left to open it\n- Toggle **Preview** to see it rendered\n- Notes survive a reload because they live in the file system\n")

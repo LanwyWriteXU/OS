@@ -79,6 +79,9 @@ export interface KernelApi {
   openPath(path: string): void;
   uptime(): number;
   version(): string;
+  build(): string;
+  /** Identity from /usr/share/os/brand.osl. */
+  brand(): { NAME: string; QUALIFIER: string; FULL_NAME: string; VERSION: string; CODENAME: string };
   notifications(): Array<{ id: number; title: string; body: string; icon: string }>;
   dismissNotification(id: number): void;
   minimizeAll(): void;
