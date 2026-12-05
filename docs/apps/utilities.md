@@ -63,8 +63,9 @@ fs.writeJson(file, items)
 - **运行窗口**：`Alt + F2`、开始菜单右栏「运行…」或桌面右键「运行…」打开。
   输入应用名（本地化名称或 id）会列出应用，输入路径会列出文件夹；回车执行，
   ↑/↓ 选择，Esc 关闭。
-- **应用注册表**：`/etc/apps.json` 是应用清单，每个条目可覆盖
-  `name / icon / width / height / hidden`；每个应用目录下还有 `app.json` 清单。
+- **应用注册表**：`/etc/apps.json` 是应用清单，每个条目可覆盖 `name / icon / hidden`
+  （也可为单次安装覆盖尺寸）；**窗口尺寸写在应用自己的 OML 根元素上**，即
+  `<Window width height min-width min-height>`。每个应用目录下还有 `app.json` 清单。
   编辑后运行 `sys.reloadApps()`（或从控制台调用 `kernel.reloadApps()`）即可生效，
   刷新页面也会重新加载。
 - **托盘面板**：电量来自 `navigator.getBattery()`（含充电状态），网络来自

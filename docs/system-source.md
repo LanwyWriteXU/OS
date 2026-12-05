@@ -60,9 +60,15 @@ const modules = import.meta.glob('../assets/icons/*.svg', {
 
 写入顺序：先建目录，再逐应用写 `.osl` / `.oml`（`kernel.ts:829-833`），然后元数据
 （`app.json` 与 `/etc/apps.json` 只在缺失时创建，不覆盖用户编辑）、README、
-shell 四件套（`kernel.ts:884-887`）、`lib/markdown.osl`、语言包、全部图标
+shell 四件套（`kernel.ts:884-887`）、`lib/markdown.osl`、`brand.osl`（身份）、语言包、全部图标
 （`kernel.ts:903-905`）、语言参考文档、模板应用 `hello`，最后 `manifest.save()`
 并写 `/etc/apps-seed`。
+
+> **窗口尺寸写在应用自己的 OML 里。** 根元素
+> `<Window width="…" height="…" min-width="…" min-height="…">` 决定窗口打开的大小
+> 和缩放下限；`/etc/apps.json` 不再抄一份（启动时读到 `version < 2` 会剥掉内置应用
+> 的四个尺寸字段，保留 id/name/icon/hidden）。注册表仍可为单次安装覆盖尺寸，但出厂值
+> 只有一个来源。
 
 VFS 本身是 `Map<path, FsNode>`（`src/core/fs.ts`）：**读同步**（OSL 是同步语言），
 写进队列后 40 ms 批量刷进 IndexedDB（`fs.ts:168-194`），刷新页面文件还在。
@@ -104,6 +110,24 @@ bundle 里的字符串只是**回退值**。模块加载同理：`interp.loader`
 
 ---
 
+### 1.5 身份：`/usr/share/os/brand.osl`
+
+名字、版本、代号只写一次：
+
+```osl
+let NAME = "Oriel"
+let QUALIFIER = "System"
+let VERSION = "1.1"
+let CODENAME = "Origin"
+```
+
+- OSL 应用直接 `import "/usr/share/os/brand.osl" as brand`（About、Settings 已经这么用）。
+- 宿主侧（`/etc/os-release`、motd、终端 `uname`/`ver`/`sw_vers`/`fastfetch`、
+  通知标题）用 `core/brandfile.ts` 的 `parseBrand()` 读同一份文件，不再各写一遍。
+- 构建号不是常量：`brand.versionLine()` 调 `sys.build()`，后者读 `/etc/apps-seed`。
+
+改动这四条并刷新，About、设置页、终端输出会一起变；不需要改任何 TypeScript。
+
 ## 2. 覆盖判定
 
 `SystemManifest`（`src/core/manifest.ts`）在 `/etc/system-manifest.json` 里记录每个
@@ -119,11 +143,11 @@ bundle 里的字符串只是**回退值**。模块加载同理：`interp.loader`
 | 哈希不等于记录值（改过） | 保留 | `kept` |
 
 `force = true` 时跳过第 4 行的判断，直接覆盖。`force` 的来源是 seed 标记
-（`kernel.ts:811-815`）：
+（`kernel.ts:816-818`）：
 
 ```ts
 const marker = '/etc/apps-seed';
-const version = '14';
+const version = BUILD;
 const force = !(this.vfs.exists(marker) && this.vfs.read(marker).trim() === version);
 ```
 
@@ -141,7 +165,7 @@ seed 版本号一变，**所有用户改过的系统文件一并被覆盖**。RE
 
 ### 3.2 seed 版本号是手写常量
 
-`'14'` 靠人记得改。忘了 bump → 新 bundle 被旧副本遮蔽，症状是"我明明改了源码，
+`src/core/build.ts` 里的 `BUILD` 靠人记得改。忘了 bump → 新 bundle 被旧副本遮蔽，症状是"我明明改了源码，
 系统没变"，而代码里那句 `Re-check right before loading`（`kernel.ts:418`）正是在
 弥补这个问题。
 
