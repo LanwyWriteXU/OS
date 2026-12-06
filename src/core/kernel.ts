@@ -20,7 +20,7 @@ import { readWindowSpec } from './appspec';
 import { parseBrand, type BrandInfo } from './brandfile';
 import { BUILD } from './build';
 import { Vfs, basename } from './fs';
-import { SystemManifest } from './manifest';
+import { SystemManifest, contentHash } from './manifest';
 import { SettingsStore } from './settings';
 import { WindowManager, type ManagedWindow } from './wm';
 import { Overlays } from '../oml/overlay';
@@ -50,6 +50,8 @@ const RECENT_KEY = 'os.recent.v1';
 
 /** Extensions the Image Viewer owns. Kept in sync with apps/viewer. */
 const IMAGE_RE = /\.(png|jpe?g|jfif|gif|webp|bmp|svg|avif|ico)$/i;
+
+const SAFE_KEY = 'os.shell.safe';
 
 export class Kernel implements KernelApi {
   wm = new WindowManager();
@@ -245,68 +247,125 @@ export class Kernel implements KernelApi {
     this.seedSystemFiles();
     this.loadCatalogs();
     this.loadAppRegistry();
+
+    // Shortcuts and file drop are window-level listeners: install them before
+    // the shell mounts, so a broken shell.oml can never leave the desktop
+    // without Ctrl+Alt+T and the other escape hatches.
+    this.installShortcuts();
+    this.installFileDrop();
+
+    // The shell is editable too: /usr/share/os/shell.osl overrides the bundle.
+    const custom = {
+      osl: this.vfs.exists('/usr/share/os/shell.osl') ? this.vfs.read('/usr/share/os/shell.osl') : shellOsl,
+      oml: this.vfs.exists('/usr/share/os/shell.oml') ? this.vfs.read('/usr/share/os/shell.oml') : shellOml,
+    };
+    const builtin = { osl: shellOsl, oml: shellOml };
+    const fingerprint = contentHash(`${custom.osl}\0${custom.oml}`).toString(36);
+    // Remember the exact sources that failed: once the user edits them the
+    // fingerprint changes, and the next boot tries the custom shell again.
+    const stored = localStorage.getItem(SAFE_KEY);
+    // A record for different sources is stale: the user has since repaired or
+    // re-edited them, so drop it instead of keeping a permanent safe-mode mark.
+    if (stored && stored !== fingerprint) localStorage.removeItem(SAFE_KEY);
+    const knownBad = stored === fingerprint;
+
+    const attempts: Array<{ src: { osl: string; oml: string }; label: string }> = [];
+    if (knownBad) {
+      this.log('warn', 'shell: 上次自定制挂载失败，本次直接使用出厂版本');
+    } else if (custom.osl !== builtin.osl || custom.oml !== builtin.oml) {
+      attempts.push({ src: custom, label: 'custom' });
+    }
+    attempts.push({ src: builtin, label: 'builtin' });
+
+    let fellBack = false;
+    for (const [i, attempt] of attempts.entries()) {
+      try {
+        this.bootShell(root, attempt.src);
+        if (attempt.label === 'custom') {
+          localStorage.removeItem(SAFE_KEY);
+        } else if (i > 0) {
+          fellBack = true;
+        }
+        break;
+      } catch (e: any) {
+        console.error(`[shell] ${attempt.label} mount failed`, e);
+        this.log('error', `shell ${attempt.label}: ${e?.message ?? e}`);
+        localStorage.setItem(SAFE_KEY, fingerprint);
+        root.innerHTML = '';
+        if (i === attempts.length - 1) {
+          root.innerHTML =
+            `<div class="fatal">Failed to mount the shell: ${escapeHtml(String(e?.message ?? e))}</div>`;
+          return;
+        }
+      }
+    }
+
+    if (fellBack) {
+      this.notify(
+        'Shell',
+        '自定制的 shell 挂载失败，已回退到出厂版本。修好 /usr/share/os/shell.oml 后刷新即可。',
+        'alert',
+      );
+    }
+
+    const layer = root.querySelector('#window-layer') as HTMLElement | null;
+    if (layer) this.wm.attach(layer);
+    this.log('system', `boot ${this.version()}`);
+  }
+
+  /**
+   * Builds one shell runtime and mounts it into `root`.
+   *
+   * Everything is local to the attempt: a failed mount throws before any of it
+   * is published on `this`, so the fallback starts from a clean interpreter
+   * instead of inheriting the half-executed environment.
+   */
+  private bootShell(root: HTMLElement, src: { osl: string; oml: string }) {
     const interp = new Interpreter();
-    this.shellInterp = interp;
     const host = this.makeSystemHost();
     host.appId = 'shell';
     host.refresh = () => this.shellUi?.scheduleRefresh();
+    const timers: any[] = [];
     host.every = (ms: number, fn: any) => {
-      setInterval(() => {
+      const id = setInterval(() => {
         try {
           interp.callFunction(fn, []);
         } catch (e) {
           console.error('[OSL:shell:every]', e);
         }
       }, ms);
+      timers.push(id);
     };
     host.print = (s: string) => console.log('[OSL:shell]', s);
-    this.shellHost = host;
 
     const builtins = createBuiltins(interp, host);
     for (const [k, v] of Object.entries(builtins)) interp.globals.define(k, v);
     interp.loader = (p: string) => (this.vfs.exists(p) && !this.vfs.isDir(p) ? this.vfs.read(p) : null);
     interp.modulePath = '/home/user';
 
-    // The shell is editable too: /usr/share/os/shell.osl overrides the bundle.
-    const shellOslSrc = this.vfs.exists('/usr/share/os/shell.osl') ? this.vfs.read('/usr/share/os/shell.osl') : shellOsl;
-    const shellOmlSrc = this.vfs.exists('/usr/share/os/shell.oml') ? this.vfs.read('/usr/share/os/shell.oml') : shellOml;
     try {
-      interp.run(shellOslSrc, interp.globals);
-    } catch (e: any) {
-      console.error('[OSL:shell]', e);
-      this.notify('Shell error', String(e?.message ?? e), 'alert');
-    }
+      interp.run(src.osl, interp.globals);
 
-    this.shellUi = new UiInstance(root, interp, host);
-    this.shellUi.onBeforeRefresh = () => {
-      try {
-        interp.callByName('onRefresh');
-      } catch (e) {
-        console.error('[OSL:shell:onRefresh]', e);
-      }
-    };
-    try {
-      this.shellUi.mount(shellOmlSrc, interp.globals);
-    } catch (e: any) {
-      console.error('[OML:shell]', e);
-      root.innerHTML = `<div class="fatal">Failed to mount the shell: ${escapeHtml(String(e?.message ?? e))}</div>`;
-      return;
-    }
+      const ui = new UiInstance(root, interp, host);
+      ui.onBeforeRefresh = () => {
+        try {
+          interp.callByName('onRefresh');
+        } catch (e) {
+          console.error('[OSL:shell:onRefresh]', e);
+        }
+      };
+      ui.mount(src.oml, interp.globals);
 
-    const layer = root.querySelector('#window-layer') as HTMLElement | null;
-    if (layer) this.wm.attach(layer);
-    this.installShortcuts();
-    this.installFileDrop();
-    this.log('system', `boot ${this.version()}`);
+      this.shellInterp = interp;
+      this.shellHost = host;
+      this.shellUi = ui;
+    } catch (e) {
+      for (const t of timers) clearInterval(t);
+      root.innerHTML = '';
+      throw e;
+    }
   }
 
-  /* -------------------------------------------------------- drag & drop */
-
-  /**
-   * Dragging files from the host computer onto the desktop imports them into
-   * ~/Downloads. Small text files are stored as text; anything else becomes a
-   * data URL so images and binaries survive the round-trip.
-   */
   private installFileDrop() {
     window.addEventListener('dragover', (e) => {
       if (e.dataTransfer?.types?.includes('Files')) e.preventDefault();
