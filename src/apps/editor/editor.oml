@@ -8,10 +8,27 @@
       <Label class="path" text="{path == '' ? t('Untitled') : paths.relative(path)}"/>
       <Label class="dot" text="●" if="{dirty}"/>
     </HBox>
-    <TextArea class="editor-area" bind="text" flex="1" oninput="onEdit()" onkeydown="onKey(event)" spellcheck="false"/>
+    <TextArea class="editor-area" if="{!showDiff}" bind="text" flex="1" oninput="onEdit()" onkeydown="onKey(event)" spellcheck="false"/>
+    <VBox class="editor-diff" if="{showDiff}" flex="1">
+      <HBox class="editor-diff-head">
+        <Label class="editor-diff-title" text="{t('Changes vs factory')}" flex="1"/>
+        <Label class="editor-diff-count" text="{t('{0} lines differ', len(diffLines))}"/>
+        <Button class="ed-mini" text="{t('Close')}" onclick="toggleDiff()"/>
+      </HBox>
+      <Scroll class="editor-diff-body" flex="1">
+        <Label class="editor-diff-empty" text="{t('No differences')}" if="{len(diffLines) == 0}"/>
+        <For each="diffLines" as="d">
+          <Label class="diff-line {d.kind}" text="{d.text}"/>
+        </For>
+      </Scroll>
+    </VBox>
     <HBox class="editor-status">
       <Label text="{dirty ? t('Unsaved changes') : t('Saved')}" flex="1"/>
-      <Label text="{t('{0} words · {1} lines · {2} chars', words, lines, chars)}"/>
+      <Label class="ed-state {fileState}" text="{stateLabel}" if="{stateLabel != ''}"/>
+      <Button class="ed-mini" text="{t('Compare')}" onclick="toggleDiff()" if="{canCompare()}"/>
+      <Button class="ed-mini" text="{t('Restore')}" onclick="restoreStock()" if="{fileState != '' and fileState != 'stock'}"/>
+      <Button class="ed-mini" text="{t('Save copy')}" onclick="saveCopy()" if="{fileState == 'edited' or fileState == 'edited-outdated'}"/>
+      <Label class="ed-count" text="{t('{0} words · {1} lines · {2} chars', words, lines, chars)}"/>
     </HBox>
 
     <VBox class="picker-mask" if="{pickerOpen}">

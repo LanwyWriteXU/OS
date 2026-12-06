@@ -89,6 +89,20 @@ export class SystemManifest {
     return 'created';
   }
 
+  /** Hash of the copy this install was given (undefined if never recorded). */
+  recordedHash(path: string): number | undefined {
+    return this.hashes.get(path);
+  }
+
+  /**
+   * Writes a content and records it as the new baseline. Only "restore the
+   * factory version" uses this: it is an explicit user choice, not an upgrade.
+   */
+  adopt(path: string, content: string) {
+    this.vfs.write(path, content);
+    this.hashes.set(path, contentHash(content));
+  }
+
   forget(path: string) {
     this.hashes.delete(path);
   }

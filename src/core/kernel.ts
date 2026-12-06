@@ -86,6 +86,8 @@ export class Kernel implements KernelApi {
   private iconCache = new Map<string, string | null>();
   /** Parsed /usr/share/os/brand.osl, recomputed when the VFS changes. */
   private brandCache?: BrandInfo;
+  /** What the current bundle ships for each system-owned path. */
+  private shippedFiles = new Map<string, string>();
   /** Tracks the system-owned files that live in the VFS (see manifest.ts). */
   private manifest!: SystemManifest;
   /** Real IndexedDB quota/usage, read once at boot (bytes). */
@@ -582,12 +584,18 @@ export class Kernel implements KernelApi {
    * exists, else the bundled string. Installed (and manifest-synced) first, so
    * a user edit in Files is never shadowed by the bundle.
    */
+  /** Installs a system-owned file and remembers the shipped copy for compare. */
+  private installSystem(path: string, content: string) {
+    this.shippedFiles.set(path, content);
+    return this.manifest.install(path, content);
+  }
+
   private appSources(app: AppDef) {
     const oslPath = `/usr/share/apps/${app.id}/${app.id}.osl`;
     const omlPath = `/usr/share/apps/${app.id}/${app.id}.oml`;
     const synced = [
-      this.manifest.install(oslPath, app.osl),
-      this.manifest.install(omlPath, app.oml),
+      this.installSystem(oslPath, app.osl),
+      this.installSystem(omlPath, app.oml),
     ];
     if (synced.includes('updated') || synced.includes('created')) this.manifest.save();
     return {
@@ -828,6 +836,41 @@ export class Kernel implements KernelApi {
     return `${b.VERSION} (${b.CODENAME})`;
   }
 
+  /** The copy this bundle ships for a system file ('' when it is not ours). */
+  shippedFile(path: string): string {
+    return this.shippedFiles.get(path) ?? '';
+  }
+
+  /**
+   * State of a system-owned file:
+   *  - ''               not a system file
+   *  - 'missing'        deleted
+   *  - 'stock'          identical to the shipped copy
+   *  - 'edited'         user changed it, bundle unchanged
+   *  - 'outdated'       untouched, but the bundle has a newer copy
+   *  - 'edited-outdated' both sides changed
+   */
+  systemFileState(path: string): string {
+    const shipped = this.shippedFiles.get(path);
+    if (shipped === undefined) return '';
+    if (!this.vfs.exists(path) || this.vfs.isDir(path)) return 'missing';
+    const current = this.vfs.read(path);
+    if (current === shipped) return 'stock';
+    const recorded = this.manifest.recordedHash(path);
+    const bundleIsNewer = recorded !== undefined && recorded !== contentHash(shipped);
+    if (recorded !== undefined && recorded === contentHash(current)) return bundleIsNewer ? 'outdated' : 'stock';
+    return bundleIsNewer ? 'edited-outdated' : 'edited';
+  }
+
+  /** Replaces a file with the shipped copy, on the user's explicit request. */
+  restoreSystemFile(path: string): boolean {
+    const shipped = this.shippedFiles.get(path);
+    if (shipped === undefined) return false;
+    this.manifest.adopt(path, shipped);
+    for (const inst of this.instances.values()) inst.ui.scheduleRefresh();
+    return true;
+  }
+
   /**
    * Build number: the seed epoch this install was mirrored from. Comparable to
    * a Windows release tag (22H2) — it moves whenever the shipped system
@@ -963,8 +1006,8 @@ export class Kernel implements KernelApi {
     for (const app of APPS) {
       const dir = `/usr/share/apps/${app.id}`;
       this.vfs.mkdir(dir, true, true);
-      this.manifest.install(`${dir}/${app.id}.osl`, app.osl);
-      this.manifest.install(`${dir}/${app.id}.oml`, app.oml);
+      this.installSystem(`${dir}/${app.id}.osl`, app.osl);
+      this.installSystem(`${dir}/${app.id}.oml`, app.oml);
       // app.json is metadata the user may tune, so it is created once.
       if (!this.vfs.exists(`${dir}/app.json`)) this.vfs.write(
         `${dir}/app.json`,
@@ -979,7 +1022,7 @@ export class Kernel implements KernelApi {
           2,
         ),
       );
-      this.manifest.install(`/usr/share/applications/${app.id}.desktop`, `${app.id}\n`);
+      this.installSystem(`/usr/share/applications/${app.id}.desktop`, `${app.id}\n`);
     }
     // The editable app registry. Kept if it already exists so user edits survive.
     if (!this.vfs.exists('/etc/apps.json')) {
@@ -1001,21 +1044,21 @@ export class Kernel implements KernelApi {
         ),
       );
     }
-    this.manifest.install(
+    this.installSystem(
       '/usr/share/apps/README.md',
       `# System applications\n\nEvery built-in app lives here as a pair of files:\n\n- \`<app>.oml\` — the interface, described in OML\n- \`<app>.osl\` — the behaviour, written in OSL\n\nLaunch entries live in \`/usr/share/applications/*.desktop\`.\nThe kernel runs these copies, so an edit here changes the running app after\na refresh; the manifest in \`/etc/system-manifest.json\` keeps your edits safe\nacross upgrades.\n`,
     );
     // The shell is just another pair of OSL/OML files.
-    this.manifest.install('/usr/share/os/shell.osl', shellOsl);
-    this.manifest.install('/usr/share/os/shell.oml', shellOml);
-    this.manifest.install('/usr/share/os/dialog.oml', dialogOml);
-    this.manifest.install('/usr/share/os/menu.oml', menuOml);
+    this.installSystem('/usr/share/os/shell.osl', shellOsl);
+    this.installSystem('/usr/share/os/shell.oml', shellOml);
+    this.installSystem('/usr/share/os/dialog.oml', dialogOml);
+    this.installSystem('/usr/share/os/menu.oml', menuOml);
     // The Markdown reader is a library, not an app: Notes, Preview and the
     // manual all import this one file.
-    this.manifest.install('/usr/share/os/lib/markdown.osl', markdownOsl);
+    this.installSystem('/usr/share/os/lib/markdown.osl', markdownOsl);
     // The identity file: name, version and codename in one editable place.
-    this.manifest.install('/usr/share/os/brand.osl', brandOsl);
-    this.manifest.install(
+    this.installSystem('/usr/share/os/brand.osl', brandOsl);
+    this.installSystem(
       '/usr/share/os/README.md',
       `# System sources\n\n- \`shell.osl\` / \`shell.oml\` — the desktop, taskbar and dock\n- \`dialog.oml\` / \`menu.oml\` — dialogs and context menus\n- \`lib/markdown.osl\` — the Markdown reader shared by Notes, Preview and Docs\n- \`/usr/share/apps/<id>/\` — one folder per application\n- \`/usr/share/icons/*.svg\` — every icon, editable and overridable\n- \`/usr/share/i18n/*.json\` — UI translations\n\nUse \`i18n.reload()\` in OSL to re-read the catalogues after editing them.\n\n## Upgrading\n\nThe kernel installs these files and records their hashes in\n\`/etc/system-manifest.json\`. On boot an untouched file is refreshed from\nthe bundle, while a file you edited is left alone — so local changes survive\nan upgrade. Delete a file to get the shipped copy back.\n`,
     );
@@ -1028,12 +1071,12 @@ export class Kernel implements KernelApi {
     // and overridable per install. Like the app sources it is owned by the
     // system, so a seed-version bump refreshes it.
     for (const [name, svg] of Object.entries(bundledIcons())) {
-      this.manifest.install(`/usr/share/icons/${name}.svg`, svg);
+      this.installSystem(`/usr/share/icons/${name}.svg`, svg);
     }
     // 1.1.9 briefly mirrored the stylesheets here; an OS that only interprets
     // OSL/OML has no use for them, so drop the folder again.
     if (this.vfs.exists('/usr/share/os/styles')) this.vfs.remove('/usr/share/os/styles');
-    this.manifest.install(
+    this.installSystem(
       '/usr/share/icons/README.md',
       '# Icons\n\n' +
         'Every icon is an SVG named after its icon id. `iconSvg()` prefers this\n' +
@@ -1058,12 +1101,12 @@ export class Kernel implements KernelApi {
       ['apps.md', docAppsEn],
       ['apps.zh.md', docAppsZh],
     ];
-    for (const [name, text] of docs) this.manifest.install(`/usr/share/doc/${name}`, text);
+    for (const [name, text] of docs) this.installSystem(`/usr/share/doc/${name}`, text);
 
     // A copy-me template for user applications (see /usr/share/doc/apps.md).
     this.vfs.mkdir('/usr/share/apps/hello', true, true);
-    this.manifest.install('/usr/share/apps/hello/hello.osl', helloOsl);
-    this.manifest.install('/usr/share/apps/hello/hello.oml', helloOml);
+    this.installSystem('/usr/share/apps/hello/hello.osl', helloOsl);
+    this.installSystem('/usr/share/apps/hello/hello.oml', helloOml);
     if (!this.vfs.exists('/usr/share/apps/hello/app.json')) this.vfs.write(
       '/usr/share/apps/hello/app.json',
       JSON.stringify(
@@ -1072,7 +1115,7 @@ export class Kernel implements KernelApi {
         2,
       ),
     );
-    this.manifest.install('/usr/share/applications/hello.desktop', 'hello\n');
+    this.installSystem('/usr/share/applications/hello.desktop', 'hello\n');
     this.ensureDemoApp();
 
     this.manifest.save();

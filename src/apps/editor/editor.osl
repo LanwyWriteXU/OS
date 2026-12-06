@@ -11,6 +11,12 @@ let chars = 0
 let pickerOpen = False
 let pickerPath = "/home/user"
 
+# System-file state: "stock" / "edited" / "outdated" / "edited-outdated" / "missing".
+let fileState = ""
+let stateLabel = ""
+let showDiff = False
+let diffLines = []
+
 fn updateTitle():
     if path == "":
         win.setTitle("Untitled — Editor")
@@ -39,6 +45,7 @@ fn load():
     dirty = False
     recount()
     updateTitle()
+    refreshState()
 
 fn onEdit():
     dirty = True
@@ -58,6 +65,7 @@ fn save():
     dirty = False
     updateTitle()
     sys.touchRecent(path)
+    refreshState()
     ui.toast("Saved " + paths.basename(path), "save")
     refresh()
 
@@ -154,4 +162,81 @@ fn newFile():
     else:
         reallyNew()
 
+# ------------------------------------------------- system-file state
+
+fn refreshState():
+    fileState = sys.fileState(path)
+    showDiff = False
+    diffLines = []
+    if fileState == "stock":
+        stateLabel = t("Factory")
+    elif fileState == "missing":
+        stateLabel = t("Deleted")
+    elif fileState == "outdated":
+        stateLabel = t("Update available")
+    elif fileState == "edited-outdated":
+        stateLabel = t("Modified · update available")
+    elif fileState == "edited":
+        stateLabel = t("Modified")
+    else:
+        stateLabel = ""
+
+fn canCompare():
+    return fileState == "edited" or fileState == "edited-outdated" or fileState == "outdated"
+
+fn toggleDiff():
+    if showDiff:
+        showDiff = False
+        refresh()
+        return
+    diffLines = computeDiff()
+    showDiff = True
+    refresh()
+
+# Line-multiset diff: "-" lines only in the factory copy, "+" only in the buffer.
+# A real LCS is too slow for a 1400-line shell.osl inside the interpreter; for
+# "what did I change" this reads the same and stays linear.
+fn computeDiff():
+    let out = []
+    let shipped = sys.shipped(path)
+    if shipped == "":
+        return out
+    let counts = {}
+    let base = shipped.split("\n")
+    let mine = text.split("\n")
+    for l in base:
+        counts[l] = counts.get(l, 0) + 1
+    for l in mine:
+        let n = counts.get(l, 0)
+        if n > 0:
+            counts[l] = n - 1
+        else:
+            out.append({"text": "+ " + l, "kind": "add"})
+    for l in base:
+        let n = counts.get(l, 0)
+        if n > 0:
+            counts[l] = n - 1
+            out.insert(0, {"text": "- " + l, "kind": "del"})
+    if len(out) > 500:
+        return out[:500]
+    return out
+
+fn restoreStock():
+    if not sys.restoreFile(path):
+        return
+    text = fs.read(path)
+    dirty = False
+    recount()
+    refreshState()
+    updateTitle()
+    refresh()
+    ui.toast(t("Restored the factory version."), "check")
+
+fn saveCopy():
+    let dst = path + ".bak"
+    fs.write(dst, text)
+    sys.touchRecent(dst)
+    ui.toast(t("Saved a copy as {0}", paths.basename(dst)), "save")
+
+# Initialise last: load() calls the state helpers defined above.
 load()

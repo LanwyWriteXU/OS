@@ -35,7 +35,7 @@
   "Restart": "重启",
   "Shut Down": "关机",
   "Shut down": "关机",
-    "System Settings…": "系统设置…",
+  "System Settings…": "系统设置…",
   "Toggle Light / Dark": "切换深色 / 浅色",
   "New Terminal Window": "新建终端窗口",
   "New Editor Window": "新建编辑器窗口",
@@ -381,5 +381,16 @@
   "Hello, OSL": "你好，OSL",
   "This is the template app — every line is commented in /usr/share/apps/hello.": "这是模板应用 —— 详细注释在 /usr/share/apps/hello 里。",
   "files, notes, /home/user/Projects…": "文件、便签、/home/user/Projects…",
-  "© 2026 Cyberexplorer. Built as a single-page web app; no servers were harmed.": "© 2026 Cyberexplorer。单页 Web 应用，没有任何服务器受到伤害。"
+  "© 2026 Cyberexplorer. Built as a single-page web app; no servers were harmed.": "© 2026 Cyberexplorer。单页 Web 应用，没有任何服务器受到伤害。",
+  "Factory": "原版",
+  "Deleted": "已删除",
+  "Update available": "有新版本",
+  "Modified · update available": "已修改 · 有新版本",
+  "Compare": "对比",
+  "Save copy": "另存副本",
+  "Changes vs factory": "与出厂版本对比",
+  "No differences": "没有差异",
+  "{0} lines differ": "{0} 行不同",
+  "Restored the factory version.": "已还原为出厂版本。",
+  "Saved a copy as {0}": "副本已保存为 {0}"
 }

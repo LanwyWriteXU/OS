@@ -77,6 +77,24 @@
 .editor-area:focus { border: none; box-shadow: none; }
 .editor-status { flex: none; height: 26px; padding: 0 12px; align-items: center; border-top: 1px solid var(--border); font-size: 10.5px; color: var(--muted); background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
 .editor-status .ui-label { font-size: 10.5px; }
+/* System-file state: the badge only appears for files the bundle owns. */
+.ed-state { font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border); color: var(--muted); flex: none; }
+.ed-state.edited, .ed-state.edited-outdated { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.ed-state.outdated { color: var(--muted); }
+.ed-state.missing { color: #e0715f; border-color: color-mix(in srgb, #e0715f 45%, var(--border)); }
+.ed-mini { height: 20px; padding: 0 8px; font-size: 10.5px; border-radius: 4px; flex: none; }
+.ed-count { flex: none; margin-left: 6px; }
+
+/* Change view: the factory copy on the left of every marker, buffer on the right */
+.editor-diff { display: flex; flex-direction: column; min-height: 0; background: var(--code-bg, var(--surface)); }
+.editor-diff-head { flex: none; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid var(--border); }
+.editor-diff-title { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.editor-diff-count { font-size: 10.5px; color: var(--muted); flex: none; }
+.editor-diff-body { padding: 8px 0; overflow: auto; }
+.editor-diff-empty { padding: 10px 14px; color: var(--muted); font-size: 11.5px; }
+.diff-line { font-family: var(--mono); font-size: var(--code-font, 12px); line-height: 1.55; white-space: pre; padding: 0 12px; color: var(--text); }
+.diff-line.add { color: #4ea36d; background: color-mix(in srgb, #4ea36d 9%, transparent); }
+.diff-line.del { color: #d4735f; background: color-mix(in srgb, #d4735f 9%, transparent); }
 
 /* editor file picker */
 .picker-mask {

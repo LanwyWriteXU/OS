@@ -6,4 +6,4 @@
  * /etc/os-release publishes it as BUILD_ID, so an install can be traced back
  * to the bundle it came from (the way a Windows release carries 22H2).
  */
-export const BUILD = '22';
+export const BUILD = '23';

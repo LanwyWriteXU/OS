@@ -80,6 +80,9 @@ export interface KernelApi {
   uptime(): number;
   version(): string;
   build(): string;
+  shippedFile(path: string): string;
+  systemFileState(path: string): string;
+  restoreSystemFile(path: string): boolean;
   /** Identity from /usr/share/os/brand.osl. */
   brand(): { NAME: string; QUALIFIER: string; FULL_NAME: string; VERSION: string; CODENAME: string };
   notifications(): Array<{ id: number; title: string; body: string; icon: string }>;
