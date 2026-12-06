@@ -256,11 +256,11 @@ OSL 顶层报错现在也算失败（不再只是通知后继续），所以"逻
 
 ### 4.5 性能（P1/P2）
 
-| 项 | 位置 | 改法 |
+| 项 | 位置 | 状态 |
 | --- | --- | --- |
-| OML 每次 mount 重新解析 | `oml/renderer.ts:62` | 按源码哈希 LRU 缓存 AST（32 条），AST 无状态可复用 |
-| 一个文件变更就全窗口重绘 | `kernel.ts:93-102` | `scheduleRefresh` 跳过隐藏/最小化窗口，切回时补一帧 |
-| boot 全量哈希 | `kernel.ts:810` | 约 120 个文件，量级可接受；若变慢再引入 mtime 短路 |
+| OML 每次 mount 重新解析 | `oml/parser.ts` | **已完成**：`parseOmlCached()` 保留最近 32 棵树，键是内容指纹，并把源码一起存着做碰撞校验；renderer 与 `appspec` 共用 |
+| 一个文件变更就全窗口重绘 | `oml/renderer.ts`、`kernel.ts` | **已完成**：`UiInstance` 在不可见时只记 `pending`；最小化（`.win.minimized`）、`document.hidden`、脱离 DOM 都算不可见；`wm.onChange` 与 `visibilitychange` 时 `resume()` 补一帧 |
+| boot 全量哈希 | `kernel.ts` | 约 120 个文件，量级可接受；若变慢再引入 mtime 短路 |
 
 OSL 只可缓存 `parse`，顶层执行有副作用，不能缓存。这与
 [bootstrap.md](bootstrap.md) §7 的"AST 快照按 `path + mtime`"是同一件事，可合并实施。
@@ -292,8 +292,8 @@ OSL 只可缓存 `parse`，顶层执行有副作用，不能缓存。这与
 | P0-2 | seed 退出判定，只做发布标签 | `kernel.ts`、`core/build.ts` | 低 | 已完成 |
 | P0-3 | 快捷键前置 + 挂载双轮 + 安全模式 | `kernel.ts` | 中 | 已完成 |
 | P1-1 | 三态徽章 + 对比 + base 副本 | `apps/editor`、`manifest.ts`、新增 `/var/lib/os/base` | 中 | 待做 |
-| P1-2 | OML AST LRU | `oml/renderer.ts:60-70` | 低 | 待做 |
-| P1-3 | 隐藏窗口不刷新 | `oml/renderer.ts`、`kernel.ts:93-102` | 低 | 待做 |
+| P1-2 | OML AST LRU | `oml/parser.ts` | 低 | 已完成 |
+| P1-3 | 隐藏窗口不刷新 | `oml/renderer.ts`、`kernel.ts` | 低 | 已完成 |
 | P2-1 | `tests/manifest.ts`：四态 + 冲突保留 | `tests/` | 低 | 已完成 |
 
 ### 验收
