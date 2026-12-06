@@ -150,7 +150,7 @@ let CODENAME = "Origin"
 
 ## 3. 现状缺陷
 
-3.1 与 3.2 已按 §4 修完，3.3、3.4 仍待处理。
+3.1–3.3 已按 §4 修完，3.4 仍待处理。
 
 ### 3.1 ~~`force` 会在升级时冲掉用户改动~~（已修复）
 
@@ -164,13 +164,12 @@ let CODENAME = "Origin"
 `/etc/os-release` 的 `BUILD_ID`），不再参与覆盖判定。忘了 bump 的后果从
 "系统文件不更新"变成"标签没变"，不会再遮蔽新 bundle。
 
-### 3.3 shell 挂载失败没有退路
+### 3.3 ~~shell 挂载失败没有退路~~（已修复）
 
-`kernel.ts:281-291`：`mount()` 抛异常时直接 `return`，而 `installShortcuts()` 排在
-其后——此时快捷键一个都没装，桌面半死，只能开 devtools 清 IndexedDB。
-
-矛盾之处在于：OSL 顶层报错**不会**阻止 mount（`kernel.ts:266-271` 只是通知），所以
-"逻辑改坏"和"结构改坏"的后果完全不对称，后者是致命的。
+以前 `mount()` 抛异常就直接 `return`，而 `installShortcuts()` 排在它后面——桌面
+半死、快捷键一个没有，只能开 devtools 清 IndexedDB。现在启动顺序改为
+`seedSystemFiles → installShortcuts/installFileDrop → mount`，并且挂载失败会自动
+用出厂版本重试（见 §4.3）。
 
 ### 3.4 用户不知道自己跑的是哪一份
 
@@ -212,28 +211,34 @@ if (exists) {
 
 于是"忘了 bump"不再造成系统文件不更新，最多是 About 里的编号没变。
 
-### 4.3 启动降级与安全模式（P0）
+### 4.3 启动降级与安全模式（已完成）
 
-顺序调整为：`seedSystemFiles` → `installShortcuts` → 挂载 shell。
+顺序：`seedSystemFiles` → `installShortcuts` / `installFileDrop` → 挂载 shell。
+快捷键是 `window` 级监听，不依赖 shell DOM，所以先装它们不会有副作用。
 
-挂载分两轮，失败后用**全新的 Interpreter** 重试内置版本（复用已污染的 env 会叠加
-副作用）：
+挂载拆成 `bootShell(root, src)`：Interpreter、host、UiInstance 全部在这一次尝试内
+创建，成功后才发布到 `this.shellUi` 等字段；失败时清掉本次的定时器、清空 root、
+抛给上层。于是回退用的是干净的 interpreter，不会继承半执行的全局环境。
 
 ```ts
-const attempts = [vfsSources, { osl: shellOsl, oml: shellOml }];
-for (const [i, src] of attempts.entries()) {
-  try { bootShell(src); break; }
-  catch (e) {
-    if (i === 0) {
-      this.log('error', 'shell 自定制失败，回退内置版本');
-      localStorage.setItem('os.shell.safe', '1');   // 下次启动跳过 VFS 覆盖
-    } else throw e;
-  }
-}
+if (knownBad) { /* 上次这组源码挂过 → 直接用 bundle */ }
+else if (custom !== builtin) attempts.push({ src: custom, label: 'custom' });
+attempts.push({ src: builtin, label: 'builtin' });
 ```
 
-`os.shell.safe` 存在时，启动直接使用 bundle 版本并在通知里给出"修复后清除安全模式"
-的入口。这样坏掉的文件不会让人永远进不去系统。
+安全模式记的是**源码指纹**，不是布尔值：
+
+```ts
+const fingerprint = contentHash(custom.osl + '\0' + custom.oml).toString(36);
+localStorage.setItem('os.shell.safe', fingerprint);
+```
+
+- 同一份坏源码 → 下次启动跳过，不再重复失败；
+- 用户改过之后指纹变了 → 启动会自动再试一次，成功后清除标记；
+- 回退成功时弹一条通知，明说"已回退到出厂版本，修好刷新即可"。
+
+OSL 顶层报错现在也算失败（不再只是通知后继续），所以"逻辑改坏"和"结构改坏"
+走同一条恢复路径。
 
 ### 4.4 三态可见 + 对比（P1）
 
@@ -285,7 +290,7 @@ OSL 只可缓存 `parse`，顶层执行有副作用，不能缓存。这与
 | --- | --- | --- | --- | --- |
 | P0-1 | 去掉 `force`，判定单一路径 | `manifest.ts` | 低 | 已完成 |
 | P0-2 | seed 退出判定，只做发布标签 | `kernel.ts`、`core/build.ts` | 低 | 已完成 |
-| P0-3 | 快捷键前置 + 挂载双轮 + 安全模式 | `kernel.ts:236-294` | 中，改启动流程 | 待做 |
+| P0-3 | 快捷键前置 + 挂载双轮 + 安全模式 | `kernel.ts` | 中 | 已完成 |
 | P1-1 | 三态徽章 + 对比 + base 副本 | `apps/editor`、`manifest.ts`、新增 `/var/lib/os/base` | 中 | 待做 |
 | P1-2 | OML AST LRU | `oml/renderer.ts:60-70` | 低 | 待做 |
 | P1-3 | 隐藏窗口不刷新 | `oml/renderer.ts`、`kernel.ts:93-102` | 低 | 待做 |
