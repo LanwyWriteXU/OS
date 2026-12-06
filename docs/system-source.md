@@ -240,19 +240,29 @@ localStorage.setItem('os.shell.safe', fingerprint);
 OSL 顶层报错现在也算失败（不再只是通知后继续），所以"逻辑改坏"和"结构改坏"
 走同一条恢复路径。
 
-### 4.4 三态可见 + 对比（P1）
+### 4.4 三态可见 + 对比（已完成）
 
-不合并，只呈现。编辑器打开系统文件时，用 `manifest.isPristine()` 给出状态：
+编辑器打开系统文件时，状态栏给出状态：
 
 | 状态 | 条件 | 界面 |
 | --- | --- | --- |
-| 出厂 | 哈希匹配 | 无提示 |
-| 已修改 | 哈希不匹配 | 标题栏徽章"已修改" |
-| 两边都变 | 不匹配且 bundle 也变了 | 徽章 + "查看差异" |
+| 原版 | 内容等于出厂副本 | 灰字 `Factory` |
+| 已修改 | 哈希对不上，且 bundle 未更新 | 强调色 `Modified` |
+| 有新版本 | 未改动，但 bundle 比基线新 | `Update available`（启动时会被自动更新，通常一闪而过） |
+| 两边都变 | 用户改过，bundle 也变了 | `Modified · update available` |
 
-动作只有三个：**采用出厂版本**（`forget()` 后重写）、**保留我的**、**另存为 `.bak`**。
-差异视图需要 base 副本：只对"被改过的系统文件"保留一份原样，落在
-`/var/lib/os/base/<原路径>`，文本量很小。
+判定只需要三个哈希：当前内容、manifest 里记录的基线、bundle 的出厂内容
+（`kernel.shippedFile()` + `systemFileState()`）。
+
+动作三个：
+
+- **对比**：行级差异视图，`-` 只在前者、`+` 只在后者，两色区分；用行计数而非 LCS，
+  在解释器里对 1400 行的 shell.osl 也是线性。
+- **还原出厂**：`manifest.adopt()` 写入出厂内容并把它记为新的基线。
+- **另存副本**：写到同目录的 `<file>.bak`。
+
+没有引入 `/var/lib/os/base` 副本：三态判定用不到它，它只在"展示上游具体改了哪几行"
+时才需要。等真要做三方对比再加，否则只是多一份存储。
 
 ### 4.5 性能（P1/P2）
 
@@ -291,7 +301,7 @@ OSL 只可缓存 `parse`，顶层执行有副作用，不能缓存。这与
 | P0-1 | 去掉 `force`，判定单一路径 | `manifest.ts` | 低 | 已完成 |
 | P0-2 | seed 退出判定，只做发布标签 | `kernel.ts`、`core/build.ts` | 低 | 已完成 |
 | P0-3 | 快捷键前置 + 挂载双轮 + 安全模式 | `kernel.ts` | 中 | 已完成 |
-| P1-1 | 三态徽章 + 对比 + base 副本 | `apps/editor`、`manifest.ts`、新增 `/var/lib/os/base` | 中 | 待做 |
+| P1-1 | 三态徽章 + 对比 + 还原/另存 | `apps/editor`、`manifest.ts`、`kernel.ts` | 中 | 已完成 |
 | P1-2 | OML AST LRU | `oml/parser.ts` | 低 | 已完成 |
 | P1-3 | 隐藏窗口不刷新 | `oml/renderer.ts`、`kernel.ts` | 低 | 已完成 |
 | P2-1 | `tests/manifest.ts`：四态 + 冲突保留 | `tests/` | 低 | 已完成 |
