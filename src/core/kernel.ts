@@ -103,7 +103,17 @@ export class Kernel implements KernelApi {
       this.brandCache = undefined;
       for (const inst of this.instances.values()) inst.ui.scheduleRefresh();
     });
-    this.wm.onChange = () => this.shellUi?.scheduleRefresh();
+    this.wm.onChange = () => {
+      this.shellUi?.scheduleRefresh();
+      // Windows that were hidden while a change arrived paint now.
+      for (const inst of this.instances.values()) inst.ui.resume();
+    };
+    // Same for a tab that was in the background when the change happened.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      this.shellUi?.scheduleRefresh();
+      for (const inst of this.instances.values()) inst.ui.resume();
+    });
     // Re-render every open window when a setting changes (theme, language…).
     this.settings.onChange(() => {
       for (const inst of this.instances.values()) inst.ui.scheduleRefresh();

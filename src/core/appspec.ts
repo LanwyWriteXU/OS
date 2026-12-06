@@ -6,7 +6,7 @@
  * The registry only knows ids, names and icons; /etc/apps.json can still
  * override a size for an individual install (user data beats shipped data).
  */
-import { parseOml, type OElement, type ONode } from '../oml/parser';
+import { parseOmlCached, type OElement, type ONode } from '../oml/parser';
 
 export interface WindowSpec {
   width?: number;
@@ -25,7 +25,7 @@ function positive(value: string | undefined): number | undefined {
 export function readWindowSpec(source: string): WindowSpec {
   let root: OElement;
   try {
-    root = parseOml(source);
+    root = parseOmlCached(source);
   } catch {
     // A broken document must not stop the window from opening: fall back to
     // the kernel defaults and let the mount step report the parse error.

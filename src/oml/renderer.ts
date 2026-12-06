@@ -6,7 +6,7 @@
  * lists whose source data changed. This keeps the programming model simple
  * (scripts just mutate variables) while staying fast enough for a toy OS.
  */
-import { parseOml, OElement, ONode } from './parser';
+import { parseOmlCached, OElement, ONode } from './parser';
 import { Env, Interpreter, NativeObject } from '../osl/interp';
 import { createWidget, applyLayout, LAYOUT_ATTRS, setIconSlot, type WidgetBuild } from './widgets';
 import { iconSvg } from '../ui/icons';
@@ -49,6 +49,8 @@ export class UiInstance {
   rootEnv!: Env;
   private root: Mounted | null = null;
   private raf = 0;
+  /** A refresh was requested while this instance was not on screen. */
+  private pending = false;
   /** Payload of the element currently being dragged (see drag-data). */
   private dragPayload = '';
   private lastErrors = new Map<string, number>();
@@ -59,7 +61,7 @@ export class UiInstance {
 
   mount(source: string, env: Env) {
     this.rootEnv = env;
-    const ast = parseOml(source);
+    const ast = parseOmlCached(source);
     this.container.innerHTML = '';
     this.root = this.mountNode(ast, this.container, env);
     this.refresh();
@@ -81,12 +83,41 @@ export class UiInstance {
     }
   }
 
+  /**
+   * False when painting would be invisible work: a minimised window, a window
+   * on another desktop tab, or a container that is not in the document.
+   */
+  private visible(): boolean {
+    if (typeof document !== 'undefined' && document.hidden) return false;
+    const el = this.container;
+    if (!el || !el.isConnected) return false;
+    // display:none (closed pane) leaves no offsetParent; the window manager
+    // hides minimised windows with opacity/transform, so check its class too.
+    if (el.offsetParent === null) return false;
+    if (el.closest('.win.minimized, .win.minimizing')) return false;
+    return true;
+  }
+
   scheduleRefresh() {
+    if (!this.visible()) {
+      // Re-evaluating every binding of a hidden window is pure cost: remember
+      // that it is stale and let resume() paint it when it comes back.
+      this.pending = true;
+      return;
+    }
+    this.pending = false;
     if (this.raf) return;
     this.raf = requestAnimationFrame(() => {
       this.raf = 0;
       this.refresh();
     });
+  }
+
+  /** Paints a deferred refresh after the window became visible again. */
+  resume() {
+    if (!this.pending) return;
+    if (!this.visible()) return;
+    this.scheduleRefresh();
   }
 
   eval(src: string, env: Env): any {

@@ -178,3 +178,44 @@ export function parseOml(src: string): OElement {
   if (textNodes.length > 0) throw new OmlError('Unexpected text outside the root element', textNodes[0].line);
   return elements[0];
 }
+
+/* ------------------------------------------------------------ parse cache */
+
+/**
+ * Parsed documents are immutable once built: the renderer only reads `tag`,
+ * `attrs`, `children` and `line`. Re-opening an app used to re-lex the same
+ * text every time, so keep the last few trees instead.
+ *
+ * The key is a content fingerprint, and the source string is kept next to the
+ * tree as a collision check — a wrong tree would be far worse than a re-parse.
+ */
+const CACHE_LIMIT = 32;
+const cache = new Map<number, { source: string; ast: OElement }>();
+
+function fingerprint(src: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < src.length; i++) {
+    h ^= src.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+
+/** `parseOml` with an LRU of the last 32 documents. */
+export function parseOmlCached(source: string): OElement {
+  const key = fingerprint(source);
+  const hit = cache.get(key);
+  if (hit && hit.source === source) {
+    // refresh recency: Map keeps insertion order
+    cache.delete(key);
+    cache.set(key, hit);
+    return hit.ast;
+  }
+  const ast = parseOml(source);
+  cache.set(key, { source, ast });
+  if (cache.size > CACHE_LIMIT) {
+    const oldest = cache.keys().next();
+    if (!oldest.done) cache.delete(oldest.value as number);
+  }
+  return ast;
+}
