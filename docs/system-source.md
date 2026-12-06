@@ -52,7 +52,7 @@ const modules = import.meta.glob('../assets/icons/*.svg', {
 
 `Kernel.boot()` 的第一件事（`src/core/kernel.ts:236-294`）：
 
-| 步骤 | 位置 | 产物 |
+| 步骤 | 位置 | 产物 | 待做 | 待做 | 待做 | 待做 | 待做 |
 | --- | --- | --- |
 | `seedSystemFiles()` | `kernel.ts:810-950` | `/usr/share/{os,apps,i18n,icons,applications,doc}`、`/etc/apps.json` |
 | `loadCatalogs()` | `kernel.ts:984-1000` | `/usr/share/i18n/*.json` 浅合并到内置词条 |
@@ -62,7 +62,7 @@ const modules = import.meta.glob('../assets/icons/*.svg', {
 （`app.json` 与 `/etc/apps.json` 只在缺失时创建，不覆盖用户编辑）、README、
 shell 四件套（`kernel.ts:884-887`）、`lib/markdown.osl`、`brand.osl`（身份）、语言包、全部图标
 （`kernel.ts:903-905`）、语言参考文档、模板应用 `hello`，最后 `manifest.save()`
-并写 `/etc/apps-seed`。
+并写 `/etc/apps-seed`（只记录这一版的构建号，不参与覆盖判定）。
 
 > **窗口尺寸写在应用自己的 OML 里。** 根元素
 > `<Window width="…" height="…" min-width="…" min-height="…">` 决定窗口打开的大小
@@ -133,7 +133,7 @@ let CODENAME = "Origin"
 `SystemManifest`（`src/core/manifest.ts`）在 `/etc/system-manifest.json` 里记录每个
 系统文件的 FNV-1a 哈希，用来区分"出厂原样"和"用户改过"。
 
-`install(path, content, force)` 的四种结果：
+`install(path, content)` 的四种结果：
 
 | 现场 | 动作 | 返回 |
 | --- | --- | --- |
@@ -142,32 +142,27 @@ let CODENAME = "Origin"
 | 哈希等于记录值（没动过） | 用新 bundle 覆盖 | `updated` |
 | 哈希不等于记录值（改过） | 保留 | `kept` |
 
-`force = true` 时跳过第 4 行的判断，直接覆盖。`force` 的来源是 seed 标记
-（`kernel.ts:816-818`）：
-
-```ts
-const marker = '/etc/apps-seed';
-const version = BUILD;
-const force = !(this.vfs.exists(marker) && this.vfs.read(marker).trim() === version);
-```
+判定只有一条路径：**内容不同、且哈希对不上，就是用户改的，保留**。没有 `force`，
+也没有"发版时覆盖一轮"的例外。`/etc/apps-seed` 只记录这一版的构建号（供
+`sys.build()` 和 About 显示），不决定任何写入。
 
 ---
 
 ## 3. 现状缺陷
 
-这四条是已确认的问题，修改方案见 §4。
+3.1 与 3.2 已按 §4 修完，3.3、3.4 仍待处理。
 
-### 3.1 `force` 会在升级时冲掉用户改动
+### 3.1 ~~`force` 会在升级时冲掉用户改动~~（已修复）
 
-`manifest.ts:74` 的 `if (!force && !this.isPristine(path)) return 'kept'` 意味着
-seed 版本号一变，**所有用户改过的系统文件一并被覆盖**。README 里"升级不冲掉你的修改"
-只在两次发版之间成立。
+`install()` 不再接受 `force`：内容不同、哈希对不上就是 `kept`。以前每次 bump
+`BUILD` 都会把用户改过的系统文件覆盖一轮，README 里"升级不冲掉你的修改"只在
+两次发版之间成立；现在没有这个例外。
 
-### 3.2 seed 版本号是手写常量
+### 3.2 ~~seed 版本号是手写常量~~（已修复）
 
-`src/core/build.ts` 里的 `BUILD` 靠人记得改。忘了 bump → 新 bundle 被旧副本遮蔽，症状是"我明明改了源码，
-系统没变"，而代码里那句 `Re-check right before loading`（`kernel.ts:418`）正是在
-弥补这个问题。
+`BUILD` 仍是手写常量，但只做发布标签（About 的 `build N`、
+`/etc/os-release` 的 `BUILD_ID`），不再参与覆盖判定。忘了 bump 的后果从
+"系统文件不更新"变成"标签没变"，不会再遮蔽新 bundle。
 
 ### 3.3 shell 挂载失败没有退路
 
@@ -188,10 +183,11 @@ seed 版本号一变，**所有用户改过的系统文件一并被覆盖**。RE
 
 原则一句话：**用户改动永远优先，覆盖只发生在"你从没动过"的文件上。**
 
-### 4.1 去掉 `force`（P0）
+### 4.1 去掉 `force`（已完成）
+
+`manifest.ts` 现在只有一条判定路径：
 
 ```ts
-// manifest.ts — 判定收敛为单一路径
 if (exists) {
   const current = this.vfs.read(path);
   if (current === content) { this.hashes.set(path, contentHash(content)); return 'same'; }
@@ -202,22 +198,19 @@ if (exists) {
 }
 ```
 
-唯一需要无差别覆盖的场景是**恢复出厂**，那条路径本来就清库重建（Settings → Storage
-→ Reset），不需要 `force` 参数。`install()` 的签名相应简化为两参。
+恢复出厂仍然是无差别覆盖，但那条路径本来就清库重建（Settings → Storage → Reset），
+不需要参数。
 
-### 4.2 seed 标识从内容派生（P0）
+### 4.2 seed 标识的归处（已完成）
 
-```ts
-// kernel.ts — 源码变了才需要一次强制对齐
-const SEED = contentHash(
-  [shellOsl, shellOml, dialogOml, menuOml, markdownOsl,
-   ...APPS.flatMap(a => [a.osl, a.oml])].join('\0'),
-).toString(36);
-```
+原计划让 seed 标识从内容派生，但去掉 `force` 之后它已经不影响任何写入，
+再算一份指纹只是多维护一个值。落地结果：
 
-去掉 4.1 的 `force` 之后，这个值退化为**可观测标记**（"这一版 bundle 的指纹"），
-不再决定是否覆盖；它仍有两个用途：日志里能看出用户跑的是哪一版、以及配合 4.3 的
-安全模式判断"坏的是旧文件还是新代码"。
+- `BUILD`（`core/build.ts`）→ 发布标签，出现在 About、`os-release`、`uname`。
+- `/etc/apps-seed` → 记录这一版的 `BUILD`，供 `sys.build()` 读取。
+- 新鲜度判定完全交给 `/etc/system-manifest.json` 的逐文件哈希。
+
+于是"忘了 bump"不再造成系统文件不更新，最多是 About 里的编号没变。
 
 ### 4.3 启动降级与安全模式（P0）
 
@@ -288,24 +281,25 @@ OSL 只可缓存 `parse`，顶层执行有副作用，不能缓存。这与
 
 ## 6. 实施清单
 
-| 编号 | 内容 | 文件 | 风险 |
-| --- | --- | --- | --- |
-| P0-1 | 去掉 `force`，判定单一路径 | `manifest.ts:65-82` | 低，纯函数易测 |
-| P0-2 | seed 标识内容派生 | `kernel.ts:810-816` | 低 |
-| P0-3 | 快捷键前置 + 挂载双轮 + 安全模式 | `kernel.ts:236-294` | 中，改启动流程 |
-| P1-1 | 三态徽章 + 对比 + base 副本 | `apps/editor`、`manifest.ts`、新增 `/var/lib/os/base` | 中 |
-| P1-2 | OML AST LRU | `oml/renderer.ts:60-70` | 低 |
-| P1-3 | 隐藏窗口不刷新 | `oml/renderer.ts`、`kernel.ts:93-102` | 低 |
-| P2-1 | `tests/manifest.ts`：四态 + 冲突保留 | `tests/` | 低 |
+| 编号 | 内容 | 文件 | 风险 | 状态 |
+| --- | --- | --- | --- | --- |
+| P0-1 | 去掉 `force`，判定单一路径 | `manifest.ts` | 低 | 已完成 |
+| P0-2 | seed 退出判定，只做发布标签 | `kernel.ts`、`core/build.ts` | 低 | 已完成 |
+| P0-3 | 快捷键前置 + 挂载双轮 + 安全模式 | `kernel.ts:236-294` | 中，改启动流程 | 待做 |
+| P1-1 | 三态徽章 + 对比 + base 副本 | `apps/editor`、`manifest.ts`、新增 `/var/lib/os/base` | 中 | 待做 |
+| P1-2 | OML AST LRU | `oml/renderer.ts:60-70` | 低 | 待做 |
+| P1-3 | 隐藏窗口不刷新 | `oml/renderer.ts`、`kernel.ts:93-102` | 低 | 待做 |
+| P2-1 | `tests/manifest.ts`：四态 + 冲突保留 | `tests/` | 低 | 已完成 |
 
 ### 验收
 
 ```bash
-pnpm check     # tsc --noEmit + 语言验收（现有 12 项不受影响）
+pnpm check     # tsc --noEmit + 语言验收 72 项 + tests/manifest.ts
 ```
 
-`SystemManifest` 不依赖 DOM，可直接用假 VFS 单测；建议新增 `tests/manifest.ts`
-覆盖：缺失写入、相同跳过、pristine 升级、已修改保留、删除后重建。
+`SystemManifest` 不依赖 DOM，`tests/manifest.ts` 用假 VFS 覆盖了：缺失写入、相同跳过、
+pristine 升级、已修改保留（含后续版本继续保留）、恢复原样后重新纳入、损坏清单的降级。
+它已经接进 `pnpm check`。
 
 人工回归三步：
 
