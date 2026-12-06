@@ -42,7 +42,9 @@ export class SystemManifest {
         if (Number.isFinite(n)) this.hashes.set(k, n);
       }
     } catch {
-      /* a corrupt manifest only costs us one forced refresh */
+      /* A corrupt manifest is treated as "everything may be user-edited":
+         files are kept, and untouched ones re-record their hash on the next
+         boot because their content already equals the shipped copy. */
     }
   }
 
@@ -61,8 +63,15 @@ export class SystemManifest {
     return known === contentHash(this.vfs.read(path));
   }
 
-  /** Installs a system-owned file, never clobbering a local edit. */
-  install(path: string, content: string, force = false): 'created' | 'updated' | 'kept' | 'same' {
+  /**
+   * Installs a system-owned file.
+   *
+   * There is no "force": a file whose content differs from the hash we
+   * recorded was edited by hand, and overwriting it would silently discard
+   * that work. Files the user never touched are still refreshed per file on
+   * every boot, so upgrades no longer depend on a global seed bump.
+   */
+  install(path: string, content: string): 'created' | 'updated' | 'kept' | 'same' {
     const exists = this.vfs.exists(path);
     if (exists) {
       const current = this.vfs.read(path);
@@ -70,8 +79,7 @@ export class SystemManifest {
         this.hashes.set(path, contentHash(content));
         return 'same';
       }
-      // `force` is the one-time pass after a seed-version bump.
-      if (!force && !this.isPristine(path)) return 'kept';
+      if (!this.isPristine(path)) return 'kept';
       this.vfs.write(path, content);
       this.hashes.set(path, contentHash(content));
       return 'updated';

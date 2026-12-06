@@ -876,10 +876,8 @@ export class Kernel implements KernelApi {
    */
   private seedSystemFiles() {
     const marker = '/etc/apps-seed';
-    const version = BUILD;
-    // A version bump forces one refresh (so a new bundle always wins once);
-    // afterwards every boot only touches files the user never edited.
-    const force = !(this.vfs.exists(marker) && this.vfs.read(marker).trim() === version);
+    // Which build seeded this install. Informational: freshness is decided per
+    // file by the manifest, so this value never authorises an overwrite.
     this.manifest.load();
     for (const d of [
       '/usr',
@@ -896,8 +894,8 @@ export class Kernel implements KernelApi {
     for (const app of APPS) {
       const dir = `/usr/share/apps/${app.id}`;
       this.vfs.mkdir(dir, true, true);
-      this.manifest.install(`${dir}/${app.id}.osl`, app.osl, force);
-      this.manifest.install(`${dir}/${app.id}.oml`, app.oml, force);
+      this.manifest.install(`${dir}/${app.id}.osl`, app.osl);
+      this.manifest.install(`${dir}/${app.id}.oml`, app.oml);
       // app.json is metadata the user may tune, so it is created once.
       if (!this.vfs.exists(`${dir}/app.json`)) this.vfs.write(
         `${dir}/app.json`,
@@ -912,7 +910,7 @@ export class Kernel implements KernelApi {
           2,
         ),
       );
-      this.manifest.install(`/usr/share/applications/${app.id}.desktop`, `${app.id}\n`, force);
+      this.manifest.install(`/usr/share/applications/${app.id}.desktop`, `${app.id}\n`);
     }
     // The editable app registry. Kept if it already exists so user edits survive.
     if (!this.vfs.exists('/etc/apps.json')) {
@@ -937,18 +935,17 @@ export class Kernel implements KernelApi {
     this.manifest.install(
       '/usr/share/apps/README.md',
       `# System applications\n\nEvery built-in app lives here as a pair of files:\n\n- \`<app>.oml\` — the interface, described in OML\n- \`<app>.osl\` — the behaviour, written in OSL\n\nLaunch entries live in \`/usr/share/applications/*.desktop\`.\nThe kernel runs these copies, so an edit here changes the running app after\na refresh; the manifest in \`/etc/system-manifest.json\` keeps your edits safe\nacross upgrades.\n`,
-      force,
     );
     // The shell is just another pair of OSL/OML files.
-    this.manifest.install('/usr/share/os/shell.osl', shellOsl, force);
-    this.manifest.install('/usr/share/os/shell.oml', shellOml, force);
-    this.manifest.install('/usr/share/os/dialog.oml', dialogOml, force);
-    this.manifest.install('/usr/share/os/menu.oml', menuOml, force);
+    this.manifest.install('/usr/share/os/shell.osl', shellOsl);
+    this.manifest.install('/usr/share/os/shell.oml', shellOml);
+    this.manifest.install('/usr/share/os/dialog.oml', dialogOml);
+    this.manifest.install('/usr/share/os/menu.oml', menuOml);
     // The Markdown reader is a library, not an app: Notes, Preview and the
     // manual all import this one file.
-    this.manifest.install('/usr/share/os/lib/markdown.osl', markdownOsl, force);
+    this.manifest.install('/usr/share/os/lib/markdown.osl', markdownOsl);
     // The identity file: name, version and codename in one editable place.
-    this.manifest.install('/usr/share/os/brand.osl', brandOsl, force);
+    this.manifest.install('/usr/share/os/brand.osl', brandOsl);
     this.manifest.install(
       '/usr/share/os/README.md',
       `# System sources\n\n- \`shell.osl\` / \`shell.oml\` — the desktop, taskbar and dock\n- \`dialog.oml\` / \`menu.oml\` — dialogs and context menus\n- \`lib/markdown.osl\` — the Markdown reader shared by Notes, Preview and Docs\n- \`/usr/share/apps/<id>/\` — one folder per application\n- \`/usr/share/icons/*.svg\` — every icon, editable and overridable\n- \`/usr/share/i18n/*.json\` — UI translations\n\nUse \`i18n.reload()\` in OSL to re-read the catalogues after editing them.\n\n## Upgrading\n\nThe kernel installs these files and records their hashes in\n\`/etc/system-manifest.json\`. On boot an untouched file is refreshed from\nthe bundle, while a file you edited is left alone — so local changes survive\nan upgrade. Delete a file to get the shipped copy back.\n`,
@@ -962,7 +959,7 @@ export class Kernel implements KernelApi {
     // and overridable per install. Like the app sources it is owned by the
     // system, so a seed-version bump refreshes it.
     for (const [name, svg] of Object.entries(bundledIcons())) {
-      this.manifest.install(`/usr/share/icons/${name}.svg`, svg, force);
+      this.manifest.install(`/usr/share/icons/${name}.svg`, svg);
     }
     // 1.1.9 briefly mirrored the stylesheets here; an OS that only interprets
     // OSL/OML has no use for them, so drop the folder again.
@@ -992,12 +989,12 @@ export class Kernel implements KernelApi {
       ['apps.md', docAppsEn],
       ['apps.zh.md', docAppsZh],
     ];
-    for (const [name, text] of docs) this.manifest.install(`/usr/share/doc/${name}`, text, force);
+    for (const [name, text] of docs) this.manifest.install(`/usr/share/doc/${name}`, text);
 
     // A copy-me template for user applications (see /usr/share/doc/apps.md).
     this.vfs.mkdir('/usr/share/apps/hello', true, true);
-    this.manifest.install('/usr/share/apps/hello/hello.osl', helloOsl, force);
-    this.manifest.install('/usr/share/apps/hello/hello.oml', helloOml, force);
+    this.manifest.install('/usr/share/apps/hello/hello.osl', helloOsl);
+    this.manifest.install('/usr/share/apps/hello/hello.oml', helloOml);
     if (!this.vfs.exists('/usr/share/apps/hello/app.json')) this.vfs.write(
       '/usr/share/apps/hello/app.json',
       JSON.stringify(
@@ -1006,11 +1003,11 @@ export class Kernel implements KernelApi {
         2,
       ),
     );
-    this.manifest.install('/usr/share/applications/hello.desktop', 'hello\n', force);
+    this.manifest.install('/usr/share/applications/hello.desktop', 'hello\n');
     this.ensureDemoApp();
 
     this.manifest.save();
-    this.vfs.write(marker, version);
+    this.vfs.write(marker, BUILD);
   }
 
   /**
