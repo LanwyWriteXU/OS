@@ -110,6 +110,12 @@ fn openNote(p):
     path = p
     rememberExternal(p)
     text = fs.read(p)
+    # A file from outside ~/Documents/Notes is something you were handed to
+    # read, not something you sat down to edit. Show it rendered, and let the
+    # toolbar's Edit switch take you into the buffer.
+    previewMode = not (p.find(dir) == 0)
+    if previewMode:
+        blocks = md.parse(text)
     dirty = False
     loadList()
     setTitle()
