@@ -115,7 +115,7 @@
 
     <!-- macOS menus -->
     <VBox class="mb-menu" if="{activeMenu != ''}" style="left:{menuX}px">
-      <For each="menuItems()" as="mi" key="mi.label">
+      <For each="menuItems()" as="mi" key="mi.id">
         <Div class="sep" if="{mi.sep}"/>
         <Button text="{mi.label}" if="{!mi.sep}" onclick="menuPick(mi)"/>
       </For>

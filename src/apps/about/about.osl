@@ -1,8 +1,15 @@
 # about.osl — system information, formatted for humans.
+#
+# Two cards in one window: the system sheet (Help → About Oriel), and an app
+# sheet when the window is opened from an app's own menu with {"app": id}.
 
 # Name, version and codename come from /usr/share/os/brand.osl: one file, used
 # by every app that shows them.
 import "/usr/share/os/brand.osl" as brand
+
+let appId = args.get("app")
+if appId == None:
+    appId = ""
 
 let uptimeText = ""
 let cores = 8
@@ -12,7 +19,40 @@ let fileCount = 0
 let sizeText = ""
 let versionLine = brand.versionLine()
 
+# App sheet state
+let appName = ""
+let appIcon = "app-about"
+let appWindows = 0
+let appOml = ""
+let appOsl = ""
+let sized = False
+
+fn loadApp():
+    if appId == "":
+        return
+    appOml = "/usr/share/apps/" + appId + "/" + appId + ".oml"
+    appOsl = "/usr/share/apps/" + appId + "/" + appId + ".osl"
+    appName = appId
+    for a in sys.apps():
+        if a.get("id") == appId:
+            appName = a.get("name")
+            appIcon = a.get("icon")
+    appWindows = 0
+    for w in sys.windows():
+        if w.get("appId") == appId:
+            appWindows += 1
+    # Title comes from the <Window title> binding, not from here: the OML
+    # expression is re-evaluated on every refresh and would overwrite it.
+    # The app sheet is shorter than the system sheet, so shrink once and then
+    # leave the window alone — a manual resize should survive a refresh.
+    if not sized:
+        sized = True
+        win.setSize(380, 480)
+
 fn onRefresh():
+    if appId != "":
+        loadApp()
+        return
     let ms = sys.uptime()
     let mins = math.floor(ms / 60000)
     let h = math.floor(mins / 60)
@@ -34,6 +74,14 @@ fn openGuide():
 
 fn openTerm():
     sys.open("terminal")
+
+fn openSource():
+    if appOml != "":
+        sys.open("ide", {"path": appOml})
+
+fn openSelf():
+    if appId != "":
+        sys.open(appId)
 
 fn checkUpdates():
     ui.toast(brand.FULL_NAME + " " + brand.VERSION + " is up to date.", "check")

@@ -1,5 +1,6 @@
-<Window title="About Oriel" icon="app-about" width="360" height="610" min-width="360" min-height="520">
-  <VBox class="about">
+<Window title="{appId != '' ? t('About') + ' ' + appName : 'About Oriel'}" icon="app-about" width="360" height="610" min-width="360" min-height="400">
+  <!-- System card: what you get from Help → About Oriel, or the apple menu. -->
+  <VBox class="about" if="{appId == ''}">
     <HBox class="about-hero">
       <Div class="about-logo"><Icon name="os-logo" size="44"/></Div>
       <HBox class="wordmark">
@@ -31,5 +32,32 @@
       <Button icon="refresh" text="Check updates" onclick="checkUpdates()"/>
     </HBox>
     <Label class="about-line" text="© 2026 Cyberexplorer. Built as a single-page web app; no servers were harmed."/>
+  </VBox>
+
+  <!-- App card: what you get from an app's own menu → About <App>. -->
+  <VBox class="about about-app" if="{appId != ''}">
+    <HBox class="about-hero">
+      <Div class="about-logo"><Icon name="{appIcon}" size="40"/></Div>
+      <VBox class="app-titles">
+        <Label class="app-name" text="{appName}"/>
+        <Label class="ui-muted app-kind" text="{t('Application')}"/>
+      </VBox>
+    </HBox>
+    <Label class="ui-muted" text="{t('Built into Oriel. Its window is described by an OML file and driven by an OSL script.')}"/>
+    <Divider/>
+    <VBox class="spec-grid">
+      <Label text="Identifier"/><Label text="{appId}"/>
+      <Label text="Windows"/><Label text="{str(appWindows)}"/>
+      <Label text="Interface"/><Label text="{appId}.oml"/>
+      <Label text="Behaviour"/><Label text="{appId}.osl"/>
+      <Label text="Location"/><Label text="{'/usr/share/apps/' + appId}"/>
+      <Label text="Built with"/><Label text="OML + OSL"/>
+    </VBox>
+    <Divider/>
+    <HBox class="about-actions" gap="8">
+      <Button icon="code" text="Open in IDE" variant="primary" onclick="openSource()"/>
+      <Button icon="plus" text="New window" onclick="openSelf()"/>
+    </HBox>
+    <Label class="about-line" text="Both files live in the file system. Edit them and reload the app to change how it looks or behaves."/>
   </VBox>
 </Window>
