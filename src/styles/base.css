@@ -203,21 +203,62 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
   overflow: hidden;
   background: #0a0f18;
 }
-.wall-aurora { background: #101722; }
-.wall-dune { background: #1a1510; }
-.wall-void { background: #07090c; }
-.wall-mint { background: #0c1a17; }
-.wall-sunset { background: #181221; }
-.wall-graphite { background: #16181d; }
+/* A wallpaper is a flat tone with one light source falling in from above —
+   the oriel window, not a colour chip. Everything sits under 0.22 alpha so the
+   desktop stays a backdrop; what changes is the sense of depth, not the
+   brightness. The last layer in each stack is the vignette that keeps the
+   dock and the corners from floating. */
+.wall-aurora {
+  background-color: #0c131e;
+  background-image:
+    radial-gradient(120% 88% at 14% -12%, rgba(96, 168, 255, 0.22), transparent 58%),
+    radial-gradient(96% 78% at 88% -6%, rgba(139, 124, 255, 0.15), transparent 56%),
+    radial-gradient(130% 120% at 50% 116%, rgba(2, 5, 10, 0.62), transparent 64%);
+}
+.wall-dune {
+  background-color: #191410;
+  background-image:
+    radial-gradient(120% 90% at 18% -14%, rgba(214, 150, 80, 0.17), transparent 58%),
+    radial-gradient(100% 80% at 84% 4%, rgba(150, 92, 52, 0.12), transparent 56%),
+    radial-gradient(130% 120% at 50% 116%, rgba(6, 4, 2, 0.6), transparent 64%);
+}
+.wall-void {
+  background-color: #06080b;
+  background-image:
+    radial-gradient(110% 80% at 50% -18%, rgba(118, 136, 172, 0.11), transparent 62%),
+    radial-gradient(130% 120% at 50% 118%, rgba(0, 0, 0, 0.7), transparent 66%);
+}
+.wall-mint {
+  background-color: #0b1916;
+  background-image:
+    radial-gradient(120% 90% at 16% -14%, rgba(72, 190, 160, 0.17), transparent 58%),
+    radial-gradient(96% 76% at 86% 2%, rgba(56, 140, 130, 0.12), transparent 56%),
+    radial-gradient(130% 120% at 50% 116%, rgba(1, 6, 5, 0.6), transparent 64%);
+}
+.wall-sunset {
+  background-color: #171021;
+  background-image:
+    radial-gradient(120% 90% at 14% -14%, rgba(206, 108, 150, 0.16), transparent 58%),
+    radial-gradient(100% 80% at 88% -4%, rgba(238, 148, 92, 0.11), transparent 56%),
+    radial-gradient(130% 120% at 50% 116%, rgba(4, 2, 8, 0.62), transparent 64%);
+}
+.wall-graphite {
+  background-color: #15171c;
+  background-image:
+    radial-gradient(120% 86% at 22% -16%, rgba(255, 255, 255, 0.075), transparent 60%),
+    radial-gradient(130% 120% at 50% 116%, rgba(3, 4, 6, 0.6), transparent 64%);
+}
 
-/* subtle vignette + noise overlay */
+/* Film grain over the whole desktop. One inline SVG tile, no image request;
+   it is what keeps a 0.001-delta gradient from banding on a dark panel. */
 .shell::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: none;
   z-index: 0;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .shell > * { position: relative; z-index: 1; }
 
@@ -298,8 +339,20 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
   transition-duration: 0.001ms !important;
 }
 
-.wall-nebula { background: #12121c; }
-.wall-forest { background: #0e1a12; }
+.wall-nebula {
+  background-color: #101018;
+  background-image:
+    radial-gradient(110% 86% at 50% -16%, rgba(122, 92, 230, 0.2), transparent 60%),
+    radial-gradient(90% 70% at 84% 6%, rgba(60, 120, 220, 0.12), transparent 56%),
+    radial-gradient(130% 120% at 50% 116%, rgba(3, 3, 8, 0.66), transparent 64%);
+}
+.wall-forest {
+  background-color: #0d190f;
+  background-image:
+    radial-gradient(120% 90% at 16% -14%, rgba(96, 172, 112, 0.16), transparent 58%),
+    radial-gradient(96% 76% at 86% 2%, rgba(70, 130, 84, 0.11), transparent 56%),
+    radial-gradient(130% 120% at 50% 116%, rgba(1, 5, 2, 0.62), transparent 64%);
+}
 
 /* ---------------- system preferences ---------------- */
 body[data-taskbar="top"] .taskbar {
@@ -333,15 +386,54 @@ body[data-taskbar="top"] .notif-layer { bottom: 12px; }
 .no-blur .ide-palette { background: var(--surface); }
 
 /* ---------------- light-theme wallpapers ----------------
-   Same flat tones, lifted for daylight. Keep them within a few percent of
-   each other: the desktop is a backdrop, not the main event. */
-body[data-theme="light"] .wall-aurora { background: #eef2f8; }
-body[data-theme="light"] .wall-dune { background: #f7f3ec; }
-body[data-theme="light"] .wall-void { background: #f7f8fa; }
-body[data-theme="light"] .wall-mint { background: #eff5f2; }
-body[data-theme="light"] .wall-sunset { background: #f5f1f6; }
-body[data-theme="light"] .wall-graphite { background: #f1f2f4; }
-body[data-theme="light"] .wall-nebula { background: #f3f3f8; }
-body[data-theme="light"] .wall-forest { background: #f0f4ef; }
+   Same light source, turned down to daylight. On paper the tint stays under
+   0.30 alpha, otherwise a pale desktop starts to look stained rather than lit. */
+body[data-theme="light"] .wall-aurora {
+  background-color: #eef2f8;
+  background-image:
+    radial-gradient(120% 88% at 14% -12%, rgba(120, 172, 255, 0.3), transparent 58%),
+    radial-gradient(96% 78% at 88% -6%, rgba(160, 150, 255, 0.2), transparent 56%);
+}
+body[data-theme="light"] .wall-dune {
+  background-color: #f7f3ec;
+  background-image:
+    radial-gradient(120% 90% at 18% -14%, rgba(232, 190, 140, 0.34), transparent 58%),
+    radial-gradient(100% 80% at 84% 4%, rgba(214, 170, 130, 0.2), transparent 56%);
+}
+body[data-theme="light"] .wall-void {
+  background-color: #f7f8fa;
+  background-image: radial-gradient(110% 80% at 50% -18%, rgba(180, 192, 212, 0.28), transparent 62%);
+}
+body[data-theme="light"] .wall-mint {
+  background-color: #eff5f2;
+  background-image:
+    radial-gradient(120% 90% at 16% -14%, rgba(140, 220, 196, 0.32), transparent 58%),
+    radial-gradient(96% 76% at 86% 2%, rgba(120, 190, 178, 0.2), transparent 56%);
+}
+body[data-theme="light"] .wall-sunset {
+  background-color: #f5f1f6;
+  background-image:
+    radial-gradient(120% 90% at 14% -14%, rgba(224, 168, 200, 0.32), transparent 58%),
+    radial-gradient(100% 80% at 88% -4%, rgba(244, 196, 160, 0.22), transparent 56%);
+}
+body[data-theme="light"] .wall-graphite {
+  background-color: #f1f2f4;
+  background-image: radial-gradient(120% 86% at 22% -16%, rgba(190, 198, 212, 0.3), transparent 60%);
+}
+body[data-theme="light"] .wall-nebula {
+  background-color: #f3f3f8;
+  background-image:
+    radial-gradient(110% 86% at 50% -16%, rgba(168, 152, 236, 0.28), transparent 60%),
+    radial-gradient(90% 70% at 84% 6%, rgba(150, 180, 232, 0.2), transparent 56%);
+}
+body[data-theme="light"] .wall-forest {
+  background-color: #f0f4ef;
+  background-image:
+    radial-gradient(120% 90% at 16% -14%, rgba(160, 208, 168, 0.32), transparent 58%),
+    radial-gradient(96% 76% at 86% 2%, rgba(140, 186, 150, 0.2), transparent 56%);
+}
+/* Grain is a dark-room trick; at low alpha on white it reads as a dirty screen,
+   so the light theme only takes a hint of it. */
+body[data-theme="light"] .shell::after { opacity: 0.016; }
 .wall-custom { background-color: #0b1220; background-size: cover; background-position: center; }
 body[data-theme="light"] .wall-custom { background-color: #eef2f9; }
