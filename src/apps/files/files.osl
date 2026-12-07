@@ -54,7 +54,7 @@ fn onRefresh():
 
 fn sizeText(f):
     if f.type == "dir":
-        return ""
+        return "—"
     return fs.sizeText(f.size)
 fn dateText(f):
     return time.intl(f.mtime, "dateTimeShort")
@@ -320,9 +320,15 @@ fn fileMenuPick(it):
     refresh()
 
 fn statusText():
+    # The status bar echoes the location bar in plain words: the selected item
+    # if there is one, otherwise the folder you are standing in. relative()
+    # returned "." for the home directory, which read as a stray dash.
     if sel != "":
-        return paths.relative(sel)
-    return paths.relative(cwd)
+        return paths.basename(sel)
+    let name = paths.basename(cwd)
+    if name == "":
+        return "/"
+    return name
 
 load()
 setTitle()
