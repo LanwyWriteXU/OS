@@ -101,7 +101,7 @@
   background: var(--accent);
 }
 .tb-btn.minimized::after { width: 6px; opacity: 0.55; }
-.tb-btn svg { width: 26px; height: 26px; }
+.tb-btn svg { width: 28px; height: 28px; }
 .tb-btn .tb-dot { position: absolute; bottom: 3px; width: 5px; height: 2px; border-radius: 2px; background: var(--muted); }
 
 .tb-start {
@@ -111,7 +111,6 @@
   border: none; background: transparent; cursor: pointer;
 }
 .tb-start:hover { background: var(--hover); }
-.tb-start svg { width: 26px; height: 26px; }
 
 .tray {
   position: absolute;
@@ -202,6 +201,7 @@ body[data-theme="light"] .menubar { background: rgba(250, 252, 255, 0.6); color:
 .mb-item { height: 22px; padding: 0 9px; display: inline-flex; align-items: center; gap: 5px; border-radius: 4px; background: transparent; border: none; color: inherit; cursor: default; font-size: 12px; }
 .mb-item:hover { background: rgba(255, 255, 255, 0.14); }
 body[data-theme="light"] .mb-item:hover { background: rgba(0, 0, 0, 0.08); }
+.mb-item.logo { position: relative; color: var(--accent); }
 .mb-item.logo svg { width: 16px; height: 16px; }
 /* an icon used as a menu-bar item must not inherit the text padding, or the
    fixed width collapses to zero and the glyph disappears */
@@ -682,9 +682,35 @@ body[data-theme="light"] .desk-icons .desk-icon.sel { background: rgba(90, 169, 
 .tb-btn.dragging { opacity: 0.35; }
 
 /* the Start button gets its own four-pane mark, not an app icon */
-.tb-start { color: var(--accent); }
-.tb-start svg { width: 27px; height: 27px; }
+.tb-start { color: var(--accent); position: relative; }
+.tb-start svg { width: 30px; height: 30px; }
 .tb-start:hover { background: var(--hover); }
+
+/* The accent mark is the resting state; the brand mark is what the system
+   lights up to when it is actually open. Crossfade rather than a colour swap,
+   because the three brand fills are painted into the SVG, not inherited.
+   Centring is done with left/top + translate, not inset: the Icon component
+   writes width/height as inline styles, so an inset:0 box would collapse to
+   the slot size and pin the mark to the button's top-left corner. */
+.tb-logo-mono,
+.tb-logo-color { transition: opacity 0.12s var(--ease), transform 0.12s var(--ease); }
+.tb-logo-color {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.9);
+  pointer-events: none;
+}
+/* Opening runs alongside the menu's 0.18s entrance; closing has to beat the
+   0.14s collapse, or the mark finishes turning blue after the menu is gone. */
+.tb-start.on .tb-logo-mono,
+.mb-item.logo.on .tb-logo-mono { opacity: 0; transform: scale(1.06); transition-duration: 0.16s; }
+.tb-start.on .tb-logo-color,
+.mb-item.logo.on .tb-logo-color { opacity: 1; transform: translate(-50%, -50%); transition-duration: 0.16s; }
+/* Pressed feedback comes from the compositor, so it lands on the same frame as
+   the click instead of waiting for the OSL refresh. */
+.tb-start:active { background: var(--active); }
 
 /* ---------------- grouped window preview ---------------- */
 .win-preview {

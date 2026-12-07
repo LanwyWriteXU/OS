@@ -3,7 +3,10 @@
 
     <!-- macOS menu bar -->
     <HBox class="menubar" if="{style == 'mac'}">
-      <Button class="mb-item logo" onclick="toggleMenu('apple', event)"><Icon name="os-logo-nocolor" size="16"/></Button>
+      <Button class="mb-item logo {activeMenu == 'apple' ? 'on' : ''}" onclick="toggleMenu('apple', event)">
+        <Icon class="tb-logo-mono" name="os-logo-nocolor" size="16"/>
+        <Icon class="tb-logo-color" name="os-logo" size="16"/>
+      </Button>
       <Button class="mb-item" onclick="toggleMenu('app', event)" text="{activeApp}"/>
       <Button class="mb-item" onclick="toggleMenu('file', event)" text="File"/>
       <Button class="mb-item" onclick="toggleMenu('view', event)" text="View"/>
@@ -120,8 +123,11 @@
 
     <!-- Windows taskbar -->
     <HBox class="taskbar" if="{style == 'win'}">
-      <Button class="tb-start" onclick="toggleStart()" title="Start">
-        <Icon name="os-logo-nocolor" size="26"/>
+      <Button class="tb-start {(startOpen and not startClosing) ? 'on' : ''}" onclick="toggleStart()" title="Start">
+        <!-- Two marks on one target: the monochrome one inherits the accent,
+             the brand one crossfades in while the menu is open. -->
+        <Icon class="tb-logo-mono" name="os-logo-nocolor" size="30"/>
+        <Icon class="tb-logo-color" name="os-logo" size="30"/>
       </Button>
       <HBox class="tb-center">
         <For each="taskItems()" as="t" key="t.key">
