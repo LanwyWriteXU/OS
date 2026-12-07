@@ -15,7 +15,10 @@
   cursor: text;
   overflow: hidden;
 }
-.term-out { flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; white-space: pre-wrap; word-break: break-word; padding-right: 4px; user-select: text; }
+/* The buffer takes the height it needs and the prompt follows the last line,
+   the way a real terminal does. Stretching this to 1 1 auto pins the prompt to
+   the bottom edge, which reads as "nothing has loaded yet". */
+.term-out { flex: 0 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; white-space: pre-wrap; word-break: break-word; padding-right: 4px; user-select: text; }
 .term-line { min-height: 1.35em; white-space: pre-wrap; }
 /* Fastfetch-style block art: collapse the line box so glyphs stack seamlessly */
 .term-line.tight {
