@@ -250,6 +250,11 @@ export class WindowManager {
   /** Runs a geometry change with a short transition instead of a jump. */
   private animate(w: ManagedWindow) {
     if (!w.el) return;
+    // While a window is still playing its entrance animation, the size and
+    // position it is being given come from the app's own mounting code (About
+    // picks a shorter card for an app than for the system). Those writes must
+    // land before the first paint, not as a visible resize afterwards.
+    if (w.el.classList.contains('opening')) return;
     w.el.classList.add('animating');
     void w.el.offsetWidth;
     if (w.animTimer) clearTimeout(w.animTimer);

@@ -1,4 +1,4 @@
-<Window title="{appId != '' ? t('About') + ' ' + appName : t('About Oriel')}" icon="app-about" width="360" height="610" min-width="360" min-height="400">
+<Window title="{appId != '' ? t('About') + ' ' + appName : t('About Oriel')}" icon="app-about" width="380" height="610" min-width="360" min-height="400">
   <!-- System card: what you get from Help → About Oriel, or the apple menu. -->
   <VBox class="about" if="{appId == ''}">
     <HBox class="about-hero">

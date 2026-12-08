@@ -47,7 +47,10 @@ fn loadApp():
     # leave the window alone — a manual resize should survive a refresh.
     if not sized:
         sized = True
-        win.setSize(380, 480)
+        win.setSize(380, 440)
+        # open() centred the window at the taller system size; re-centre for
+        # the shorter card so it does not sit high on the screen.
+        win.center()
 
 fn onRefresh():
     if appId != "":
