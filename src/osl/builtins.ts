@@ -602,12 +602,117 @@ export function createBuiltins(interp: Interpreter, host: Host): Record<string, 
     write: (text: any) => {
       const s = String(text ?? '');
       (globalThis as any).__osClipboard = s;
+      // The system clipboard is a nicety; the in-memory value above is the
+      // contract. A denied write (headless, no permission) must not surface as
+      // an unhandled rejection in the console.
       try {
-        void navigator.clipboard?.writeText(s);
+        navigator.clipboard?.writeText(s).catch(() => {});
       } catch {
         /* ignore */
       }
       return true;
+    },
+  };
+
+  /**
+   * Editing commands for whatever text field has focus. The menu bar used to
+   * have no Edit menu because no layer knew which input was focused; this is
+   * that layer. Everything here is a no-op (and reports false) when focus is
+   * somewhere else, so the menu can dim itself honestly.
+   *
+   * Clicking a menu item moves focus to the menu button, so the last focused
+   * field is remembered: that is the one a menu command should act on, the way
+   * a Mac menu keeps working on the document while it is open.
+   */
+  const asField = (el: Element | null): HTMLInputElement | HTMLTextAreaElement | null => {
+    if (!(el instanceof HTMLInputElement) && !(el instanceof HTMLTextAreaElement)) return null;
+    if (['checkbox', 'radio', 'file', 'button', 'submit'].includes((el as HTMLInputElement).type)) return null;
+    return el as HTMLInputElement | HTMLTextAreaElement;
+  };
+  if (typeof document !== 'undefined' && !(globalThis as any).__osEditTracker) {
+    (globalThis as any).__osEditTracker = true;
+    document.addEventListener(
+      'focusin',
+      (e) => {
+        const f = asField(e.target as Element);
+        if (f) (globalThis as any).__osLastField = f;
+      },
+      true,
+    );
+  }
+  const activeField = (): HTMLInputElement | HTMLTextAreaElement | null => {
+    const now = asField(document.activeElement);
+    if (now) return now;
+    const last = (globalThis as any).__osLastField as HTMLElement | null;
+    if (last && last.isConnected && asField(last)) return last as HTMLInputElement | HTMLTextAreaElement;
+    return null;
+  };
+  const selectionOf = (el: HTMLInputElement | HTMLTextAreaElement) => {
+    const start = el.selectionStart ?? 0;
+    const end = el.selectionEnd ?? start;
+    return { start, end, text: el.value.slice(start, end) };
+  };
+  const copySelection = () => {
+    const el = activeField();
+    if (!el) return false;
+    const { text } = selectionOf(el);
+    if (!text) return false;
+    clip.write(text);
+    return true;
+  };
+
+  const edit = {
+    canEdit: () => !!activeField(),
+    canCut: () => {
+      const el = activeField();
+      if (!el) return false;
+      const { text } = selectionOf(el);
+      return !!text && !el.readOnly && !el.disabled;
+    },
+    canPaste: () => {
+      const el = activeField();
+      return !!el && !el.readOnly && !el.disabled && String((globalThis as any).__osClipboard ?? '') !== '';
+    },
+    copy: () => copySelection(),
+    cut: () => {
+      const el = activeField();
+      if (!el || el.readOnly || el.disabled) return false;
+      const { start, end, text } = selectionOf(el);
+      if (!text) return false;
+      clip.write(text);
+      el.focus();
+      el.setRangeText('', start, end, 'end');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    },
+    paste: () => {
+      const el = activeField();
+      if (!el || el.readOnly || el.disabled) return false;
+      const text = String((globalThis as any).__osClipboard ?? '');
+      if (!text) return false;
+      const { start, end } = selectionOf(el);
+      el.focus();
+      el.setRangeText(text, start, end, 'end');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    },
+    selectAll: () => {
+      const el = activeField();
+      if (!el) return false;
+      el.select();
+      return true;
+    },
+    undo: () => {
+      const el = activeField();
+      if (!el) return false;
+      el.focus();
+      return document.execCommand('undo');
+    },
+    redo: () => {
+      const el = activeField();
+      if (!el) return false;
+      el.focus();
+      return document.execCommand('redo');
     },
   };
 
@@ -624,6 +729,7 @@ export function createBuiltins(interp: Interpreter, host: Host): Record<string, 
     i18n: new NativeObject('i18n', i18n),
     store: new NativeObject('store', store),
     clip: new NativeObject('clip', clip),
+    edit: new NativeObject('edit', edit),
     console: new NativeObject('console', {
       log: (...a: any[]) => host.print(a.map((x) => interp.toStr(x)).join(' ')),
       warn: (...a: any[]) => host.print(a.map((x) => interp.toStr(x)).join(' ')),

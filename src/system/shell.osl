@@ -28,7 +28,9 @@ let startOpen = False
 let startClosing = False
 let activeMenu = ""
 let menuX = 40
-let activeApp = "Finder"
+# No window in front: the bar belongs to the desktop shell. Rendering
+# "Finder" here implied a file manager that was not running.
+let activeApp = "Oriel Shell"
 let activeAppId = ""
 let deskSel = ""
 let deskSelList = []
@@ -146,7 +148,7 @@ fn onRefresh():
         {"name": t("Pictures"), "path": "/home/user/Pictures", "icon": "image"},
         {"name": t("Projects"), "path": "/home/user/Projects", "icon": "code"},
     ]
-    activeApp = "Finder"
+    activeApp = "Oriel Shell"
     activeAppId = ""
     for w in running:
         if w.active:
@@ -1095,12 +1097,28 @@ fn menuItems():
             {"label": t("Shut Down"), "id": "shutdown"},
         ]
     if activeMenu == "app":
-        # Only this app's own items. Settings lives in the Apple menu — there
-        # is one Settings app, so listing it twice was pure duplication.
+        # Nothing in front: there is no app to be "about" or to quit, so the
+        # menu holds the only honest entry.
+        if activeAppId == "":
+            return [{"label": t("About Oriel"), "id": "about"}]
         return [
             {"label": t("About") + " " + activeApp, "id": "aboutapp"},
             {"sep": True, "id": "p1"},
             {"label": t("Quit") + " " + activeApp, "id": "quitapp"},
+        ]
+    if activeMenu == "edit":
+        # These act on whatever field has focus, so each one is dimmed unless
+        # it would actually do something.
+        let canEdit = edit.canEdit()
+        return [
+            {"label": t("Undo"), "id": "undo", "disabled": not canEdit},
+            {"label": t("Redo"), "id": "redo", "disabled": not canEdit},
+            {"sep": True, "id": "e1"},
+            {"label": t("Cut"), "id": "cut", "disabled": not edit.canCut()},
+            {"label": t("Copy"), "id": "copy", "disabled": not edit.canCut()},
+            {"label": t("Paste"), "id": "paste", "disabled": not edit.canPaste()},
+            {"sep": True, "id": "e2"},
+            {"label": t("Select All"), "id": "selectall", "disabled": not canEdit},
         ]
     if activeMenu == "file":
         let extra = appMenuSlot("file")
@@ -1124,12 +1142,27 @@ fn menuItems():
         out.append({"label": t("Enter Full Screen"), "id": "fullscreen"})
         return out
     if activeMenu == "window":
-        return [
+        # A Mac window menu ends with the open windows, newest last; picking
+        # one brings it forward.
+        let out = [
             {"label": t("Minimize"), "id": "winmin"},
             {"label": t("Zoom"), "id": "winmax"},
             {"sep": True, "id": "w1"},
             {"label": t("Minimize All"), "id": "showdesk"},
         ]
+        let open = []
+        for w in sys.windows():
+            if not w.get("minimized"):
+                open.append(w)
+        if len(open) > 0:
+            out.append({"sep": True, "id": "w2"})
+            for w in open:
+                out.append({
+                    "label": (w.get("active") ? "✓ " : "   ") + w.get("title"),
+                    "id": "focus:" + str(w.get("id")),
+                    "w": w.get("id"),
+                })
+        return out
     if activeMenu == "help":
         return [
             {"label": t("Welcome Guide"), "id": "welcome"},
@@ -1181,6 +1214,20 @@ fn menuPick(mi):
         win.toggleFullscreen()
     elif id == "showdesk":
         sys.minimizeAll()
+    elif id == "undo":
+        edit.undo()
+    elif id == "redo":
+        edit.redo()
+    elif id == "cut":
+        edit.cut()
+    elif id == "copy":
+        edit.copy()
+    elif id == "paste":
+        edit.paste()
+    elif id == "selectall":
+        edit.selectAll()
+    elif id.startswith("focus:"):
+        sys.focusWindow(mi.get("w"))
     elif id == "welcome":
         sys.openPath("/home/user/Documents/welcome.md")
     elif id == "docs":

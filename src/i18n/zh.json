@@ -416,5 +416,12 @@
   "Both files live in the file system. Edit them and reload the app to change how it looks or behaves.": "这两个文件都存放在文件系统里。修改后重新加载应用即可改变它的外观或行为。",
   "History": "历史记录",
   "Nothing yet — press = to keep a result.": "还没有记录 —— 按 = 保存结果。",
-  "Ln {0}, Col {1}": "行 {0}，列 {1}"
+  "Ln {0}, Col {1}": "行 {0}，列 {1}",
+  "Edit": "编辑",
+  "Undo": "撤销",
+  "Redo": "重做",
+  "Cut": "剪切",
+  "Copy": "拷贝",
+  "Paste": "粘贴",
+  "Select All": "全选"
 }

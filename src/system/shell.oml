@@ -9,6 +9,7 @@
       </Button>
       <Button class="mb-item" onclick="toggleMenu('app', event)" text="{activeApp}"/>
       <Button class="mb-item" onclick="toggleMenu('file', event)" text="{t('File')}"/>
+      <Button class="mb-item" onclick="toggleMenu('edit', event)" text="{t('Edit')}"/>
       <Button class="mb-item" onclick="toggleMenu('view', event)" text="{t('View')}"/>
       <Button class="mb-item" onclick="toggleMenu('window', event)" text="{t('Window')}"/>
       <Button class="mb-item" onclick="toggleMenu('help', event)" text="{t('Help')}"/>
