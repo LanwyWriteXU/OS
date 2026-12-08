@@ -295,6 +295,31 @@ fn togglePreview():
     blocks = md.parse(text)
     refresh()
 
+# ------------------------------------------------------------- menu bar
+
+fn menus():
+    return {
+        "file": [
+            {"label": t("New Note"), "id": "newnote"},
+            {"label": t("Open…"), "id": "openpicker"},
+            {"sep": True},
+            {"label": t("Save"), "id": "save"},
+        ],
+        "view": [
+            {"label": t("Preview"), "id": "togglepreview", "checked": previewMode},
+        ],
+    }
+
+fn menuAction(id):
+    if id == "newnote":
+        newNote()
+    elif id == "openpicker":
+        openPicker()
+    elif id == "save":
+        save()
+    elif id == "togglepreview":
+        togglePreview()
+
 # ------------------------------------------------------------ boot
 
 loadList()

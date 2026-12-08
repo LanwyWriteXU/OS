@@ -2,7 +2,7 @@
   <HBox class="notes">
     <VBox class="notes-side">
       <HBox class="notes-side-head">
-        <Label class="side-title" text="Notes"/>
+        <Label class="side-title" text="{t('Notes')}"/>
         <Spacer/>
         <IconButton icon="file-plus" title="New note" onclick="newNote()"/>
       </HBox>
@@ -15,8 +15,8 @@
         </For>
         <VBox class="empty" if="{len(files) == 0}">
           <Icon name="file-text" size="34"/>
-          <Label text="No notes yet"/>
-          <Button icon="file-plus" text="New note" variant="primary" onclick="newNote()"/>
+          <Label text="{t('No notes yet')}"/>
+          <Button icon="file-plus" text="{t('New note')}" variant="primary" onclick="newNote()"/>
         </VBox>
       </Scroll>
       <Label class="notes-count" text="{t('{0} notes', len(files))}"/>
@@ -24,9 +24,9 @@
 
     <VBox class="notes-main" flex="1">
       <HBox class="notes-bar">
-        <Button icon="file-plus" text="New" onclick="newNote()"/>
-        <Button icon="folder" text="Open" onclick="openPicker()"/>
-        <Button icon="save" text="Save" variant="primary" onclick="save()"/>
+        <Button icon="file-plus" text="{t('New')}" onclick="newNote()"/>
+        <Button icon="folder" text="{t('Open')}" onclick="openPicker()"/>
+        <Button icon="save" text="{t('Save')}" variant="primary" onclick="save()"/>
         <Spacer/>
         <Button icon="book" text="{previewMode ? t('Edit') : t('Preview')}" variant="ghost" onclick="togglePreview()"/>
         <IconButton icon="trash" title="Delete note" onclick="deleteNote()"/>
@@ -101,8 +101,8 @@
         </For>
       </Scroll>
       <HBox class="picker-foot">
-        <Label class="picker-hint" text="Choose a file to open" flex="1"/>
-        <Button text="Cancel" onclick="closePicker()"/>
+        <Label class="picker-hint" text="{t('Choose a file to open')}" flex="1"/>
+        <Button text="{t('Cancel')}" onclick="closePicker()"/>
       </HBox>
     </VBox>
   </VBox>

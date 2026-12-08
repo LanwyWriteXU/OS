@@ -2,7 +2,7 @@
   <HBox class="preview">
     <VBox class="preview-side">
       <HBox class="preview-side-head">
-        <Label class="side-title" text="Documents"/>
+        <Label class="side-title" text="{t('Documents')}"/>
         <Spacer/>
         <IconButton icon="refresh" title="Refresh" onclick="refreshList()"/>
       </HBox>
@@ -15,7 +15,7 @@
         </For>
         <VBox class="empty" if="{len(files) == 0}">
           <Icon name="file-text" size="34"/>
-          <Label text="No documents"/>
+          <Label text="{t('No documents')}"/>
         </VBox>
       </Scroll>
     </VBox>

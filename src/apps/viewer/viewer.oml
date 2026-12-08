@@ -15,8 +15,8 @@
         </For>
         <VBox class="empty" if="{len(images) == 0}">
           <Icon name="image" size="34"/>
-          <Label text="No images in this folder"/>
-          <Button icon="folder" text="Browse…" variant="primary" onclick="browse()"/>
+          <Label text="{t('No images in this folder')}"/>
+          <Button icon="folder" text="{t('Browse…')}" variant="primary" onclick="browse()"/>
         </VBox>
       </Scroll>
     </VBox>
@@ -32,7 +32,7 @@
         <IconButton icon="window-maximize" title="Fit to window" onclick="fitWindow()"/>
         <IconButton icon="refresh" title="Rotate" onclick="rotate()"/>
         <Spacer/>
-        <Button icon="image" text="Set as wallpaper" variant="primary" onclick="setWallpaper()" if="{src != ''}"/>
+        <Button icon="image" text="{t('Set as wallpaper')}" variant="primary" onclick="setWallpaper()" if="{src != ''}"/>
       </HBox>
 
       <Div class="viewer-stage" onwheel="onWheel(event)" onmousedown="panStart(event)" onmousemove="panMove(event)" onmouseup="panEnd()" ondblclick="fitWindow()">
@@ -42,7 +42,7 @@
         <VBox class="viewer-empty" if="{src == ''}">
           <Icon name="image" size="52"/>
           <Label text="{path == '' ? t('No image selected') : t('This file is not an image')}"/>
-          <Button icon="folder" text="Open in Files" variant="primary" onclick="browse()"/>
+          <Button icon="folder" text="{t('Open in Files')}" variant="primary" onclick="browse()"/>
         </VBox>
       </Div>
 

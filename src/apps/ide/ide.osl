@@ -395,6 +395,34 @@ fn onCaret(e):
     cursorCol = len(rows[-1]) + 1
     refresh()
 
+# ------------------------------------------------------------- menu bar
+
+fn menus():
+    return {
+        "file": [
+            {"label": t("New File"), "id": "newfile"},
+            {"label": t("Save"), "id": "save"},
+            {"sep": True},
+            {"label": t("Run Script"), "id": "run"},
+        ],
+        "view": [
+            {"label": t("Explorer"), "id": "togglesidebar", "checked": sidebarOpen},
+            {"label": t("Output Panel"), "id": "togglepanel", "checked": panelOpen},
+        ],
+    }
+
+fn menuAction(id):
+    if id == "newfile":
+        newFile()
+    elif id == "save":
+        save()
+    elif id == "run":
+        runFile()
+    elif id == "togglesidebar":
+        toggleSidebar()
+    elif id == "togglepanel":
+        togglePanel()
+
 # ---------------------------------------------------------------- boot
 
 showHidden = sys.settings().get("showHidden")

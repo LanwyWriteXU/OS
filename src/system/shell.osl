@@ -1045,6 +1045,40 @@ fn toggleMenu(name, e):
             menuX = e.x - 12
     refresh()
 
+# ---------------------------------------------------------------- menu bar
+#
+# The bar itself is the system's: Apple, the app menu, File, View, Window,
+# Help. What goes inside File / View comes from the focused app — it declares
+# `fn menus():` in its own OSL and handles clicks in `fn menuAction(id):`.
+# Apps that say nothing get the standard items alone. Using OML to describe
+# menus is out of scope here; a slot is a list of {label, id, checked}.
+
+fn appMenuSlot(slot):
+    if activeAppId == "":
+        return []
+    let m = sys.appMenus(activeAppId)
+    if m == None:
+        return []
+    let items = m.get(slot)
+    if items == None:
+        return []
+    return items
+
+fn decorateMenu(items):
+    # Marks the checked item and gives separators a stable key, so a slot can
+    # describe itself with nothing more than label + id. Disabled items stay
+    # visible but dimmed — the HIG way of saying "this exists, not right now".
+    let out = []
+    for it in items:
+        if it.get("sep") == True:
+            out.append({"sep": True, "id": "as" + str(len(out))})
+        else:
+            let label = it.get("label")
+            if it.get("checked") == True:
+                label = "✓ " + label
+            out.append({"label": label, "id": it.get("id"), "disabled": it.get("disabled") == True})
+    return out
+
 fn menuItems():
     # Separators carry an explicit id: the <For> in shell.oml keys on the
     # item id, and two bare {"sep": True} entries used to collide on an
@@ -1052,50 +1086,55 @@ fn menuItems():
     if activeMenu == "apple":
         return [
             {"label": t("About Oriel"), "id": "about"},
-            {"sep": True, "id": "sep1"},
+            {"sep": True, "id": "a1"},
             {"label": t("System Settings…"), "id": "settings"},
             {"label": theme == "dark" ? t("Switch to Light Theme") : t("Switch to Dark Theme"), "id": "theme"},
-            {"sep": True, "id": "sep2"},
+            {"sep": True, "id": "a2"},
             {"label": t("Lock Screen"), "id": "lock"},
             {"label": t("Restart"), "id": "restart"},
             {"label": t("Shut Down"), "id": "shutdown"},
         ]
-    if activeMenu == "file":
-        # The first item is the one a File menu in a Mac app always has:
-        # a new window of the app you are actually looking at.
+    if activeMenu == "app":
+        # Only this app's own items. Settings lives in the Apple menu — there
+        # is one Settings app, so listing it twice was pure duplication.
         return [
-            {"label": t("New Window") + (activeApp != "" ? " — " + activeApp : ""), "id": "newappwin"},
-            {"sep": True, "id": "sep0"},
-            {"label": t("New Terminal Window"), "id": "terminal"},
-            {"label": t("New Note"), "id": "notes"},
-            {"label": t("New File Manager Window"), "id": "files"},
-            {"sep": True, "id": "sep1"},
-            {"label": t("Close Window"), "id": "close"},
+            {"label": t("About") + " " + activeApp, "id": "aboutapp"},
+            {"sep": True, "id": "p1"},
+            {"label": t("Quit") + " " + activeApp, "id": "quitapp"},
         ]
+    if activeMenu == "file":
+        let extra = appMenuSlot("file")
+        let out = [
+            {"label": t("New Window"), "id": "newappwin"},
+            {"sep": True, "id": "f1"},
+        ]
+        for it in decorateMenu(extra):
+            out.append(it)
+        if len(extra) > 0:
+            out.append({"sep": True, "id": "f2"})
+        out.append({"label": t("Close Window"), "id": "close"})
+        return out
     if activeMenu == "view":
+        let extra = appMenuSlot("view")
+        let out = []
+        for it in decorateMenu(extra):
+            out.append(it)
+        if len(extra) > 0:
+            out.append({"sep": True, "id": "v1"})
+        out.append({"label": t("Enter Full Screen"), "id": "fullscreen"})
+        return out
+    if activeMenu == "window":
         return [
-            {"label": (style == "win" ? "✓ " : "") + t("Windows Style"), "id": "win"},
-            {"label": (style == "mac" ? "✓ " : "") + t("macOS Style"), "id": "mac"},
-            {"sep": True, "id": "sep1"},
-            {"label": t("Change Wallpaper…"), "id": "wall"},
+            {"label": t("Minimize"), "id": "winmin"},
+            {"label": t("Zoom"), "id": "winmax"},
+            {"sep": True, "id": "w1"},
             {"label": t("Minimize All"), "id": "showdesk"},
         ]
     if activeMenu == "help":
         return [
             {"label": t("Welcome Guide"), "id": "welcome"},
             {"label": t("Keyboard Shortcuts"), "id": "keys"},
-            {"label": t("About Oriel"), "id": "about"},
-        ]
-    if activeMenu == "app":
-        # The App menu names the app it belongs to, and only that app's own
-        # items live here — Settings and Quit included, the way a Mac menu
-        # bar reads.
-        return [
-            {"label": t("About") + " " + activeApp, "id": "aboutapp"},
-            {"sep": True, "id": "sep1"},
-            {"label": t("System Settings…"), "id": "settings"},
-            {"sep": True, "id": "sep2"},
-            {"label": t("Quit") + " " + activeApp, "id": "quitapp"},
+            {"label": t("Language Docs"), "id": "docs"},
         ]
     return []
 
@@ -1128,25 +1167,35 @@ fn menuPick(mi):
         sys.power("reboot")
     elif id == "shutdown":
         sys.power("off")
-    elif id == "terminal" or id == "notes" or id == "files":
-        sys.open(id)
     elif id == "close":
         for w in sys.windows():
             if w.active:
                 sys.closeWindow(w.id)
-    elif id == "wall":
-        sys.open("settings", {"tab": "appearance"})
-    elif id == "win" or id == "mac":
-        sys.setSetting("style", id)
+    # Window menu: these act on the window the menu was opened for, which is
+    # why they go through `win` and not through a window id.
+    elif id == "winmin":
+        win.minimize()
+    elif id == "winmax":
+        win.toggleMax()
+    elif id == "fullscreen":
+        win.toggleFullscreen()
     elif id == "showdesk":
         sys.minimizeAll()
     elif id == "welcome":
         sys.openPath("/home/user/Documents/welcome.md")
+    elif id == "docs":
+        sys.open("docs")
     elif id == "keys":
         ui.alert(
             "Alt+Tab  — switch windows\nAlt+F4 / Ctrl+W  — close window\nCtrl+Alt+T  — new terminal\nCtrl+Space  — start menu\nCtrl+S  — save in editor",
             t("Keyboard Shortcuts"),
         )
+    elif id == "terminal" or id == "notes" or id == "files":
+        sys.open(id)
+    else:
+        # Everything else belongs to the app: it declared the item, it runs it.
+        if activeAppId != "":
+            sys.runAppMenu(activeAppId, id)
     refresh()
 
 # ---------------------------------------------------------- desktop menu

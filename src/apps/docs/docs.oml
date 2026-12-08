@@ -37,13 +37,13 @@
             </Button>
           </For>
           <VBox class="docs-nav-empty" if="{len(results) == 0}">
-            <Label text="No matches"/>
+            <Label text="{t('No matches')}"/>
           </VBox>
         </VBox>
       </Scroll>
 
       <HBox class="docs-side-foot">
-        <Button icon="pen" text="Edit source" variant="ghost" onclick="openSource()"/>
+        <Button icon="pen" text="{t('Edit source')}" variant="ghost" onclick="openSource()"/>
         <Spacer/>
         <Button class="docs-lang" variant="ghost" text="{lang == 'zh' ? 'EN' : '中文'}" onclick="toggleLang()"/>
       </HBox>
@@ -55,7 +55,7 @@
         <Icon name="book" size="14"/>
         <Label class="docs-path" text="{currentPath()}" flex="1"/>
         <Label class="docs-section" text="{sectionName()}" if="{sectionName() != ''}"/>
-        <Button icon="sparkles" text="Tutorial" variant="ghost" onclick="openTutorial()"/>
+        <Button icon="sparkles" text="{t('Tutorial')}" variant="ghost" onclick="openTutorial()"/>
       </HBox>
 
       <Scroll class="docs-body" flex="1">
@@ -109,7 +109,7 @@
       </Scroll>
 
       <HBox class="docs-status">
-        <Label class="docs-hint" text="Chapters are plain markdown in /usr/share/doc" flex="1"/>
+        <Label class="docs-hint" text="{t('Chapters are plain markdown in /usr/share/doc')}" flex="1"/>
         <Label class="docs-hint" text="{t('{0} lines', lines)}"/>
       </HBox>
     </VBox>

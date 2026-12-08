@@ -3,7 +3,7 @@
     <HBox class="cal-head">
       <IconButton icon="chevron-left" title="Previous month" onclick="prevMonth()"/>
       <Label class="cal-title" text="{header}" flex="1"/>
-      <Button text="Today" onclick="goToday()"/>
+      <Button text="{t('Today')}" onclick="goToday()"/>
       <IconButton icon="chevron-right" title="Next month" onclick="nextMonth()"/>
     </HBox>
 

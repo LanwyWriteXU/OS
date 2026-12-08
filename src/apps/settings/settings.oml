@@ -1,19 +1,19 @@
-<Window title="Settings" icon="app-settings" width="820" height="600" min-width="640" min-height="460">
+<Window title="{t('Settings')}" icon="app-settings" width="820" height="660" min-width="640" min-height="460">
   <HBox class="settings">
     <VBox class="set-nav">
-      <Label class="side-title" text="Settings"/>
-      <Button class="side-item {tab == 'appearance' ? 'active' : ''}" icon="palette" text="Appearance" onclick="go('appearance')"/>
-      <Button class="side-item {tab == 'system' ? 'active' : ''}" icon="monitor" text="System" onclick="go('system')"/>
-      <Button class="side-item {tab == 'storage' ? 'active' : ''}" icon="hard-drive" text="Storage" onclick="go('storage')"/>
+      <Label class="side-title" text="{t('Settings')}"/>
+      <Button class="side-item {tab == 'appearance' ? 'active' : ''}" icon="palette" text="{t('Appearance')}" onclick="go('appearance')"/>
+      <Button class="side-item {tab == 'system' ? 'active' : ''}" icon="monitor" text="{t('System')}" onclick="go('system')"/>
+      <Button class="side-item {tab == 'storage' ? 'active' : ''}" icon="hard-drive" text="{t('Storage')}" onclick="go('storage')"/>
       <Spacer/>
-      <Button class="side-item" icon="info" text="About Oriel" onclick="openAbout()"/>
+      <Button class="side-item" icon="info" text="{t('About Oriel')}" onclick="openAbout()"/>
     </VBox>
 
     <Scroll class="set-body" flex="1">
       <VBox if="{tab == 'appearance'}" gap="16">
-        <Label class="set-h" text="Appearance"/>
+        <Label class="set-h" text="{t('Appearance')}"/>
         <VBox class="ui-card set-card">
-          <Label class="set-name" text="Wallpaper"/>
+          <Label class="set-name" text="{t('Wallpaper')}"/>
           <Grid class="wall-grid" cols="3">
             <For each="wallpapers" as="w">
               <Button class="wall-swatch wall-{w} {wallpaper == w ? 'on' : ''}" onclick="setWall(w)"/>
@@ -21,8 +21,8 @@
             <Button class="wall-swatch {wallpaper == 'custom' ? 'on' : ''}" if="{wallpaperPath != ''}" style="background-image:url({wallThumb});background-size:cover;background-position:center" onclick="setWall('custom')"/>
           </Grid>
           <HBox class="wall-actions">
-            <Button icon="image" text="Choose image…" onclick="uploadWall()"/>
-            <Button icon="trash" text="Reset" if="{wallpaper == 'custom'}" onclick="clearWall()"/>
+            <Button icon="image" text="{t('Choose image…')}" onclick="uploadWall()"/>
+            <Button icon="trash" text="{t('Reset')}" if="{wallpaper == 'custom'}" onclick="clearWall()"/>
             <Label class="set-desc" text="{t('Light and dark themes use different wallpapers.')}"/>
           </HBox>
         </VBox>
@@ -30,8 +30,8 @@
         <VBox class="ui-card set-card">
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
-              <Label class="set-name" text="Desktop icons"/>
-              <Label class="set-desc" text="Size of the icons on the wallpaper."/>
+              <Label class="set-name" text="{t('Desktop icons')}"/>
+              <Label class="set-desc" text="{t('Size of the icons on the wallpaper.')}"/>
             </VBox>
             <HBox class="seg">
               <For each="iconSizes" as="sz" key="sz.name">
@@ -42,27 +42,27 @@
           <Divider/>
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
-              <Label class="set-name" text="Align icons to grid"/>
-              <Label class="set-desc" text="Snap icons to the grid; turn off to place them freely."/>
+              <Label class="set-name" text="{t('Align icons to grid')}"/>
+              <Label class="set-desc" text="{t('Snap icons to the grid; turn off to place them freely.')}"/>
             </VBox>
             <Switch bind="deskSnap" onchange="applyDeskSnap()"/>
           </HBox>
           <Divider/>
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
-              <Label class="set-name" text="Taskbar position"/>
-              <Label class="set-desc" text="Dock the taskbar at the bottom or the top edge."/>
+              <Label class="set-name" text="{t('Taskbar position')}"/>
+              <Label class="set-desc" text="{t('Dock the taskbar at the bottom or the top edge.')}"/>
             </VBox>
             <HBox class="seg">
-              <Button text="Bottom" variant="ghost" class="{!taskbarTop ? 'on' : ''}" onclick="setTaskbar(False)"/>
-              <Button text="Top" variant="ghost" class="{taskbarTop ? 'on' : ''}" onclick="setTaskbar(True)"/>
+              <Button text="{t('Bottom')}" variant="ghost" class="{!taskbarTop ? 'on' : ''}" onclick="setTaskbar(False)"/>
+              <Button text="{t('Top')}" variant="ghost" class="{taskbarTop ? 'on' : ''}" onclick="setTaskbar(True)"/>
             </HBox>
           </HBox>
           <Divider/>
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
-              <Label class="set-name" text="Transparency"/>
-              <Label class="set-desc" text="Frosted glass on menus, the taskbar and dialogs."/>
+              <Label class="set-name" text="{t('Transparency')}"/>
+              <Label class="set-desc" text="{t('Frosted glass on menus, the taskbar and dialogs.')}"/>
             </VBox>
             <Switch bind="transparency" onchange="applyTransparency()"/>
           </HBox>
@@ -71,8 +71,8 @@
         <VBox class="ui-card set-card">
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
-              <Label class="set-name" text="Interface language"/>
-              <Label class="set-desc" text="Choose the language used by the desktop and built-in apps."/>
+              <Label class="set-name" text="{t('Interface language')}"/>
+              <Label class="set-desc" text="{t('Choose the language used by the desktop and built-in apps.')}"/>
             </VBox>
             <HBox class="seg">
               <For each="langs" as="l" key="l.id">
@@ -83,19 +83,19 @@
           <Divider/>
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
-              <Label class="set-name" text="Theme"/>
-              <Label class="set-desc" text="Light or dark surfaces across the whole system."/>
+              <Label class="set-name" text="{t('Theme')}"/>
+              <Label class="set-desc" text="{t('Light or dark surfaces across the whole system.')}"/>
             </VBox>
             <HBox class="seg">
-              <Button text="Dark" variant="ghost" class="{theme == 'dark' ? 'on' : ''}" onclick="setTheme('dark')"/>
-              <Button text="Light" variant="ghost" class="{theme == 'light' ? 'on' : ''}" onclick="setTheme('light')"/>
+              <Button text="{t('Dark')}" variant="ghost" class="{theme == 'dark' ? 'on' : ''}" onclick="setTheme('dark')"/>
+              <Button text="{t('Light')}" variant="ghost" class="{theme == 'light' ? 'on' : ''}" onclick="setTheme('light')"/>
             </HBox>
           </HBox>
           <Divider/>
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
-              <Label class="set-name" text="Accent colour"/>
-              <Label class="set-desc" text="Used for highlights, buttons and focus rings."/>
+              <Label class="set-name" text="{t('Accent colour')}"/>
+              <Label class="set-desc" text="{t('Used for highlights, buttons and focus rings.')}"/>
             </VBox>
             <HBox class="accent-row">
               <For each="accents" as="c">
@@ -106,8 +106,8 @@
           <Divider/>
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
-              <Label class="set-name" text="System style"/>
-              <Label class="set-desc" text="Windows-style taskbar or a macOS menu bar and dock."/>
+              <Label class="set-name" text="{t('System style')}"/>
+              <Label class="set-desc" text="{t('Windows-style taskbar or a macOS menu bar and dock.')}"/>
             </VBox>
             <HBox class="seg">
               <Button text="Windows" variant="ghost" class="{style == 'win' ? 'on' : ''}" onclick="setStyle('win')"/>
@@ -119,8 +119,8 @@
         <VBox class="ui-card set-card">
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
-              <Label class="set-name" text="Window animations"/>
-              <Label class="set-desc" text="Fade and scale effects when windows open."/>
+              <Label class="set-name" text="{t('Window animations')}"/>
+              <Label class="set-desc" text="{t('Fade and scale effects when windows open.')}"/>
             </VBox>
             <Switch bind="animations" onchange="applyAnimations()"/>
           </HBox>
@@ -128,68 +128,68 @@
       </VBox>
 
       <VBox if="{tab == 'system'}" gap="16">
-        <Label class="set-h" text="System"/>
+        <Label class="set-h" text="{t('System')}"/>
         <VBox class="ui-card set-card">
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
-              <Label class="set-name" text="User"/>
+              <Label class="set-name" text="{t('User')}"/>
               <Label class="set-desc" text="{user}"/>
             </VBox>
-            <Button icon="pen" text="Rename" onclick="renameUser()"/>
+            <Button icon="pen" text="{t('Rename')}" onclick="renameUser()"/>
           </HBox>
           <Divider/>
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
-              <Label class="set-name" text="System information"/>
+              <Label class="set-name" text="{t('System information')}"/>
               <Label class="set-desc" text="{sysline}"/>
             </VBox>
             <Button icon="terminal" text="fastfetch" onclick="runFetch()"/>
           </HBox>
         </VBox>
         <VBox class="ui-card set-card">
-          <Label class="set-name" text="Clock"/>
+          <Label class="set-name" text="{t('Clock')}"/>
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
-              <Label class="set-name" text="24-hour clock"/>
-              <Label class="set-desc" text="Show the taskbar clock in 24-hour format."/>
+              <Label class="set-name" text="{t('24-hour clock')}"/>
+              <Label class="set-desc" text="{t('Show the taskbar clock in 24-hour format.')}"/>
             </VBox>
             <Switch bind="clock24" onchange="applyClock()"/>
           </HBox>
           <Divider/>
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
-              <Label class="set-name" text="Show seconds"/>
-              <Label class="set-desc" text="Include seconds in the taskbar clock."/>
+              <Label class="set-name" text="{t('Show seconds')}"/>
+              <Label class="set-desc" text="{t('Include seconds in the taskbar clock.')}"/>
             </VBox>
             <Switch bind="clockSeconds" onchange="applyClockSeconds()"/>
           </HBox>
           <Divider/>
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
-              <Label class="set-name" text="Week starts on"/>
-              <Label class="set-desc" text="First column of the calendar."/>
+              <Label class="set-name" text="{t('Week starts on')}"/>
+              <Label class="set-desc" text="{t('First column of the calendar.')}"/>
             </VBox>
             <HBox class="seg">
-              <Button text="Sunday" variant="ghost" class="{weekStart == 'sun' ? 'on' : ''}" onclick="setWeekStart('sun')"/>
-              <Button text="Monday" variant="ghost" class="{weekStart == 'mon' ? 'on' : ''}" onclick="setWeekStart('mon')"/>
+              <Button text="{t('Sunday')}" variant="ghost" class="{weekStart == 'sun' ? 'on' : ''}" onclick="setWeekStart('sun')"/>
+              <Button text="{t('Monday')}" variant="ghost" class="{weekStart == 'mon' ? 'on' : ''}" onclick="setWeekStart('mon')"/>
             </HBox>
           </HBox>
         </VBox>
 
         <VBox class="ui-card set-card">
-          <Label class="set-name" text="Files and text"/>
+          <Label class="set-name" text="{t('Files and text')}"/>
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
-              <Label class="set-name" text="Show hidden files"/>
-              <Label class="set-desc" text="Display entries whose name starts with a dot."/>
+              <Label class="set-name" text="{t('Show hidden files')}"/>
+              <Label class="set-desc" text="{t('Display entries whose name starts with a dot.')}"/>
             </VBox>
             <Switch bind="showHidden" onchange="applyShowHidden()"/>
           </HBox>
           <Divider/>
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
-              <Label class="set-name" text="Terminal text size"/>
-              <Label class="set-desc" text="Font size used by the terminal."/>
+              <Label class="set-name" text="{t('Terminal text size')}"/>
+              <Label class="set-desc" text="{t('Font size used by the terminal.')}"/>
             </VBox>
             <HBox class="seg">
               <For each="textSizes" as="ts" key="ts.name">
@@ -200,8 +200,8 @@
           <Divider/>
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
-              <Label class="set-name" text="Editor text size"/>
-              <Label class="set-desc" text="Font size used by the IDE and the editor."/>
+              <Label class="set-name" text="{t('Editor text size')}"/>
+              <Label class="set-desc" text="{t('Font size used by the IDE and the editor.')}"/>
             </VBox>
             <HBox class="seg">
               <For each="textSizes" as="ts" key="ts.name">
@@ -212,25 +212,25 @@
           <Divider/>
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
-              <Label class="set-name" text="Notifications"/>
-              <Label class="set-desc" text="Show desktop notifications for system events."/>
+              <Label class="set-name" text="{t('Notifications')}"/>
+              <Label class="set-desc" text="{t('Show desktop notifications for system events.')}"/>
             </VBox>
             <Switch bind="notifications" onchange="applyNotifications()"/>
           </HBox>
         </VBox>
 
         <VBox class="ui-card set-card">
-          <Label class="set-name" text="Developer"/>
-          <Label class="set-desc" text="OSL and OML are interpreted at runtime. Open the welcome guide to read the language reference."/>
+          <Label class="set-name" text="{t('Developer')}"/>
+          <Label class="set-desc" text="{t('OSL and OML are interpreted at runtime. Open the welcome guide to read the language reference.')}"/>
           <HBox gap="8">
-            <Button icon="book" text="Open guide" onclick="openGuide()"/>
-            <Button icon="code" text="Sample script" onclick="openSample()"/>
+            <Button icon="book" text="{t('Open guide')}" onclick="openGuide()"/>
+            <Button icon="code" text="{t('Sample script')}" onclick="openSample()"/>
           </HBox>
         </VBox>
       </VBox>
 
       <VBox if="{tab == 'storage'}" gap="16">
-        <Label class="set-h" text="Storage"/>
+        <Label class="set-h" text="{t('Storage')}"/>
         <VBox class="ui-card set-card">
           <HBox class="set-row">
             <VBox class="set-info" flex="1">
@@ -240,13 +240,13 @@
             <Label class="ui-badge" text="{percent}%"/>
           </HBox>
           <Progress value="{percent}"/>
-          <Label class="set-desc" text="Every file you create is stored in the browser and survives a reload."/>
+          <Label class="set-desc" text="{t('Every file you create is stored in the browser and survives a reload.')}"/>
         </VBox>
         <VBox class="ui-card set-card">
-          <Label class="set-name" text="Factory reset"/>
-          <Label class="set-desc" text="Restore the original file tree and remove all user files. Settings are kept."/>
+          <Label class="set-name" text="{t('Factory reset')}"/>
+          <Label class="set-desc" text="{t('Restore the original file tree and remove all user files. Settings are kept.')}"/>
           <HBox>
-            <Button icon="trash" text="Reset file system" variant="danger" onclick="confirmReset()"/>
+            <Button icon="trash" text="{t('Reset file system')}" variant="danger" onclick="confirmReset()"/>
           </HBox>
         </VBox>
       </VBox>

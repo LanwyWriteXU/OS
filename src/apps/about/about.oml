@@ -1,4 +1,4 @@
-<Window title="{appId != '' ? t('About') + ' ' + appName : 'About Oriel'}" icon="app-about" width="360" height="610" min-width="360" min-height="400">
+<Window title="{appId != '' ? t('About') + ' ' + appName : t('About Oriel')}" icon="app-about" width="360" height="610" min-width="360" min-height="400">
   <!-- System card: what you get from Help → About Oriel, or the apple menu. -->
   <VBox class="about" if="{appId == ''}">
     <HBox class="about-hero">
@@ -9,29 +9,29 @@
         <Label class="wordmark-ver" text="{brand.CODENAME}"/>
       </HBox>
     </HBox>
-    <Label class="ui-muted" text="A toy desktop environment built with two small languages: OSL for behaviour, OML for every pixel of the interface."/>
+    <Label class="ui-muted" text="{t('A toy desktop environment built with two small languages: OSL for behaviour, OML for every pixel of the interface.')}"/>
     <Divider/>
     <VBox class="spec-grid">
-      <Label text="Version"/><Label text="{versionLine}"/>
-      <Label text="Kernel"/><Label text="osk 1.1.0"/>
-      <Label text="Shell"/><Label text="osh 1.1"/>
-      <Label text="Languages"/><Label text="OSL 1.1 · OML 1.1"/>
-      <Label text="Window manager"/><Label text="OWM (drag, snap, resize)"/>
-      <Label text="File system"/><Label text="IndexedDB · osvfs"/>
-      <Label text="Uptime"/><Label text="{uptimeText}"/>
-      <Label text="Processor"/><Label text="{t('{0} virtual cores', cores)}"/>
-      <Label text="Display"/><Label text="{resolution}"/>
-      <Label text="Memory"/><Label text="{memory}"/>
-      <Label text="Files"/><Label text="{t('{0} files · {1}', fileCount, sizeText)}"/>
-      <Label text="Renderer"/><Label text="OML 1.1 · keyed bindings"/>
+      <Label text="{t('Version')}"/><Label text="{versionLine}"/>
+      <Label text="{t('Kernel')}"/><Label text="osk 1.1.0"/>
+      <Label text="{t('Shell')}"/><Label text="osh 1.1"/>
+      <Label text="{t('Languages')}"/><Label text="OSL 1.1 · OML 1.1"/>
+      <Label text="{t('Window manager')}"/><Label text="OWM (drag, snap, resize)"/>
+      <Label text="{t('File system')}"/><Label text="IndexedDB · osvfs"/>
+      <Label text="{t('Uptime')}"/><Label text="{uptimeText}"/>
+      <Label text="{t('Processor')}"/><Label text="{t('{0} virtual cores', cores)}"/>
+      <Label text="{t('Display')}"/><Label text="{resolution}"/>
+      <Label text="{t('Memory')}"/><Label text="{memory}"/>
+      <Label text="{t('Files')}"/><Label text="{t('{0} files · {1}', fileCount, sizeText)}"/>
+      <Label text="{t('Renderer')}"/><Label text="OML 1.1 · keyed bindings"/>
     </VBox>
     <Divider/>
     <HBox class="about-actions" gap="8">
-      <Button icon="book" text="Welcome Guide" variant="primary" onclick="openGuide()"/>
-      <Button icon="terminal" text="Terminal" onclick="openTerm()"/>
-      <Button icon="refresh" text="Check updates" onclick="checkUpdates()"/>
+      <Button icon="book" text="{t('Welcome Guide')}" variant="primary" onclick="openGuide()"/>
+      <Button icon="terminal" text="{t('Terminal')}" onclick="openTerm()"/>
+      <Button icon="refresh" text="{t('Check updates')}" onclick="checkUpdates()"/>
     </HBox>
-    <Label class="about-line" text="© 2026 Cyberexplorer. Built as a single-page web app; no servers were harmed."/>
+    <Label class="about-line" text="{t('© 2026 Cyberexplorer. Built as a single-page web app; no servers were harmed.')}"/>
   </VBox>
 
   <!-- App card: what you get from an app's own menu → About <App>. -->
@@ -46,18 +46,18 @@
     <Label class="ui-muted" text="{t('Built into Oriel. Its window is described by an OML file and driven by an OSL script.')}"/>
     <Divider/>
     <VBox class="spec-grid">
-      <Label text="Identifier"/><Label text="{appId}"/>
+      <Label text="{t('Identifier')}"/><Label text="{appId}"/>
       <Label text="Windows"/><Label text="{str(appWindows)}"/>
-      <Label text="Interface"/><Label text="{appId}.oml"/>
-      <Label text="Behaviour"/><Label text="{appId}.osl"/>
-      <Label text="Location"/><Label text="{'/usr/share/apps/' + appId}"/>
-      <Label text="Built with"/><Label text="OML + OSL"/>
+      <Label text="{t('Interface')}"/><Label text="{appId}.oml"/>
+      <Label text="{t('Behaviour')}"/><Label text="{appId}.osl"/>
+      <Label text="{t('Location')}"/><Label text="{'/usr/share/apps/' + appId}"/>
+      <Label text="{t('Built with')}"/><Label text="OML + OSL"/>
     </VBox>
     <Divider/>
     <HBox class="about-actions" gap="8">
-      <Button icon="code" text="Open in IDE" variant="primary" onclick="openSource()"/>
-      <Button icon="plus" text="New window" onclick="openSelf()"/>
+      <Button icon="code" text="{t('Open in IDE')}" variant="primary" onclick="openSource()"/>
+      <Button icon="plus" text="{t('New window')}" onclick="openSelf()"/>
     </HBox>
-    <Label class="about-line" text="Both files live in the file system. Edit them and reload the app to change how it looks or behaves."/>
+    <Label class="about-line" text="{t('Both files live in the file system. Edit them and reload the app to change how it looks or behaves.')}"/>
   </VBox>
 </Window>

@@ -1,21 +1,21 @@
 <Window title="File Manager" icon="app-files" width="920" height="600" min-width="640" min-height="420">
   <HBox class="files" onkeydown="onKey(event)">
     <VBox class="files-side">
-      <Label class="side-title" text="Quick access"/>
-      <Button class="side-item" icon="home" text="Home" onclick="go('/home/user')"/>
-      <Button class="side-item" icon="monitor" text="Desktop" onclick="go('/home/user/Desktop')"/>
-      <Button class="side-item" icon="file-text" text="Documents" onclick="go('/home/user/Documents')"/>
-      <Button class="side-item" icon="download" text="Downloads" onclick="go('/home/user/Downloads')"/>
-      <Button class="side-item" icon="image" text="Pictures" onclick="go('/home/user/Pictures')"/>
-      <Button class="side-item" icon="code" text="Projects" onclick="go('/home/user/Projects')"/>
+      <Label class="side-title" text="{t('Quick access')}"/>
+      <Button class="side-item" icon="home" text="{t('Home')}" onclick="go('/home/user')"/>
+      <Button class="side-item" icon="monitor" text="{t('Desktop')}" onclick="go('/home/user/Desktop')"/>
+      <Button class="side-item" icon="file-text" text="{t('Documents')}" onclick="go('/home/user/Documents')"/>
+      <Button class="side-item" icon="download" text="{t('Downloads')}" onclick="go('/home/user/Downloads')"/>
+      <Button class="side-item" icon="image" text="{t('Pictures')}" onclick="go('/home/user/Pictures')"/>
+      <Button class="side-item" icon="code" text="{t('Projects')}" onclick="go('/home/user/Projects')"/>
       <Divider class="side-div"/>
-      <Label class="side-title" text="System"/>
-      <Button class="side-item" icon="apps" text="Applications" onclick="go('/usr/share/apps')"/>
-      <Button class="side-item" icon="grid" text="App shortcuts" onclick="go('/usr/share/applications')"/>
-      <Button class="side-item" icon="code" text="System sources" onclick="go('/usr/share/os')"/>
-      <Button class="side-item" icon="image" text="Icons" onclick="go('/usr/share/icons')"/>
-      <Button class="side-item" icon="book" text="Translations" onclick="go('/usr/share/i18n')"/>
-      <Button class="side-item" icon="hard-drive" text="System" onclick="go('/etc')"/>
+      <Label class="side-title" text="{t('System')}"/>
+      <Button class="side-item" icon="apps" text="{t('Applications')}" onclick="go('/usr/share/apps')"/>
+      <Button class="side-item" icon="grid" text="{t('App shortcuts')}" onclick="go('/usr/share/applications')"/>
+      <Button class="side-item" icon="code" text="{t('System sources')}" onclick="go('/usr/share/os')"/>
+      <Button class="side-item" icon="image" text="{t('Icons')}" onclick="go('/usr/share/icons')"/>
+      <Button class="side-item" icon="book" text="{t('Translations')}" onclick="go('/usr/share/i18n')"/>
+      <Button class="side-item" icon="hard-drive" text="{t('System')}" onclick="go('/etc')"/>
     </VBox>
 
     <VBox class="files-main" flex="1">
@@ -44,8 +44,8 @@
       </HBox>
 
       <HBox class="files-actions">
-        <Button icon="folder-plus" text="New folder" onclick="newFolder()"/>
-        <Button icon="file-plus" text="New file" onclick="newFile()"/>
+        <Button icon="folder-plus" text="{t('New folder')}" onclick="newFolder()"/>
+        <Button icon="file-plus" text="{t('New file')}" onclick="newFile()"/>
         <Div class="act-sep"/>
         <IconButton class="{sel == '' ? 'dim' : ''}" icon="pen" title="Rename" onclick="renameSel()"/>
         <IconButton class="{sel == '' ? 'dim' : ''}" icon="trash" title="Delete" onclick="deleteSel()"/>
@@ -65,9 +65,9 @@
 
         <VBox if="{view == 'list'}">
           <HBox class="row head" style="border-bottom:1px solid var(--border);border-radius:0">
-            <Label class="cell name-head" text="Name" style="width:auto;flex:1;text-align:left"/>
-            <Label class="cell size" text="Size"/>
-            <Label class="cell mod" text="Modified"/>
+            <Label class="cell name-head" text="{t('Name')}" style="width:auto;flex:1;text-align:left"/>
+            <Label class="cell size" text="{t('Size')}"/>
+            <Label class="cell mod" text="{t('Modified')}"/>
           </HBox>
           <For each="entries" as="f">
             <HBox class="row {sel == f.path ? 'sel' : ''}" onclick="pick(f.path)" ondblclick="open(f)" oncontextmenu="menuFor(f, event)">
@@ -81,8 +81,8 @@
 
         <VBox class="empty" if="{len(entries) == 0}">
           <Icon name="folder" size="48"/>
-          <Label text="This folder is empty"/>
-          <Button icon="folder-plus" text="New folder" variant="primary" onclick="newFolder()"/>
+          <Label text="{t('This folder is empty')}"/>
+          <Button icon="folder-plus" text="{t('New folder')}" variant="primary" onclick="newFolder()"/>
         </VBox>
       </Scroll>
 

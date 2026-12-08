@@ -563,6 +563,43 @@ export class Kernel implements KernelApi {
     });
   }
 
+  /**
+   * Menu bar slots an app defines with `fn menus():` in its OSL. The app owns
+   * the content; the shell only decides where the slots land in the bar. Null
+   * means the app has nothing to say and the standard items stand alone.
+   */
+  appMenus(appId: string): Map<string, any> | null {
+    const inst = this.instanceForApp(appId);
+    if (!inst || !inst.interp.globals.has('menus')) return null;
+    try {
+      const m = inst.interp.callByName('menus');
+      return m instanceof Map ? m : null;
+    } catch (e: any) {
+      this.log('error', `menus() in ${appId}: ${String(e?.message ?? e)}`);
+      return null;
+    }
+  }
+
+  /** Dispatch a menu click back into the app that declared it. */
+  runAppMenu(appId: string, actionId: string): boolean {
+    const inst = this.instanceForApp(appId);
+    if (!inst || !inst.interp.globals.has('menuAction')) return false;
+    try {
+      inst.interp.callByName('menuAction', [actionId]);
+      return true;
+    } catch (e: any) {
+      this.log('error', `menuAction("${actionId}") in ${appId}: ${String(e?.message ?? e)}`);
+      return false;
+    }
+  }
+
+  /** Prefer the focused window; otherwise the most recently opened one. */
+  private instanceForApp(appId: string): AppInstance | null {
+    const all = [...this.instances.values()].filter((i) => i.win.appId === appId);
+    if (!all.length) return null;
+    return all.find((i) => i.win.id === this.wm.activeId) ?? all[all.length - 1];
+  }
+
   /** Merged static app definition + /etc/apps.json overrides. */
   private metaFor(app: AppDef) {
     const m = this.appMeta.get(app.id) ?? {};

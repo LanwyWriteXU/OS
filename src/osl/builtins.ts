@@ -184,6 +184,10 @@ export function createBuiltins(interp: Interpreter, host: Host): Record<string, 
       m.set('icon', a.icon);
       return m;
     }),
+    /** The menus an app declares in its own OSL (`fn menus():`). */
+    appMenus: (id: any) => host.kernel.appMenus(String(id)),
+    /** Send a menu click back to that app's `fn menuAction(id):`. */
+    runAppMenu: (id: any, action: any) => host.kernel.runAppMenu(String(id), String(action)),
     windows: () => host.kernel.windows().map((w) => {
       const m = new Map();
       m.set('id', w.id);

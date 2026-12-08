@@ -1,9 +1,9 @@
 <Window title="Editor" icon="app-editor" width="820" height="600" min-width="520" min-height="360">
   <VBox class="editor">
     <HBox class="editor-bar">
-      <Button icon="file-plus" text="New" onclick="newFile()"/>
-      <Button icon="folder" text="Open" onclick="askOpen()"/>
-      <Button icon="save" text="Save" variant="primary" onclick="save()"/>
+      <Button icon="file-plus" text="{t('New')}" onclick="newFile()"/>
+      <Button icon="folder" text="{t('Open')}" onclick="askOpen()"/>
+      <Button icon="save" text="{t('Save')}" variant="primary" onclick="save()"/>
       <Spacer/>
       <Label class="path" text="{path == '' ? t('Untitled') : paths.relative(path)}"/>
       <Label class="dot" text="●" if="{dirty}"/>
@@ -48,8 +48,8 @@
           </For>
         </Scroll>
         <HBox class="picker-foot">
-          <Label class="picker-hint" text="Choose a text file to open" flex="1"/>
-          <Button text="Cancel" onclick="closePicker()"/>
+          <Label class="picker-hint" text="{t('Choose a text file to open')}" flex="1"/>
+          <Button text="{t('Cancel')}" onclick="closePicker()"/>
         </HBox>
       </VBox>
     </VBox>

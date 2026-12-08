@@ -8,9 +8,10 @@
         <Icon class="tb-logo-color" name="os-logo" size="16"/>
       </Button>
       <Button class="mb-item" onclick="toggleMenu('app', event)" text="{activeApp}"/>
-      <Button class="mb-item" onclick="toggleMenu('file', event)" text="File"/>
-      <Button class="mb-item" onclick="toggleMenu('view', event)" text="View"/>
-      <Button class="mb-item" onclick="toggleMenu('help', event)" text="Help"/>
+      <Button class="mb-item" onclick="toggleMenu('file', event)" text="{t('File')}"/>
+      <Button class="mb-item" onclick="toggleMenu('view', event)" text="{t('View')}"/>
+      <Button class="mb-item" onclick="toggleMenu('window', event)" text="{t('Window')}"/>
+      <Button class="mb-item" onclick="toggleMenu('help', event)" text="{t('Help')}"/>
       <Spacer/>
       <Label class="mb-item" text="{batteryText}"/>
       <Icon class="mb-item" name="wifi" size="16"/>
@@ -50,7 +51,7 @@
       <HBox class="sm-cols">
         <VBox class="sm-left">
           <HBox class="sm-head">
-            <Label class="sm-h" text="All apps"/>
+            <Label class="sm-h" text="{t('All apps')}"/>
             <Label class="sm-count" text="{len(filteredApps())}"/>
           </HBox>
           <Scroll class="sm-apps" flex="1">
@@ -61,7 +62,7 @@
               </Button>
             </For>
             <VBox class="sm-hits" if="{hits.length > 0}">
-              <Label class="sm-h" text="Files"/>
+              <Label class="sm-h" text="{t('Files')}"/>
               <For each="hits" as="r" key="r.path">
                 <Button class="sm-app" onclick="openRecent(r.path)">
                   <Icon name="file-text" size="16"/>
@@ -82,7 +83,7 @@
             <Label text="{t('Run…')}" flex="1"/>
           </Button>
           <Divider/>
-          <Label class="sm-h" text="Places"/>
+          <Label class="sm-h" text="{t('Places')}"/>
           <VBox class="sm-links">
             <For each="places" as="p" key="p.path">
               <Button class="sm-link" onclick="goPlace(p.path)">
@@ -92,7 +93,7 @@
             </For>
           </VBox>
           <Divider/>
-          <Label class="sm-h" text="Recent"/>
+          <Label class="sm-h" text="{t('Recent')}"/>
           <VBox class="sm-recent">
             <For each="filteredRecent()" as="r" key="r.path">
               <Button class="sm-recent-item" onclick="openRecent(r.path)">
@@ -117,7 +118,7 @@
     <VBox class="mb-menu" if="{activeMenu != ''}" style="left:{menuX}px">
       <For each="menuItems()" as="mi" key="mi.id">
         <Div class="sep" if="{mi.sep}"/>
-        <Button text="{mi.label}" if="{!mi.sep}" onclick="menuPick(mi)"/>
+        <Button text="{mi.label}" if="{!mi.sep}" disabled="{mi.disabled == True}" onclick="menuPick(mi)"/>
       </For>
     </VBox>
 
@@ -151,20 +152,20 @@
 
     <!-- tray panel: real battery / network state and a working volume slider -->
     <VBox class="tray-panel" if="{trayOpen and style == 'win'}">
-      <Label class="tray-h" text="Network"/>
+      <Label class="tray-h" text="{t('Network')}"/>
       <HBox class="tray-row">
         <Icon name="wifi" size="16"/>
         <Label flex="1" text="{wifiNote()}"/>
       </HBox>
       <Divider/>
-      <Label class="tray-h" text="Sound"/>
+      <Label class="tray-h" text="{t('Sound')}"/>
       <HBox class="tray-row">
         <IconButton icon="volume" title="Mute" onclick="toggleMute()"/>
         <Slider bind="volume" min="0" max="100" step="1" flex="1" oninput="applyVolume()"/>
         <Label class="tray-val" text="{muted ? t('Muted') : str(volume) + '%'}"/>
       </HBox>
       <Divider/>
-      <Label class="tray-h" text="Battery"/>
+      <Label class="tray-h" text="{t('Battery')}"/>
       <HBox class="tray-row">
         <Icon name="battery" size="16"/>
         <Label flex="1" text="{battery.get('supported') ? str(battery.get('level')) + '%' : t('Unknown')}"/>
@@ -172,7 +173,7 @@
       </HBox>
       <Divider/>
       <HBox class="tray-actions">
-        <Button icon="settings" text="All settings" onclick="traySettings()"/>
+        <Button icon="settings" text="{t('All settings')}" onclick="traySettings()"/>
       </HBox>
     </VBox>
 

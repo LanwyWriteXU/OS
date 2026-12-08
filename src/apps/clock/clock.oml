@@ -17,19 +17,19 @@
 
         <VBox class="ui-card clock-sw">
           <HBox class="clock-sw-head">
-            <Label class="set-name" text="Stopwatch" flex="1"/>
+            <Label class="set-name" text="{t('Stopwatch')}" flex="1"/>
             <Label class="ui-badge" text="{swRunning ? t('Running') : t('Stopped')}"/>
           </HBox>
           <Label class="clock-sw-time" text="{swText}"/>
           <HBox class="clock-sw-actions">
             <Button icon="play" text="{swRunning ? t('Stop') : t('Start')}" variant="primary" onclick="toggleStop()"/>
-            <Button icon="refresh" text="Reset" onclick="resetStop()"/>
+            <Button icon="refresh" text="{t('Reset')}" onclick="resetStop()"/>
           </HBox>
         </VBox>
 
         <HBox class="clock-meta">
           <Icon name="calendar" size="14"/>
-          <Label class="set-desc" text="24-hour local time · updates 5×/second"/>
+          <Label class="set-desc" text="{t('24-hour local time · updates 5×/second')}"/>
         </HBox>
       </VBox>
     </HBox>

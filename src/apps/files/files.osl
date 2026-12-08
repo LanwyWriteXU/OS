@@ -30,6 +30,12 @@ fn labelFor(f):
     let a = appFor(f)
     if a != None:
         return a.name
+    # Explorer and Finder both show the well-known folders in the UI
+    # language while the directory on disk keeps its English name.
+    if f.type == "dir":
+        let known = ["Desktop", "Documents", "Downloads", "Pictures", "Projects", "Music"]
+        if f.name in known:
+            return t(f.name)
     return f.name
 
 fn load():
@@ -329,6 +335,42 @@ fn statusText():
     if name == "":
         return "/"
     return name
+
+# ------------------------------------------------------------- menu bar
+#
+# The shell owns the bar; these are the commands that belong to this app.
+# Clicks come back here through menuAction(id).
+
+fn menus():
+    return {
+        "file": [
+            {"label": t("New Folder"), "id": "newfolder"},
+            {"label": t("New File"), "id": "newfile"},
+            {"sep": True},
+            {"label": t("Rename…"), "id": "rename", "disabled": sel == ""},
+            {"label": t("Delete"), "id": "delete", "disabled": sel == ""},
+        ],
+        "view": [
+            {"label": t("Grid"), "id": "setgrid", "checked": view == "grid"},
+            {"label": t("List"), "id": "setlist", "checked": view == "list"},
+        ],
+    }
+
+fn menuAction(id):
+    if id == "newfolder":
+        newFolder()
+    elif id == "newfile":
+        newFile()
+    elif id == "rename":
+        renameSel()
+    elif id == "delete":
+        deleteSel()
+    elif id == "setgrid":
+        view = "grid"
+        refresh()
+    elif id == "setlist":
+        view = "list"
+        refresh()
 
 load()
 setTitle()

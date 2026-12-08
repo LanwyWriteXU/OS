@@ -63,12 +63,12 @@
         <!-- history column: wide windows only, never squeezes the keypad -->
         <VBox class="calc-history" if="{histPane}">
           <HBox class="calc-hist-head">
-            <Label class="calc-hist-title" text="History"/>
+            <Label class="calc-hist-title" text="{t('History')}"/>
             <Spacer/>
-            <Button class="calc-hist-clear" text="Clear" onclick="clearHist()" if="{len(hist) > 0}"/>
+            <Button class="calc-hist-clear" text="{t('Clear')}" onclick="clearHist()" if="{len(hist) > 0}"/>
           </HBox>
           <Scroll class="calc-hist-list" flex="1">
-            <Label class="calc-hist-empty" text="Nothing yet — press = to keep a result." if="{len(hist) == 0}"/>
+            <Label class="calc-hist-empty" text="{t('Nothing yet — press = to keep a result.')}" if="{len(hist) == 0}"/>
             <For each="hist" as="h">
               <Button class="calc-hist-row" onclick="useHist(h)">
                 <Label class="calc-hist-e" text="{h.e}" flex="1"/>

@@ -73,6 +73,15 @@ export interface KernelApi {
   minimizeWindow(id: number): void;
   closeWindow(id: number): void;
   apps(): AppInfo[];
+  /**
+   * Menus an app declares for the macOS-style menu bar. Apps opt in with
+   * `fn menus():` in their own OSL; the returned map is keyed by slot
+   * ("file" / "view" / "window" / "help") and holds {label, id, checked,
+   * enabled} entries. Null when the app declares nothing.
+   */
+  appMenus(appId: string): Map<string, any> | null;
+  /** Runs `fn menuAction(id)` in that app. False when nothing handled it. */
+  runAppMenu(appId: string, actionId: string): boolean;
   notify(title: string, body: string, icon?: string): void;
   recent(): Array<{ name: string; path: string }>;
   touchRecent(path: string): void;
