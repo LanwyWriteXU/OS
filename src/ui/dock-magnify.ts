@@ -1,14 +1,17 @@
 /**
  * Dock magnification driven by the pointer's horizontal position.
  *
- * A hover-only scale makes the bar behave like a row of switches: an icon
- * flips to "big" when the cursor lands on it, and the neighbours are guessed
- * with sibling selectors. The Mac dock computes a scale for *every* icon from
- * its distance to the cursor, so the row bends as one continuous curve.
+ * The Mac dock does two things at once when the cursor approaches: every icon
+ * scales by its own distance to the cursor, and the row *widens* — neighbours
+ * are pushed apart, the base grows, and it grows symmetrically because the bar
+ * stays centred. Doing the push with `translateX` (the obvious first try)
+ * looks almost right and is wrong: transforms don't affect layout, so the base
+ * stayed 426px wide while icons were flung outside its edges.
  *
- * This runs on requestAnimationFrame and writes transforms directly. Doing it
- * through the OML render path would rebuild the whole shell on every mouse
- * move, which is absurd; the dock's DOM is stable enough to touch by hand.
+ * So the push is done with horizontal margins, which do affect layout: the bar
+ * really gets wider and nothing escapes. Scale is computed from a *baseline*
+ * centre that ignores those margins — otherwise every frame would measure the
+ * position it had just written, and the hovered icon would jitter.
  */
 
 const MAX_SCALE = 1.42;
@@ -24,77 +27,65 @@ export function installDockMagnify(root: HTMLElement): void {
 
   const items = () => Array.from(root.querySelectorAll<HTMLElement>('.dock .dock-app'));
 
-  /** Layout X of an element, ignoring any transform currently applied. */
-  const layoutX = (el: HTMLElement): number => {
-    let x = 0;
-    let node: HTMLElement | null = el;
-    while (node) {
-      x += node.offsetLeft;
-      node = node.offsetParent as HTMLElement | null;
+  const apply = () => {
+    frame = 0;
+    if (!active || Number.isNaN(pointerX)) return;
+    const list = items();
+    const dock = list[0]?.parentElement;
+    if (!list.length || !dock) return;
+
+    const gap = parseFloat(getComputedStyle(dock).columnGap || '0') || 0;
+    const width = list.map((el) => el.offsetWidth);
+    const total = width.reduce((a, b) => a + b, 0) + gap * (list.length - 1);
+
+    // Baseline layout: the bar is centred, and its centre does not move when
+    // it grows, so deriving positions from the centre is stable frame to
+    // frame. Margins written below are deliberately not measured here.
+    const box = dock.getBoundingClientRect();
+    let cursor = box.left + box.width / 2 - total / 2;
+    const centre = width.map((w) => {
+      const c = cursor + w / 2;
+      cursor += w + gap;
+      return c;
+    });
+
+    for (let i = 0; i < list.length; i++) {
+      const el = list[i];
+      const d = Math.abs(pointerX - centre[i]) / REACH;
+      // cos falloff: flat at the cursor, no corner where the reach ends.
+      const w = Math.pow(Math.cos(Math.min(1, d) * Math.PI * 0.5), FALLOFF);
+      const scale = 1 + (MAX_SCALE - 1) * w;
+      // Growing the icon has to widen its slot, or it hangs over its
+      // neighbours and out of the bar.
+      const pad = (width[i] * (scale - 1)) / 2;
+      el.style.transition = '';
+      el.style.marginLeft = `${pad.toFixed(2)}px`;
+      el.style.marginRight = `${pad.toFixed(2)}px`;
+      el.style.transform = `scale(${scale.toFixed(3)})`;
+      el.style.zIndex = scale > 1.02 ? '2' : '';
+      // The running dot is a child, so it would grow with the icon; cancel it.
+      const dot = el.querySelector<HTMLElement>('.dot');
+      if (dot) dot.style.transform = `translateX(-50%) scale(${(1 / scale).toFixed(3)})`;
     }
-    return x;
+  };
+
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(apply);
   };
 
   const settle = () => {
     for (const el of items()) {
-      el.style.transition = 'transform 0.16s ease-out';
+      el.style.transition = 'transform 0.16s ease-out, margin 0.16s ease-out';
       el.style.transform = '';
+      el.style.marginLeft = '';
+      el.style.marginRight = '';
       el.style.zIndex = '';
       const dot = el.querySelector<HTMLElement>('.dot');
       if (dot) dot.style.transform = '';
     }
     window.setTimeout(() => {
       for (const el of items()) el.style.transition = '';
-    }, 200);
-  };
-
-  const apply = () => {
-    frame = 0;
-    if (!active || Number.isNaN(pointerX)) return;
-    const list = items();
-    if (!list.length) return;
-
-    // Layout geometry first: transforms must not feed back into the maths.
-    const center = list.map((el) => layoutX(el) + el.offsetWidth / 2);
-    const width = list.map((el) => el.offsetWidth);
-    const scale = center.map((c) => {
-      const d = Math.abs(pointerX - c) / REACH;
-      // cos falloff: flat at the cursor, no corner where the reach ends.
-      const w = Math.pow(Math.cos(Math.min(1, d) * Math.PI * 0.5), FALLOFF);
-      return 1 + (MAX_SCALE - 1) * w;
-    });
-
-    // Growing an icon has to push its neighbours aside, or the row just
-    // overlaps itself. Push outward from the cursor, accumulating: the icons
-    // nearest the cursor move least, the far ones carry the whole wave.
-    let pivot = -1;
-    for (let i = 0; i < list.length; i++) if (center[i] <= pointerX) pivot = i;
-    const shift = new Array(list.length).fill(0);
-    let acc = 0;
-    for (let i = pivot; i >= 0; i--) {
-      shift[i] = -acc;
-      acc += ((scale[i] - 1) * width[i]) / 2;
-    }
-    acc = 0;
-    for (let i = pivot + 1; i < list.length; i++) {
-      acc += ((scale[i] - 1) * width[i]) / 2;
-      shift[i] = acc;
-    }
-
-    for (let i = 0; i < list.length; i++) {
-      const el = list[i];
-      const s = scale[i];
-      el.style.transition = '';
-      el.style.transform = `translateX(${shift[i].toFixed(2)}px) scale(${s.toFixed(3)})`;
-      el.style.zIndex = s > 1.02 ? '2' : '';
-      // The running dot is a child, so it would grow with the icon; cancel it.
-      const dot = el.querySelector<HTMLElement>('.dot');
-      if (dot) dot.style.transform = `translateX(-50%) scale(${(1 / s).toFixed(3)})`;
-    }
-  };
-
-  const schedule = () => {
-    if (!frame) frame = requestAnimationFrame(apply);
+    }, 220);
   };
 
   const leave = () => {
@@ -122,7 +113,6 @@ export function installDockMagnify(root: HTMLElement): void {
       }
       active = true;
       pointerX = e.clientX;
-      (window as any).__dockX = pointerX;
       schedule();
     },
     { passive: true },
