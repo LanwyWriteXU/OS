@@ -226,7 +226,7 @@ export class WindowManager {
         w.el.style.pointerEvents = '';
         w.el.style.transformOrigin = '';
         this.onChange?.();
-      }, 200);
+      }, 340);
     } else {
       w.minimized = true;
       w.el.classList.add('minimized');

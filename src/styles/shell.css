@@ -283,30 +283,14 @@ body[data-theme="light"] .dock { background: rgba(255, 255, 255, 0.5); border-co
   cursor: pointer;
   /* Grows out of the bar, bottom-anchored, the way the Mac dock does. */
   transform-origin: bottom center;
-  /* A spring with overshoot felt jumpy; the Mac one is fast and flat-out, so
-     it settles without bouncing. */
-  transition: transform 0.2s cubic-bezier(0.22, 0.72, 0.3, 1);
   display: flex; align-items: center; justify-content: center;
   will-change: transform;
 }
 /* A hover rectangle inside a 44px cell reads as a sticker stuck on the dock;
-   the icon itself is the feedback. */
+   the icon itself is the feedback. Scale comes from ui/dock-magnify.ts, which
+   drives every icon from the cursor's x position — no :hover scaling here,
+   that was a row of switches rather than a curve. */
 .dock .dock-app:hover { background: transparent; border-color: transparent; }
-/* Three steps rather than one: a single neighbour level made the bar look
-   like it had two sizes instead of a slope. */
-/* No translate: scaling from the bottom already lifts the icon out of the
-   bar, and adding an offset made the hovered icon sit lower than its
-   neighbours instead of on the same baseline. */
-.dock-app:hover { transform: scale(1.32); z-index: 2; }
-.dock-app:hover + .dock-app,
-.dock-app:has(+ .dock-app:hover) { transform: scale(1.17); }
-.dock-app:hover + .dock-app + .dock-app,
-.dock-app:has(+ .dock-app + .dock-app:hover) { transform: scale(1.07); }
-/* The badge rides the button's transform, so counter-scale it: a running dot
-   that grows with the icon looks like a different widget. */
-.dock-app:hover .dot { transform: translateX(-50%) scale(0.76); }
-.dock-app:hover + .dock-app .dot,
-.dock-app:has(+ .dock-app:hover) .dot { transform: translateX(-50%) scale(0.86); }
 .dock-app svg { width: 36px; height: 36px; }
 .dock-app .dot { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 3.5px; height: 3.5px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); }
 .dock-sep { width: 1px; align-self: stretch; margin: 4px 2px; background: rgba(255, 255, 255, 0.16); }
@@ -334,7 +318,10 @@ body[data-theme="light"] .dock { background: rgba(255, 255, 255, 0.5); border-co
 .win.closing { animation: winOut 0.14s ease forwards; pointer-events: none; }
 @keyframes winOut { to { opacity: 0; transform: scale(0.96); } }
 .win.minimized { opacity: 0; transform: scale(0.8) translateY(60px); pointer-events: none; transition: opacity 0.16s, transform 0.2s var(--ease); }
-.win.minimizing { transition: transform 0.2s var(--ease), opacity 0.2s var(--ease); pointer-events: none; }
+/* A window that fades out while it shrinks is gone before it gets anywhere
+   near the dock. Hold the opacity, let the shape travel, then drop it in the
+   last fifth of the trip. */
+.win.minimizing { transition: transform 0.34s cubic-bezier(0.42, 0, 0.68, 0.42), opacity 0.09s linear 0.25s; pointer-events: none; }
 .win.restoring { transition: transform 0.28s var(--ease), opacity 0.22s var(--ease); }
 .win.maximized { border-radius: 0; border-color: transparent; }
 .win.snapped { border-radius: 6px; }

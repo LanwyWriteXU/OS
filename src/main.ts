@@ -10,6 +10,7 @@ import { Vfs } from './core/fs';
 import { settings } from './core/settings';
 import { Kernel } from './core/kernel';
 import { t } from './i18n';
+import { installDockMagnify } from './ui/dock-magnify';
 
 async function main() {
   settings.load();
@@ -21,6 +22,7 @@ async function main() {
   await kernel.boot(root);
 
   settings.onChange(() => kernel.shellUi?.scheduleRefresh());
+  installDockMagnify(root);
 
   const boot = document.getElementById('boot');
   if (boot) {
