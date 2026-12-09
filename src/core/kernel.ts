@@ -129,11 +129,15 @@ export class Kernel implements KernelApi {
         (this.root?.querySelector(`[data-app="${w.appId}"]`) as HTMLElement | null);
       const box = el?.getBoundingClientRect();
       if (!box || !box.width) return null;
-      // The window layer clips at the work area edge, so aim a few pixels
-      // inside it: the ghost then appears to sink behind the taskbar/dock.
+      // `w.rect` is measured inside the window layer, while the button is
+      // measured against the viewport. Without subtracting the layer's own
+      // offset the ghost lands a menu-bar too low — visibly missing the dock
+      // icon it is supposed to shrink into.
       const layer = this.wm.layer?.getBoundingClientRect();
-      const y = Math.min(box.top + box.height / 2, (layer?.bottom ?? box.bottom) - 6);
-      return { x: box.left + box.width / 2, y };
+      return {
+        x: box.left + box.width / 2 - (layer?.left ?? 0),
+        y: box.top + box.height / 2 - (layer?.top ?? 0),
+      };
     };
     this.initBattery();
     this.initStorage();
