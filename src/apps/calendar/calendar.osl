@@ -91,3 +91,23 @@ fn onRefresh():
         weekStart = w
         weekdayNames()
         build()
+
+# ------------------------------------------------------------- menu bar
+
+fn menus():
+    return {
+        "view": [
+            {"label": t("Previous Month"), "id": "prevmonth"},
+            {"label": t("Next Month"), "id": "nextmonth"},
+            {"sep": True},
+            {"label": t("Today"), "id": "gotoday"},
+        ],
+    }
+
+fn menuAction(id):
+    if id == "prevmonth":
+        prevMonth()
+    elif id == "nextmonth":
+        nextMonth()
+    elif id == "gotoday":
+        goToday()

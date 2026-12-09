@@ -27,6 +27,7 @@ let search = ""
 let startOpen = False
 let startClosing = False
 let activeMenu = ""
+let helpQuery = ""
 let menuX = 40
 # No window in front: the bar belongs to the desktop shell. Rendering
 # "Finder" here implied a file manager that was not running.
@@ -1033,6 +1034,9 @@ fn dismissNotif(id):
 # ---------------------------------------------------------------- menus
 
 fn toggleMenu(name, e):
+    # The Help menu carries a search field; entering or leaving it always
+    # starts from a clean query.
+    helpQuery = ""
     if activeMenu == name:
         activeMenu = ""
     else:
@@ -1081,11 +1085,10 @@ fn decorateMenu(items):
             out.append({"label": label, "id": it.get("id"), "disabled": it.get("disabled") == True})
     return out
 
-fn menuItems():
-    # Separators carry an explicit id: the <For> in shell.oml keys on the
-    # item id, and two bare {"sep": True} entries used to collide on an
-    # undefined label, so one of them silently went missing.
-    if activeMenu == "apple":
+fn menuFor(slot):
+    # One function per slot, so the Help search can walk every menu without
+    # pretending that menu is the open one.
+    if slot == "apple":
         return [
             {"label": t("About Oriel"), "id": "about"},
             {"sep": True, "id": "a1"},
@@ -1096,7 +1099,7 @@ fn menuItems():
             {"label": t("Restart"), "id": "restart"},
             {"label": t("Shut Down"), "id": "shutdown"},
         ]
-    if activeMenu == "app":
+    if slot == "app":
         # Nothing in front: there is no app to be "about" or to quit, so the
         # menu holds the only honest entry.
         if activeAppId == "":
@@ -1106,11 +1109,12 @@ fn menuItems():
             {"sep": True, "id": "p1"},
             {"label": t("Quit") + " " + activeApp, "id": "quitapp"},
         ]
-    if activeMenu == "edit":
+    if slot == "edit":
         # These act on whatever field has focus, so each one is dimmed unless
-        # it would actually do something.
+        # it would actually do something. An app may add its own commands
+        # below them (Calculator's "Clear History", for one).
         let canEdit = edit.canEdit()
-        return [
+        let out = [
             {"label": t("Undo"), "id": "undo", "disabled": not canEdit},
             {"label": t("Redo"), "id": "redo", "disabled": not canEdit},
             {"sep": True, "id": "e1"},
@@ -1120,7 +1124,13 @@ fn menuItems():
             {"sep": True, "id": "e2"},
             {"label": t("Select All"), "id": "selectall", "disabled": not canEdit},
         ]
-    if activeMenu == "file":
+        let extra = appMenuSlot("edit")
+        if len(extra) > 0:
+            out.append({"sep": True, "id": "e3"})
+            for it in decorateMenu(extra):
+                out.append(it)
+        return out
+    if slot == "file":
         let extra = appMenuSlot("file")
         let out = [
             {"label": t("New Window"), "id": "newappwin"},
@@ -1132,7 +1142,7 @@ fn menuItems():
             out.append({"sep": True, "id": "f2"})
         out.append({"label": t("Close Window"), "id": "close"})
         return out
-    if activeMenu == "view":
+    if slot == "view":
         let extra = appMenuSlot("view")
         let out = []
         for it in decorateMenu(extra):
@@ -1141,7 +1151,7 @@ fn menuItems():
             out.append({"sep": True, "id": "v1"})
         out.append({"label": t("Enter Full Screen"), "id": "fullscreen"})
         return out
-    if activeMenu == "window":
+    if slot == "window":
         # A Mac window menu ends with the open windows, newest last; picking
         # one brings it forward.
         let out = [
@@ -1163,17 +1173,79 @@ fn menuItems():
                     "w": w.get("id"),
                 })
         return out
-    if activeMenu == "help":
-        return [
-            {"label": t("Welcome Guide"), "id": "welcome"},
-            {"label": t("Keyboard Shortcuts"), "id": "keys"},
-            {"label": t("Language Docs"), "id": "docs"},
-        ]
+    if slot == "help":
+        return helpCommands()
     return []
+
+fn menuItems():
+    if activeMenu == "help":
+        return helpItems()
+    return menuFor(activeMenu)
+
+fn helpCommands():
+    return [
+        {"label": t("Welcome Guide"), "id": "welcome"},
+        {"label": t("Keyboard Shortcuts"), "id": "keys"},
+        {"label": t("Language Docs"), "id": "docs"},
+    ]
+
+# ------------------------------------------------------------- help search
+#
+# The Help menu's first row is a search field over every command the bar can
+# reach: the standard menus plus whatever the focused app declared. Results
+# are prefixed with the menu they live in, so "Edit · Copy" is unambiguous.
+
+fn allCommands():
+    let out = []
+    let slots = [
+        {"slot": "file", "name": t("File")},
+        {"slot": "edit", "name": t("Edit")},
+        {"slot": "view", "name": t("View")},
+        {"slot": "window", "name": t("Window")},
+        {"slot": "help", "name": t("Help")},
+    ]
+    for s in slots:
+        for it in menuFor(s.get("slot")):
+            if it.get("sep") == True or it.get("disabled") == True:
+                continue
+            if it.get("id") == "" or it.get("id") == None:
+                continue
+            out.append({
+                "label": s.get("name") + " · " + it.get("label"),
+                "id": it.get("id"),
+                "w": it.get("w"),
+            })
+    return out
+
+fn helpItems():
+    if helpQuery.strip() == "":
+        return helpCommands()
+    let needle = helpQuery.lower()
+    let out = []
+    for it in allCommands():
+        if it.get("label").lower().find(needle) >= 0:
+            out.append(it)
+    if len(out) == 0:
+        return [{"label": t("No command matches"), "id": "", "disabled": True}]
+    return out
+
+fn helpKey(e):
+    if e.key == "Enter":
+        for it in helpItems():
+            if it.get("disabled") != True and it.get("id") != "":
+                menuPick(it)
+                return
+    elif e.key == "Escape":
+        activeMenu = ""
+        refresh()
 
 fn menuPick(mi):
     let id = mi.get("id")
+    # Placeholder rows in the Help search have no action attached.
+    if id == "" or id == None:
+        return
     activeMenu = ""
+    helpQuery = ""
     if id == "about":
         sys.open("about")
     elif id == "aboutapp":

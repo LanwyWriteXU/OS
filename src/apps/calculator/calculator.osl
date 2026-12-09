@@ -271,3 +271,21 @@ fn useHist(h):
     justEval = True
     preview = ""
     refresh()
+
+# ------------------------------------------------------------- menu bar
+
+fn menus():
+    return {
+        "view": [
+            {"label": t("Degrees"), "id": "toggledeg", "checked": deg},
+        ],
+        "edit": [
+            {"label": t("Clear History"), "id": "clearhist", "disabled": len(hist) == 0},
+        ],
+    }
+
+fn menuAction(id):
+    if id == "toggledeg":
+        toggleDeg()
+    elif id == "clearhist":
+        clearHist()

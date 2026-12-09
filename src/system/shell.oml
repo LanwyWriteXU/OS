@@ -117,6 +117,12 @@
 
     <!-- macOS menus -->
     <VBox class="mb-menu" if="{activeMenu != ''}" style="left:{menuX}px">
+      <!-- Help is the one menu with a search field, the way macOS does it:
+           type a command name, get every menu that offers it. -->
+      <HBox class="mb-search" if="{activeMenu == 'help'}">
+        <Icon name="search" size="13"/>
+        <Input class="mb-search-input" bind="helpQuery" placeholder="{t('Search menus')}" focus="true" oninput="refresh()" onkeydown="helpKey(event)"/>
+      </HBox>
       <For each="menuItems()" as="mi" key="mi.id">
         <Div class="sep" if="{mi.sep}"/>
         <Button text="{mi.label}" if="{!mi.sep}" disabled="{mi.disabled == True}" onclick="menuPick(mi)"/>

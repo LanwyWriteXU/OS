@@ -100,3 +100,31 @@ fn onRefresh():
 
 load()
 onRefresh()
+
+# ------------------------------------------------------------- menu bar
+
+fn menus():
+    return {
+        "file": [
+            {"label": t("New Task"), "id": "newtask"},
+            {"sep": True},
+            {"label": t("Clear Completed"), "id": "cleardone", "disabled": len(items) - openCount() == 0},
+        ],
+        "view": [
+            {"label": t("To do"), "id": "filteropen", "checked": filter == "open"},
+            {"label": t("All"), "id": "filterall", "checked": filter == "all"},
+            {"label": t("Done"), "id": "filterdone", "checked": filter == "done"},
+        ],
+    }
+
+fn menuAction(id):
+    if id == "newtask":
+        add()
+    elif id == "cleardone":
+        clearDone()
+    elif id == "filteropen":
+        setFilter("open")
+    elif id == "filterall":
+        setFilter("all")
+    elif id == "filterdone":
+        setFilter("done")
