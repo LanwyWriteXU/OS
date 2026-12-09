@@ -1133,12 +1133,13 @@ fn menuFor(slot):
                 out.append(it)
         return out
     if slot == "file":
-        # With nothing in front there is no window to open a sibling of and
-        # none to close; saying so is better than a click that does nothing.
+        # On the desktop there is no app to open a sibling of, so the first
+        # item becomes what a Mac shows there: a new Finder window. Naming it
+        # "New Window" while it opened the file manager would be a lie.
         let noWin = activeAppId == ""
         let extra = appMenuSlot("file")
         let out = [
-            {"label": t("New Window"), "id": "newappwin", "disabled": noWin},
+            {"label": noWin ? t("New File Manager Window") : t("New Window"), "id": "newappwin"},
             {"sep": True, "id": "f1"},
         ]
         for it in decorateMenu(extra):
@@ -1301,6 +1302,9 @@ fn menuPick(mi):
     elif id == "newappwin":
         if activeAppId != "":
             sys.open(activeAppId)
+        else:
+            # Nothing in front: the desktop's own window is a file browser.
+            sys.open("files")
     elif id == "settings":
         sys.open("settings")
     elif id == "theme":
