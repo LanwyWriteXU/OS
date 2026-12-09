@@ -1,8 +1,13 @@
 /* ============================================================
    Shell — desktop, taskbar, start menu, dock, menubar, windows
    ============================================================ */
-.workarea { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
-.window-layer { position: absolute; inset: 0; }
+/* The work area must not clip: a 44px window shadow cut at the bottom edge
+   reads as a hard line above the dock. Windows themselves stay inside the
+   layer (the window manager clamps them), but their shadows spill — so the
+   layer sits above the desktop icons and below the menu bar / dock, and its
+   own stacking context keeps a window's rising z-index from covering those. */
+.workarea { position: relative; flex: 1 1 auto; min-height: 0; overflow: visible; }
+.window-layer { position: absolute; inset: 0; z-index: 2; }
 
 /* ---------------- desktop icons ---------------- */
 .desk-icons {
