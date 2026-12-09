@@ -28,6 +28,7 @@ let startOpen = False
 let startClosing = False
 let activeMenu = ""
 let helpQuery = ""
+let helpSel = 0
 let menuX = 40
 # No window in front: the bar belongs to the desktop shell. Rendering
 # "Finder" here implied a file manager that was not running.
@@ -1037,6 +1038,7 @@ fn toggleMenu(name, e):
     # The Help menu carries a search field; entering or leaving it always
     # starts from a clean query.
     helpQuery = ""
+    helpSel = 0
     if activeMenu == name:
         activeMenu = ""
     else:
@@ -1131,16 +1133,19 @@ fn menuFor(slot):
                 out.append(it)
         return out
     if slot == "file":
+        # With nothing in front there is no window to open a sibling of and
+        # none to close; saying so is better than a click that does nothing.
+        let noWin = activeAppId == ""
         let extra = appMenuSlot("file")
         let out = [
-            {"label": t("New Window"), "id": "newappwin"},
+            {"label": t("New Window"), "id": "newappwin", "disabled": noWin},
             {"sep": True, "id": "f1"},
         ]
         for it in decorateMenu(extra):
             out.append(it)
         if len(extra) > 0:
             out.append({"sep": True, "id": "f2"})
-        out.append({"label": t("Close Window"), "id": "close"})
+        out.append({"label": t("Close Window"), "id": "close", "disabled": noWin})
         return out
     if slot == "view":
         let extra = appMenuSlot("view")
@@ -1149,16 +1154,17 @@ fn menuFor(slot):
             out.append(it)
         if len(extra) > 0:
             out.append({"sep": True, "id": "v1"})
-        out.append({"label": t("Enter Full Screen"), "id": "fullscreen"})
+        out.append({"label": t("Enter Full Screen"), "id": "fullscreen", "disabled": activeAppId == ""})
         return out
     if slot == "window":
         # A Mac window menu ends with the open windows, newest last; picking
         # one brings it forward.
+        let noWin = activeAppId == ""
         let out = [
-            {"label": t("Minimize"), "id": "winmin"},
-            {"label": t("Zoom"), "id": "winmax"},
+            {"label": t("Minimize"), "id": "winmin", "disabled": noWin},
+            {"label": t("Zoom"), "id": "winmax", "disabled": noWin},
             {"sep": True, "id": "w1"},
-            {"label": t("Minimize All"), "id": "showdesk"},
+            {"label": t("Minimize All"), "id": "showdesk", "disabled": noWin},
         ]
         let open = []
         for w in sys.windows():
@@ -1217,7 +1223,9 @@ fn allCommands():
             })
     return out
 
-fn helpItems():
+fn helpResults():
+    # What the search actually offers: no placeholder, no separators. An empty
+    # query lists the Help menu's own commands, so arrow keys work either way.
     if helpQuery.strip() == "":
         return helpCommands()
     let needle = helpQuery.lower()
@@ -1225,18 +1233,49 @@ fn helpItems():
     for it in allCommands():
         if it.get("label").lower().find(needle) >= 0:
             out.append(it)
-    if len(out) == 0:
-        return [{"label": t("No command matches"), "id": "", "disabled": True}]
     return out
 
+fn helpItems():
+    let list = helpResults()
+    if len(list) == 0:
+        return [{"label": t("No command matches"), "id": "", "disabled": True}]
+    let out = []
+    let i = 0
+    for it in list:
+        out.append({
+            "label": it.get("label"),
+            "id": it.get("id"),
+            "w": it.get("w"),
+            "hi": i == helpSel,
+        })
+        i += 1
+    return out
+
+fn helpType():
+    helpSel = 0
+    refresh()
+
 fn helpKey(e):
-    if e.key == "Enter":
-        for it in helpItems():
-            if it.get("disabled") != True and it.get("id") != "":
-                menuPick(it)
-                return
+    let n = len(helpResults())
+    if e.key == "ArrowDown":
+        e.prevent()
+        if n > 0:
+            helpSel = (helpSel + 1) % n
+            refresh()
+    elif e.key == "ArrowUp":
+        e.prevent()
+        if n > 0:
+            helpSel = (helpSel - 1 + n) % n
+            refresh()
+    elif e.key == "Enter":
+        e.prevent()
+        let list = helpResults()
+        if helpSel >= 0 and helpSel < len(list):
+            menuPick(list[helpSel])
     elif e.key == "Escape":
+        e.prevent()
         activeMenu = ""
+        helpQuery = ""
         refresh()
 
 fn menuPick(mi):

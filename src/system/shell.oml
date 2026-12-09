@@ -121,11 +121,11 @@
            type a command name, get every menu that offers it. -->
       <HBox class="mb-search" if="{activeMenu == 'help'}">
         <Icon name="search" size="13"/>
-        <Input class="mb-search-input" bind="helpQuery" placeholder="{t('Search menus')}" focus="true" oninput="refresh()" onkeydown="helpKey(event)"/>
+        <Input class="mb-search-input" bind="helpQuery" placeholder="{t('Search menus')}" focus="true" oninput="helpType()" onkeydown="helpKey(event)"/>
       </HBox>
       <For each="menuItems()" as="mi" key="mi.id">
         <Div class="sep" if="{mi.sep}"/>
-        <Button text="{mi.label}" if="{!mi.sep}" disabled="{mi.disabled == True}" onclick="menuPick(mi)"/>
+        <Button class="mb-row {mi.hi == True ? 'mb-hi' : ''}" text="{mi.label}" if="{!mi.sep}" disabled="{mi.disabled == True}" onclick="menuPick(mi)"/>
       </For>
     </VBox>
 
