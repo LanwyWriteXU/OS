@@ -266,10 +266,10 @@ body[data-theme="light"] .mb-item:hover { background: rgba(0, 0, 0, 0.08); }
 .dock {
   display: flex;
   align-items: flex-end;
-  gap: 8px;
-  padding: 7px 9px;
-  border-radius: 14px;
-  background: rgba(28, 34, 48, 0.42);
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 18px;
+  background: rgba(26, 32, 46, 0.46);
   backdrop-filter: blur(20px) saturate(1.1);
   -webkit-backdrop-filter: blur(20px) saturate(1.1);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -278,7 +278,7 @@ body[data-theme="light"] .mb-item:hover { background: rgba(0, 0, 0, 0.08); }
 body[data-theme="light"] .dock { background: rgba(255, 255, 255, 0.5); border-color: rgba(0, 0, 0, 0.08); }
 .dock-app {
   position: relative;
-  width: 44px; height: 44px;
+  width: 48px; height: 48px;
   border: none; background: transparent; padding: 0;
   cursor: pointer;
   /* Grows out of the bar, bottom-anchored, the way the Mac dock does. */
@@ -291,9 +291,45 @@ body[data-theme="light"] .dock { background: rgba(255, 255, 255, 0.5); border-co
    drives every icon from the cursor's x position — no :hover scaling here,
    that was a row of switches rather than a curve. */
 .dock .dock-app:hover { background: transparent; border-color: transparent; }
-.dock-app svg { width: 36px; height: 36px; }
-.dock-app .dot { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 3.5px; height: 3.5px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); }
-.dock-sep { width: 1px; align-self: stretch; margin: 4px 2px; background: rgba(255, 255, 255, 0.16); }
+/* The tile: a rounded square behind the glyph, like every Mac app icon since
+   Big Sur. Colour comes from --app-bg (appAccent() in shell.osl). */
+.dock-app { --tile-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06)); }
+.dock-app[data-tone="blue"] { --tile-bg: linear-gradient(160deg, #74B9FF, #2E7BE0); }
+.dock-app[data-tone="sky"] { --tile-bg: linear-gradient(160deg, #38BDF8, #0369A1); }
+.dock-app[data-tone="violet"] { --tile-bg: linear-gradient(160deg, #A78BFA, #6D28D9); }
+.dock-app[data-tone="magenta"] { --tile-bg: linear-gradient(160deg, #F0ABFC, #A21CAF); }
+.dock-app[data-tone="amber"] { --tile-bg: linear-gradient(160deg, #FDD66B, #EFA51F); }
+.dock-app[data-tone="gold"] { --tile-bg: linear-gradient(160deg, #FBBF24, #B45309); }
+.dock-app[data-tone="orange"] { --tile-bg: linear-gradient(160deg, #FB923C, #E2580C); }
+.dock-app[data-tone="red"] { --tile-bg: linear-gradient(160deg, #F87171, #D62828); }
+.dock-app[data-tone="green"] { --tile-bg: linear-gradient(160deg, #4ADE80, #15A34A); }
+.dock-app[data-tone="graphite"] { --tile-bg: linear-gradient(160deg, #58647A, #1E2836); }
+.dock-app[data-tone="steel"] { --tile-bg: linear-gradient(160deg, #7C8AA3, #334155); }
+.dock-app[data-tone="slate"] { --tile-bg: linear-gradient(160deg, #94A3B8, #475569); }
+.dock-app[data-tone="gray"] { --tile-bg: linear-gradient(160deg, #A1A6B3, #5B6273); }
+.dock-app[data-tone="ash"] { --tile-bg: linear-gradient(160deg, #9CA3AF, #4B5563); }
+/* Bounces via `top` on an already-relative button: animation wins over inline
+   styles, so animating `transform` here would drop the magnification that
+   dock-magnify writes. `top` offsets the paint without touching layout or
+   transform. */
+@keyframes dockBounce {
+  0%, 100% { top: 0; }
+  26% { top: -16px; }
+  50% { top: 0; }
+  70% { top: -7px; }
+}
+.dock-app.bounce { animation: dockBounce 0.68s cubic-bezier(0.3, 0.8, 0.4, 1); }
+.dock-app::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 11px;
+  background: var(--tile-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 2px 5px rgba(0, 0, 0, 0.22);
+}
+.dock-app svg { position: relative; z-index: 1; width: 26px; height: 26px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.28)); }
+.dock-app .dot { position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%); width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); }
+.dock-sep { width: 1px; height: 58%; align-self: center; margin: 0 2px; background: rgba(255, 255, 255, 0.18); }
 
 /* ---------------- windows ---------------- */
 .win {
@@ -696,7 +732,7 @@ body[data-taskbar="top"] .tray-panel { bottom: auto; top: 56px; }
 /* A minimised window sits in the dock slightly smaller, with no dashed frame:
    that frame read as an unfinished slot rather than a window. */
 .dock-app.dock-min { width: 44px; height: 44px; }
-.dock-app.dock-min svg { width: 32px; height: 32px; opacity: 0.8; }
+.dock-app.dock-min svg { width: 24px; height: 24px; opacity: 0.9; }
 
 /* desktop icon labels need to stay readable on pale wallpapers */
 body[data-theme="light"] .desk-icon { color: #16202e; }

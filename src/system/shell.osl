@@ -29,6 +29,7 @@ let startClosing = False
 let activeMenu = ""
 let helpQuery = ""
 let helpSel = 0
+let bounceApp = ""
 let menuX = 40
 # No window in front: the bar belongs to the desktop shell. Rendering
 # "Finder" here implied a file manager that was not running.
@@ -852,6 +853,32 @@ fn undockApp(id):
             next.append(x)
     setDockPinned(next)
 
+fn appTone(id):
+    # Tone name, not a colour value: the dock button carries it as a data
+    # attribute, and a transform written by ui/dock-magnify.ts survives. An
+    # inline `style` would be rewritten on every refresh and wipe the scale.
+    let table = {
+        "files": "blue",
+        "terminal": "graphite",
+        "editor": "slate",
+        "ide": "violet",
+        "notes": "amber",
+        "tasks": "orange",
+        "calendar": "red",
+        "clock": "steel",
+        "settings": "gray",
+        "calculator": "green",
+        "monitor": "sky",
+        "viewer": "magenta",
+        "docs": "gold",
+        "logs": "ash",
+        "about": "gray",
+    }
+    let v = table.get(id)
+    if v == None:
+        return "plain"
+    return v
+
 fn dockItems():
     let out = []
     for id in dockPinned:
@@ -873,6 +900,7 @@ fn dockItems():
             "winId": wid,
             "name": a.name,
             "icon": a.icon,
+            "tone": appTone(id),
             "running": runningNow,
         })
     let seenApps = []
@@ -892,6 +920,7 @@ fn dockItems():
             "winId": w.id,
             "name": a.name,
             "icon": a.icon,
+            "tone": appTone(w.appId),
             "running": True,
         })
     let mins = []
@@ -911,6 +940,7 @@ fn dockItems():
                 "winId": w.id,
                 "name": w.title,
                 "icon": w.icon,
+                "tone": appTone(w.appId),
                 "running": True,
             })
         mi += 1
@@ -925,7 +955,17 @@ fn dockClick(d):
             sys.focusWindow(wid)
             refresh()
             return
+    # A Dock icon bounces once when it opens something: the Mac cue that the
+    # click landed while the window is still coming up.
+    let id = d.get("appId")
+    if id != "" and len(windowsOf(id)) == 0:
+        bounceApp = id
+        after(720, clearBounce)
     taskItemClick(d)
+
+fn clearBounce():
+    bounceApp = ""
+    refresh()
 
 fn appMenu(a, e):
     e.stop()

@@ -210,13 +210,13 @@
     <HBox class="dock-wrap" if="{style == 'mac'}">
       <HBox class="dock">
         <For each="dockItems()" as="d" key="d.key">
-          <Button class="dock-app {d.kind == 'min' ? 'dock-min' : ''}" data-win="{d.winId}" data-app="{d.appId}" onclick="dockClick(d)" onauxclick="taskAux(d, event)" onmouseenter="previewShow(d, event)" onmouseleave="previewHide()" oncontextmenu="dockMenu(d, event)" title="{d.name}">
-            <Icon name="{d.icon}" size="44"/>
+          <Button class="dock-app {d.kind == 'min' ? 'dock-min' : ''} {d.appId == bounceApp ? 'bounce' : ''}" data-win="{d.winId}" data-app="{d.appId}" data-tone="{d.tone}" onclick="dockClick(d)" onauxclick="taskAux(d, event)" onmouseenter="previewShow(d, event)" onmouseleave="previewHide()" oncontextmenu="dockMenu(d, event)" title="{d.name}">
+            <Icon name="{d.icon}" size="26"/>
             <Div class="dot" if="{d.running}"/>
           </Button>
         </For>
         <Div class="dock-sep"/>
-        <Button class="dock-app dock-showdesk" onclick="showDesktop()" title="{t('Show desktop')}"><Icon name="grid" size="32"/></Button>
+        <Button class="dock-app dock-showdesk" data-tone="plain" onclick="showDesktop()" title="{t('Show desktop')}"><Icon name="grid" size="26"/></Button>
       </HBox>
     </HBox>
 
