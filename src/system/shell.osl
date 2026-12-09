@@ -659,6 +659,15 @@ fn taskItemClick(item):
     if len(wins) == 0:
         launch(id)
         return
+    if style == "mac":
+        # A Mac dock icon brings its app forward; it never minimises the app
+        # you are already in. Clicking the app in front is a no-op.
+        for w in wins:
+            if not w.active:
+                sys.focusWindow(w.id)
+                break
+        refresh()
+        return
     if len(wins) == 1:
         let w = wins[0]
         if w.minimized:
@@ -710,6 +719,10 @@ fn previewItems():
 
 fn previewShow(item, e):
     let id = item.get("appId")
+    # The fly-out is a window switcher — a taskbar idea. The Mac dock shows
+    # the app's name and leaves picking a window to the right-click menu.
+    if style == "mac":
+        return
     # Invalidate any pending hide so moving between adjacent buttons does not
     # briefly show then dismiss the preview.
     previewToken += 1

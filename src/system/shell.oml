@@ -216,7 +216,7 @@
           </Button>
         </For>
         <Div class="dock-sep"/>
-        <Button class="dock-app" onclick="showDesktop()" title="Show desktop"><Icon name="grid" size="38"/></Button>
+        <Button class="dock-app dock-showdesk" onclick="showDesktop()" title="{t('Show desktop')}"><Icon name="grid" size="32"/></Button>
       </HBox>
     </HBox>
 
