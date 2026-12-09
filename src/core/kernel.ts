@@ -122,22 +122,64 @@ export class Kernel implements KernelApi {
       this.shellUi?.scheduleRefresh();
     });
     this.wm.minimizeResolver = (w) => {
-      // Prefer the window's own button; fall back to the pinned app button so
-      // the first minimisation into the dock still has somewhere to fly to.
-      const el =
-        (this.root?.querySelector(`[data-win="${w.id}"]`) as HTMLElement | null) ??
-        (this.root?.querySelector(`[data-app="${w.appId}"]`) as HTMLElement | null);
-      const box = el?.getBoundingClientRect();
-      if (!box || !box.width) return null;
-      // `w.rect` is measured inside the window layer, while the button is
-      // measured against the viewport. Without subtracting the layer's own
-      // offset the ghost lands a menu-bar too low — visibly missing the dock
-      // icon it is supposed to shrink into.
+      const root = this.root;
       const layer = this.wm.layer?.getBoundingClientRect();
-      return {
+      // `w.rect` is measured inside the window layer, while the target below
+      // is measured against the viewport; without this offset the ghost lands
+      // a menu-bar too low.
+      const offset = (box: DOMRect) => ({
         x: box.left + box.width / 2 - (layer?.left ?? 0),
         y: box.top + box.height / 2 - (layer?.top ?? 0),
-      };
+      });
+
+      // A window that is already minimised has its own thumbnail button.
+      // Scoped to `.dock-min`: the app's launcher button carries the same
+      // data-win while the window is open, and matching that one was why
+      // windows flew to the app icon instead of the thumbnail slot.
+      const own = root?.querySelector(`.dock-min[data-win="${w.id}"]`) as HTMLElement | null;
+      if (own) {
+        const box = own.getBoundingClientRect();
+        if (box.width) return offset(box);
+      }
+
+      // Otherwise the thumbnail does not exist yet — it is created once the
+      // window is minimised. Measure the slot it is *about to* occupy by
+      // dropping a same-sized probe into the row, so the window flies to where
+      // the thumbnail will appear rather than to the app icon. On a Mac those
+      // are different places, and the second one is what looks right.
+      const dock = root?.querySelector('.dock');
+      if (dock) {
+        const probe = document.createElement('div');
+        probe.className = 'dock-app dock-min';
+        probe.style.visibility = 'hidden';
+        probe.style.pointerEvents = 'none';
+        const lastMin = Array.from(dock.querySelectorAll('.dock-min')).pop();
+        const sep = dock.querySelector('.dock-sep');
+        // The divider is created together with the first thumbnail, so on the
+        // very first minimisation it is not there yet — drop one in with the
+        // probe, otherwise the measured slot sits ~35px too far left.
+        const probeSep = sep ? null : document.createElement('div');
+        if (probeSep) {
+          probeSep.className = 'dock-sep';
+          probeSep.style.visibility = 'hidden';
+          dock.appendChild(probeSep);
+        }
+        // Minimised windows live to the right of the divider.
+        if (lastMin) lastMin.after(probe);
+        else if (sep) sep.after(probe);
+        else dock.appendChild(probe);
+        const box = probe.getBoundingClientRect();
+        probe.remove();
+        probeSep?.remove();
+        if (box.width) return offset(box);
+      }
+
+      // Taskbar (Windows style) or an app with no dock entry.
+      const fallback =
+        (root?.querySelector(`[data-app="${w.appId}"]`) as HTMLElement | null) ??
+        (root?.querySelector(`[data-win="${w.id}"]`) as HTMLElement | null);
+      const box = fallback?.getBoundingClientRect();
+      return box && box.width ? offset(box) : null;
     };
     this.initBattery();
     this.initStorage();

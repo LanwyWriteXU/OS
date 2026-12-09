@@ -19,7 +19,7 @@ export interface ManagedWindow extends WindowInfo {
   rect: { left: number; top: number; width: number; height: number };
   restoreRect: { left: number; top: number; width: number; height: number } | null;
   animTimer?: number;
-  minimizing?: boolean;
+  minimizing: boolean;
   onClose?: () => void;
 }
 
@@ -76,6 +76,7 @@ export class WindowManager {
       title: w.title,
       icon: w.icon,
       minimized: w.minimized,
+      minimizing: w.minimizing,
       active: w.id === this.activeId,
       maximized: w.maximized,
     }));
@@ -125,6 +126,7 @@ export class WindowManager {
       icon: opts.icon,
       minW,
       minH,
+      minimizing: false,
       minimized: false,
       active: true,
       maximized: false,
@@ -207,10 +209,27 @@ export class WindowManager {
 
   minimize(w: ManagedWindow) {
     if (w.minimized || w.minimizing) return;
-    const target = w.fullscreen ? null : this.minimizeResolver?.(w) ?? null;
+    if (w.fullscreen) {
+      this.finishMinimize(w, null);
+      return;
+    }
+    // Flag the window first and let the shell repaint: its thumbnail slot only
+    // exists once the dock knows about it. Measuring before that landed the
+    // ghost on the app icon, which is not where the thumbnail appears.
+    w.minimizing = true;
+    w.el.classList.add('minimizing');
+    this.onChange?.();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const target = this.minimizeResolver?.(w) ?? null;
+        this.finishMinimize(w, target);
+      });
+    });
+  }
+
+  /** Plays the flight once the destination slot is measurable. */
+  private finishMinimize(w: ManagedWindow, target: { x: number; y: number } | null) {
     if (target) {
-      // Animate towards the target button, then hide once the ghost lands.
-      w.minimizing = true;
       w.el.classList.add('minimizing');
       w.el.style.transformOrigin = '50% 50%';
       w.el.style.transform = this.ghostTransform(w, target);

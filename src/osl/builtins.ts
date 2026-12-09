@@ -195,6 +195,7 @@ export function createBuiltins(interp: Interpreter, host: Host): Record<string, 
       m.set('title', w.title);
       m.set('icon', w.icon);
       m.set('minimized', w.minimized);
+      m.set('minimizing', w.minimizing);
       m.set('active', w.active);
       m.set('maximized', w.maximized);
       return m;

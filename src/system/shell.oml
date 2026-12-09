@@ -209,14 +209,18 @@
     <!-- macOS dock -->
     <HBox class="dock-wrap" if="{style == 'mac'}">
       <HBox class="dock">
+        <!-- Launchpad first, the way a Mac dock opens with Finder + Launchpad.
+             The app grid is the same one the start menu draws. -->
+        <Button class="dock-app dock-launch" data-tone="plain" onclick="toggleStart()" title="{t('Launchpad')}">
+          <Icon name="apps" size="26"/>
+        </Button>
         <For each="dockItems()" as="d" key="d.key">
-          <Button class="dock-app {d.kind == 'min' ? 'dock-min' : ''} {d.appId == bounceApp ? 'bounce' : ''}" data-win="{d.winId}" data-app="{d.appId}" data-tone="{d.tone}" onclick="dockClick(d)" onauxclick="taskAux(d, event)" onmouseenter="previewShow(d, event)" onmouseleave="previewHide()" oncontextmenu="dockMenu(d, event)" title="{d.name}">
+          <Div class="dock-sep" if="{d.kind == 'sep'}"/>
+          <Button class="dock-app {d.kind == 'min' ? 'dock-min' : ''} {d.appId == bounceApp ? 'bounce' : ''}" data-win="{d.winId}" data-app="{d.appId}" data-tone="{d.tone}" draggable="{d.kind == 'app'}" drag-data="{d.appId}" ondrop="dockDrop(d, event)" onclick="dockClick(d)" onauxclick="taskAux(d, event)" onmouseenter="previewShow(d, event)" onmouseleave="previewHide()" oncontextmenu="dockMenu(d, event)" title="{d.name}">
             <Icon name="{d.icon}" size="26"/>
             <Div class="dot" if="{d.running}"/>
           </Button>
         </For>
-        <Div class="dock-sep"/>
-        <Button class="dock-app dock-showdesk" data-tone="plain" onclick="showDesktop()" title="{t('Show desktop')}"><Icon name="grid" size="26"/></Button>
       </HBox>
     </HBox>
 

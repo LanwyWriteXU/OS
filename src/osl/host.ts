@@ -11,6 +11,9 @@ export interface WindowInfo {
   title: string;
   icon: string;
   minimized: boolean;
+  /** Mid-flight into the dock: the window is still drawn, but its thumbnail
+   *  slot already exists, which is what the flight animation aims at. */
+  minimizing: boolean;
   active: boolean;
   maximized: boolean;
 }
