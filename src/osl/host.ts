@@ -98,6 +98,9 @@ export interface KernelApi {
   /** Identity from /usr/share/os/brand.osl. */
   brand(): { NAME: string; QUALIFIER: string; FULL_NAME: string; VERSION: string; CODENAME: string };
   notifications(): Array<{ id: number; title: string; body: string; icon: string }>;
+  notificationHistory(): Array<{ id: number; title: string; body: string; icon: string; at: number }>;
+  deleteNotification(id: number): void;
+  clearNotificationHistory(): void;
   dismissNotification(id: number): void;
   minimizeAll(): void;
   lock(): void;

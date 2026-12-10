@@ -423,5 +423,13 @@
   "Cut": "剪切",
   "Copy": "拷贝",
   "Paste": "粘贴",
-  "Select All": "全选"
+  "Select All": "全选",
+  "Search apps": "搜索应用",
+  "Clear All": "全部清除",
+  "No notifications": "没有通知",
+  "Dismiss": "关闭",
+  "Do Not Disturb": "勿扰",
+  "Allow": "允许",
+  "No apps match": "没有匹配的应用",
+  "Allow Notifications": "允许通知"
 }

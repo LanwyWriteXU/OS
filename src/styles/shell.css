@@ -214,6 +214,76 @@ body[data-theme="light"] .mb-item:hover { background: rgba(0, 0, 0, 0.08); }
    fixed width collapses to zero and the glyph disappears */
 .menubar .mb-item.ui-icon { padding: 0; margin: 0 4px; }
 .mb-item b { font-weight: 600; }
+/* The status cluster reads as one item: battery, wifi, clock. */
+.mb-item.mb-status { gap: 8px; padding: 0 10px; cursor: pointer; }
+.mb-item.mb-status::after {
+  content: ""; width: 0; height: 0;
+  border-left: 3.5px solid transparent; border-right: 3.5px solid transparent;
+  border-top: 3.5px solid currentColor; opacity: 0.5;
+}
+.mb-item.mb-status.on::after { opacity: 1; }
+
+/* ---------------- notification center ---------------- */
+.notif-center {
+  position: fixed;
+  top: 28px; right: 0; bottom: 0;
+  width: 346px;
+  z-index: 9600;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 14px 20px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(34px) saturate(1.25);
+  -webkit-backdrop-filter: blur(34px) saturate(1.25);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: -18px 0 44px rgba(0, 0, 0, 0.28);
+  animation: ncIn 0.2s var(--ease);
+}
+body[data-style="win"] .notif-center {
+  top: 0; bottom: 48px;
+  width: 330px;
+  border-radius: 10px 0 0 10px;
+  margin-bottom: 8px;
+}
+@keyframes ncIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+
+.nc-head { gap: 1px; padding: 2px 4px 8px; }
+.nc-time { font-size: 34px; font-weight: 300; letter-spacing: -0.02em; line-height: 1.1; }
+.nc-date { font-size: 12.5px; color: var(--muted); }
+.nc-bar { align-items: center; gap: 8px; padding: 0 2px; }
+.nc-h { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.nc-clear { height: 22px; padding: 0 8px; font-size: 11px; border-radius: 6px; }
+.nc-clear.on { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.nc-list { gap: 8px; }
+.nc-item {
+  align-items: flex-start; gap: 9px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-2) 62%, transparent);
+  border: 1px solid var(--border);
+  flex: none;
+}
+.nc-item .ui-icon { color: var(--accent); flex: none; margin-top: 1px; }
+.nc-item-top { align-items: baseline; gap: 8px; }
+.nc-t { font-size: 12.5px; font-weight: 600; }
+.nc-when { font-family: var(--mono); font-size: 10px; color: var(--muted); flex: none; }
+.nc-x { width: 18px; height: 18px; opacity: 0; transition: opacity 0.12s; }
+.nc-item:hover .nc-x { opacity: 0.75; }
+.nc-x:hover { opacity: 1; }
+.nc-b { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-top: 2px; white-space: pre-wrap; }
+.nc-empty { flex: 1; align-items: center; justify-content: center; gap: 10px; color: var(--muted); font-size: 12px; }
+.nc-empty .ui-icon { opacity: 0.4; }
+
+.tray-notifs { gap: 2px; padding: 1px 0 4px; }
+.tray-notif {
+  align-items: center; gap: 8px; padding: 5px 6px;
+  border-radius: 6px; cursor: pointer; min-height: 24px;
+}
+.tray-notif:hover { background: var(--hover); }
+.tray-notif .ui-icon { color: var(--accent); flex: none; }
+.tray-notif .ui-label { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tray-none { font-size: 11.5px; color: var(--muted); padding: 5px 6px; }
 .mb-spacer { flex: 1; }
 .mb-menu {
   position: absolute;
@@ -327,14 +397,27 @@ body[data-theme="light"] .dock { background: rgba(255, 255, 255, 0.5); border-co
   justify-items: center;
 }
 .lp-app {
-  display: flex; flex-direction: column; align-items: center; gap: 9px;
-  height: auto; padding: 10px 6px 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px;
+  /* Square, like an app tile. Left as auto it came out tall and narrow
+     because the label pushed the height past the column width. */
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  padding: 8px;
   border: none; border-radius: 14px;
   background: transparent; color: var(--text); cursor: pointer;
 }
 .lp-app:hover { background: rgba(255, 255, 255, 0.1); }
 .lp-app:active { transform: scale(0.97); }
-.lp-app svg { width: 62px; height: 62px; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35)); }
+.lp-app svg { width: 56px; height: 56px; flex: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35)); }
+.lp-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
 .lp-app .ui-label { font-size: 12.5px; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 body[data-theme="light"] .dock-app .dot { background: rgba(12, 20, 32, 0.55); }
@@ -348,15 +431,24 @@ body[data-theme="light"] .lp-app { color: #16202e; }
 body[data-theme="light"] .lp-app:hover { background: rgba(12, 20, 32, 0.07); }
 body[data-theme="light"] .lp-app svg { filter: none; }
 
-/* The copy of a button that follows the cursor while reordering. */
-.dock-drag-ghost {
+/* The copy of a button that follows the cursor while reordering. It needs a
+   solid body: cloned as it was, the ghost was the same translucent tile as
+   the real icon, so the dock's own glass showed straight through it and the
+   thing looked like a smudge rather than something you were holding. */
+.drag-ghost {
   position: fixed;
   z-index: 9800;
   pointer-events: none;
-  transform: scale(1.14);
-  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.4));
+  border-radius: 13px;
+  /* Lifted out of the row: slightly larger than the slot it left behind. */
+  transform: scale(1.12);
+  transform-origin: center;
+  background: rgba(30, 38, 54, 0.96);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.46), 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
 }
-.dock-drag-ghost::before { opacity: 1; }
+.drag-ghost::before { background: rgba(255, 255, 255, 0.18); box-shadow: none; }
+body[data-theme="light"] .drag-ghost { background: #ffffff; box-shadow: 0 16px 34px rgba(16, 24, 40, 0.28); }
+body[data-theme="light"] .drag-ghost::before { background: rgba(16, 24, 40, 0.08); }
 
 /* Neutral tiles: a uniform glass square, no per-app colour. Colour-coding
    fifteen icons turned the bar into a paint chart; the glyphs carry the
@@ -842,6 +934,7 @@ body[data-theme="light"] .desk-icons .desk-icon.sel { background: rgba(90, 169, 
   gap: 10px;
   /* Must match previewShow()'s gap/pad, or the fly-out stops being centred. */
   padding: 4px;
+  max-width: calc(100vw - 32px);
   border-radius: 16px;
   background: var(--surface-glass);
   backdrop-filter: blur(26px) saturate(1.15);
@@ -869,6 +962,11 @@ body[data-style="mac"] .win-preview {
   bottom: 86px;
 }
 body[data-style="mac"] .wp-thumb { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42); }
+
+/* Beyond ten windows the row scrolls horizontally instead of growing wider. */
+.win-preview.scrolly { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.win-preview.scrolly::-webkit-scrollbar { display: none; }
+.win-preview.scrolly .wp-card { flex: none; }
 
 .wp-card {
   width: var(--cw, 132px);

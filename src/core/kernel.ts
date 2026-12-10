@@ -61,6 +61,11 @@ export class Kernel implements KernelApi {
   shellHost!: Host;
   instances = new Map<number, AppInstance>();
   private notifs: Notification[] = [];
+  /** Everything the system has raised, newest first, whether or not the
+   *  banner is still on screen. Without this a notification that timed out
+   *  five seconds after it appeared was simply gone — there was nowhere to
+   *  look for it again. */
+  private notifLog: (Notification & { at: number })[] = [];
   private notifSeq = 0;
   private logEntries: Array<{ id: number; time: number; level: string; message: string }> = [];
   private logSeq = 0;
@@ -791,6 +796,8 @@ export class Kernel implements KernelApi {
     const id = ++this.notifSeq;
     this.notifs.push({ id, title, body, icon });
     if (this.notifs.length > 4) this.notifs.shift();
+    this.notifLog.unshift({ id, title, body, icon, at: Date.now() });
+    if (this.notifLog.length > 60) this.notifLog.length = 60;
     this.chime(icon === 'alert' || icon === 'error' ? 'error' : 'notice');
     this.shellUi?.scheduleRefresh();
     setTimeout(() => this.dismissNotification(id), 5600);
@@ -798,6 +805,25 @@ export class Kernel implements KernelApi {
 
   notifications() {
     return this.notifs.map((n) => ({ ...n }));
+  }
+
+  /** Newest first; `at` lets the shell show when it arrived. */
+  notificationHistory() {
+    return this.notifLog.map((n) => ({ ...n }));
+  }
+
+  /** Removes one entry from the history as well as its banner. */
+  deleteNotification(id: number) {
+    const before = this.notifLog.length;
+    this.notifLog = this.notifLog.filter((n) => n.id !== id);
+    this.notifs = this.notifs.filter((n) => n.id !== id);
+    if (this.notifLog.length !== before) this.shellUi?.scheduleRefresh();
+  }
+
+  clearNotificationHistory() {
+    this.notifLog = [];
+    this.notifs = [];
+    this.shellUi?.scheduleRefresh();
   }
 
   dismissNotification(id: number) {
@@ -1330,6 +1356,16 @@ export class Kernel implements KernelApi {
       if (mod && e.code === 'Space' && !typing) {
         e.preventDefault();
         this.toggleStart();
+        return;
+      }
+      if (mod && !e.shiftKey && (e.key === 'm' || e.key === 'M') && !typing) {
+        e.preventDefault();
+        if (this.wm.activeId) this.minimizeWindow(this.wm.activeId);
+        return;
+      }
+      if (mod && e.key === ',') {
+        e.preventDefault();
+        this.open('settings');
         return;
       }
       if (mod && !e.shiftKey && (e.key === 'w' || e.key === 'W') && !typing) {

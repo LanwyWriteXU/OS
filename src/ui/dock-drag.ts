@@ -32,11 +32,15 @@ export function installDockDrag(root: HTMLElement, commit: (order: string[]) => 
   const startGhost = (el: HTMLElement, e: PointerEvent) => {
     const r = el.getBoundingClientRect();
     const ghost = el.cloneNode(true) as HTMLElement;
-    ghost.classList.add('dock-drag-ghost');
+    ghost.classList.add('drag-ghost');
     ghost.style.width = `${r.width}px`;
     ghost.style.height = `${r.height}px`;
     ghost.style.left = `${r.left}px`;
     ghost.style.top = `${r.top}px`;
+    // The magnifier writes a scale into the button's inline transform; the
+    // clone must not inherit it or it fights the ghost's own sizing.
+    ghost.style.transform = '';
+    ghost.style.opacity = '';
     document.body.appendChild(ghost);
 
     // The real button stays behind as a dimmed slot marker.

@@ -264,6 +264,27 @@ export function createBuiltins(interp: Interpreter, host: Host): Record<string, 
       return m;
     }),
     dismissNotification: (id: any) => host.kernel.dismissNotification(Number(id)),
+    notifHistory: () =>
+      host.kernel.notificationHistory().map((n) => {
+        const m = new Map<string, any>();
+        m.set('id', n.id);
+        m.set('title', n.title);
+        m.set('body', n.body);
+        m.set('icon', n.icon);
+        m.set(
+          'time',
+          new Date(n.at).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
+        );
+        return m;
+      }),
+    dropNotif: (id: any) => {
+      host.kernel.deleteNotification(Number(id));
+      return true;
+    },
+    clearNotifs: () => {
+      host.kernel.clearNotificationHistory();
+      return true;
+    },
     minimizeAll: () => {
       host.kernel.minimizeAll();
       return true;

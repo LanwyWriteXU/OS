@@ -14,9 +14,13 @@
       <Button class="mb-item" onclick="toggleMenu('window', event)" text="{t('Window')}"/>
       <Button class="mb-item" onclick="toggleMenu('help', event)" text="{t('Help')}"/>
       <Spacer/>
-      <Label class="mb-item" text="{batteryText}"/>
-      <Icon class="mb-item" name="wifi" size="16"/>
-      <Label class="mb-item" text="{clock}"/>
+      <!-- The status area is one target: tapping anywhere in it opens the
+           notification center, the way macOS does behind its clock. -->
+      <Button class="mb-item mb-status {centerOpen ? 'on' : ''}" onclick="toggleCenter()" title="{t('Notifications')}">
+        <Label text="{batteryText}"/>
+        <Icon name="wifi" size="15"/>
+        <Label text="{clock}"/>
+      </Button>
     </HBox>
 
     <VBox class="workarea" onclick="closeMenus()">
@@ -34,7 +38,7 @@
 
       <VBox id="window-layer" class="window-layer"></VBox>
 
-      <VBox class="notif-layer">
+      <VBox class="notif-layer" if="{!centerOpen}">
         <For each="notifs" as="n" key="n.id">
           <HBox class="notif" onclick="dismissNotif(n.id)">
             <Icon name="{n.icon}" size="20"/>
@@ -139,7 +143,7 @@
       </Button>
       <HBox class="tb-center">
         <For each="taskItems()" as="t" key="t.key">
-          <Button class="tb-btn {t.state == 'active' ? 'active' : ''} {t.state == 'min' ? 'minimized' : ''} {t.state == 'pinned' ? 'pinned' : ''}" data-win="{t.winId}" data-app="{t.appId}" draggable="{t.movable}" drag-data="{t.appId}" ondrop="taskDrop(t, event)" onclick="taskItemClick(t)" onauxclick="taskAux(t, event)" onmouseenter="previewShow(t, event)" onmouseleave="previewHide()" oncontextmenu="taskItemMenu(t, event)" title="{t.name}">
+          <Button class="tb-btn {t.state == 'active' ? 'active' : ''} {t.state == 'min' ? 'minimized' : ''} {t.state == 'pinned' ? 'pinned' : ''}" data-win="{t.winId}" data-app="{t.appId}" data-movable="{t.movable ? 'yes' : 'no'}" onclick="taskItemClick(t)" onauxclick="taskAux(t, event)" onmouseenter="previewShow(t, event)" onmouseleave="previewHide()" oncontextmenu="taskItemMenu(t, event)" title="{t.name}">
             <Icon name="{t.icon}" size="24"/>
             <Label class="tb-count" text="{t.count}" if="{t.count > 1}"/>
             <Div class="tb-dot" if="{t.state != 'pinned'}"/>
@@ -152,13 +156,59 @@
           <Icon name="volume" size="16"/>
           <Icon name="battery" size="16"/>
         </Button>
-        <VBox class="tray-clock" onclick="openCalendar()"><Label text="{clock}"/><Label text="{dateStr}"/></VBox>
+        <VBox class="tray-clock" onclick="toggleCenter()" title="{t('Notifications')}"><Label text="{clock}"/><Label text="{dateStr}"/></VBox>
         <Div class="tray-showdesk" onclick="showDesktop()" title="Show desktop"/>
       </HBox>
     </HBox>
 
+    <!-- Notification center: what the banners left behind. -->
+    <VBox class="notif-center {centerOpen ? 'open' : ''}" if="{centerOpen}">
+      <VBox class="nc-head">
+        <Label class="nc-time" text="{clock}"/>
+        <Label class="nc-date" text="{dateStr}"/>
+      </VBox>
+      <HBox class="nc-bar">
+        <Label class="nc-h" text="{t('Notifications')}"/>
+        <Spacer/>
+        <Button class="nc-clear {dndOn() ? 'on' : ''}" icon="bell" text="{dndOn() ? t('Do Not Disturb') : t('Allow Notifications')}" onclick="toggleDnd()"/>
+        <Button class="nc-clear" text="{t('Clear All')}" onclick="clearNotifs()" if="{len(centerItems()) > 0}"/>
+      </HBox>
+      <Scroll class="nc-list" flex="1">
+        <For each="centerItems()" as="n" key="n.id">
+          <HBox class="nc-item">
+            <Icon name="{n.icon}" size="16"/>
+            <VBox flex="1">
+              <HBox class="nc-item-top">
+                <Label class="nc-t" text="{n.title}"/>
+                <Spacer/>
+                <Label class="nc-when" text="{n.time}"/>
+                <IconButton class="nc-x" icon="x" title="{t('Dismiss')}" onclick="dropNotif(n.id)"/>
+              </HBox>
+              <Label class="nc-b" text="{n.body}"/>
+            </VBox>
+          </HBox>
+        </For>
+        <VBox class="nc-empty" if="{len(centerItems()) == 0}">
+          <Icon name="bell" size="26"/>
+          <Label text="{t('No notifications')}"/>
+        </VBox>
+      </Scroll>
+    </VBox>
+
     <!-- tray panel: real battery / network state and a working volume slider -->
     <VBox class="tray-panel" if="{trayOpen and style == 'win'}">
+      <Label class="tray-h" text="{t('Notifications')}"/>
+      <VBox class="tray-notifs">
+        <For each="centerTop()" as="n" key="n.id">
+          <HBox class="tray-notif" onclick="toggleCenter()">
+            <Icon name="{n.icon}" size="14"/>
+            <Label flex="1" text="{n.title}"/>
+            <Label class="nc-when" text="{n.time}"/>
+          </HBox>
+        </For>
+        <Label class="tray-none" if="{len(centerTop()) == 0}" text="{t('No notifications')}"/>
+      </VBox>
+      <Divider/>
       <Label class="tray-h" text="{t('Network')}"/>
       <HBox class="tray-row">
         <Icon name="wifi" size="16"/>
@@ -187,7 +237,7 @@
     <!-- Window preview. A text list with "#1 / Minimized" is a taskbar menu;
          a dock fly-out shows the windows themselves, side by side, and lets
          the shape of the tile do the talking. -->
-    <VBox class="win-preview" if="{hoverApp != ''}" style="left:{previewX}px;--cw:{previewW}px" onmouseenter="previewHold()" onmouseleave="previewLeave()">
+    <VBox class="win-preview {previewScroll ? 'scrolly' : ''}" if="{hoverApp != ''}" style="left:{previewX}px;--cw:{previewW}px" onmouseenter="previewHold()" onmouseleave="previewLeave()">
       <For each="previewItems()" as="w" key="w.id">
         <Button class="wp-card {w.active ? 'on' : ''} {w.minimized ? 'off' : ''}" onclick="previewPick(w.id)" title="{w.title}">
           <VBox class="wp-thumb">
@@ -233,10 +283,11 @@
       <VBox class="lp-grid">
         <For each="lpApps()" as="a" key="a.id">
           <Button class="lp-app" onclick="launchFromPad(a)" title="{a.name}">
-            <Icon name="{a.icon}" size="64"/>
+            <Icon name="{a.icon}" size="56"/>
             <Label text="{a.name}"/>
           </Button>
         </For>
+        <Label class="lp-empty" if="{len(lpApps()) == 0}" text="{t('No apps match')}"/>
       </VBox>
     </VBox>
 
