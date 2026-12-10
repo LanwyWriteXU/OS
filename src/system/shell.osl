@@ -904,7 +904,9 @@ fn dockItems():
         # real destination to aim at.
         if w.minimized or w.minimizing == True:
             mins.append(w)
-    let start = len(mins) - 6
+    # Cap by what the bar can actually show: eight thumbnails plus the apps
+    # still fits a laptop screen. Six was cutting off older ones too eagerly.
+    let start = len(mins) - 10
     if start < 0:
         start = 0
     # The divider separates apps from minimised windows, so it only exists
@@ -920,7 +922,9 @@ fn dockItems():
                 "appId": w.appId,
                 "winId": w.id,
                 "name": w.title,
-                "icon": w.icon,
+                # A window may not carry an icon of its own; fall back to the
+                # app's, otherwise the thumbnail renders as an unknown app.
+                "icon": w.icon if w.icon != "" else (findApp(w.get("appId")).icon if findApp(w.get("appId")) != None else "app-files"),
                     "running": True,
             })
         mi += 1

@@ -235,21 +235,17 @@ export class WindowManager {
       w.el.style.pointerEvents = 'none';
       const dx = target.x - (w.rect.left + w.rect.width / 2);
       const dy = target.y - (w.rect.top + w.rect.height / 2);
-      const lift = -Math.min(84, Math.max(26, w.rect.height * 0.1));
-      // A straight line into the icon reads as "shrink and vanish". The Mac
-      // effect lifts the window first, then drops it into the dock; four
-      // keyframes are enough to suggest that arc.
+      // No hop: the Mac effect never lifts the window, it just accelerates it
+      // into the dock while narrowing faster than it shortens.
       const anim = w.el.animate(
         [
-          { transform: 'translate(0px, 0px) scale(1)', opacity: 1, offset: 0 },
-          // Straight up first, almost no horizontal travel: that pause is what
-          // separates this from a plain shrink.
-          { transform: `translate(${dx * 0.04}px, ${lift}px) scale(0.98)`, opacity: 1, offset: 0.22 },
-          { transform: `translate(${dx * 0.4}px, ${dy * 0.34 + lift * 0.35}px) scale(0.62)`, opacity: 1, offset: 0.55 },
-          { transform: `translate(${dx * 0.8}px, ${dy * 0.78}px) scale(0.24)`, opacity: 0.6, offset: 0.83 },
-          { transform: `translate(${dx}px, ${dy}px) scale(0.07)`, opacity: 0, offset: 1 },
+          { transform: 'translate(0px, 0px) scale(1, 1)', opacity: 1, offset: 0 },
+          { transform: `translate(${dx * 0.16}px, ${dy * 0.13}px) scale(0.94, 0.97)`, opacity: 1, offset: 0.24 },
+          { transform: `translate(${dx * 0.56}px, ${dy * 0.52}px) scale(0.6, 0.78)`, opacity: 1, offset: 0.6 },
+          { transform: `translate(${dx * 0.86}px, ${dy * 0.84}px) scale(0.3, 0.52)`, opacity: 0.7, offset: 0.85 },
+          { transform: `translate(${dx}px, ${dy}px) scale(0.08, 0.1)`, opacity: 0, offset: 1 },
         ],
-        { duration: 540, easing: 'cubic-bezier(0.42, 0, 0.5, 1)', fill: 'forwards' },
+        { duration: 400, easing: 'cubic-bezier(0.5, 0, 0.72, 0.5)', fill: 'forwards' },
       );
       const done = () => {
         anim.cancel();
