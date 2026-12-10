@@ -30,6 +30,8 @@ export function installDockMagnify(root: HTMLElement): void {
   const apply = () => {
     frame = 0;
     if (!active || Number.isNaN(pointerX)) return;
+    // Reordering owns the transforms while a button is being dragged.
+    if ((window as any).__dockDragging) return;
     const list = items();
     const dock = list[0]?.parentElement;
     if (!list.length || !dock) return;

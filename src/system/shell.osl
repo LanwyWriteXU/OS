@@ -963,26 +963,6 @@ fn launchFromPad(a):
     lpQuery = ""
     launch(a.get("id"))
 
-fn dockDrop(item, e):
-    # Reorder by dragging one icon onto another, same rule as the taskbar.
-    let srcId = e.dragSource
-    let dstId = item.get("appId")
-    if srcId == "" or dstId == "" or srcId == dstId:
-        return
-    if not (srcId in dockPinned) or not (dstId in dockPinned):
-        return
-    let next = []
-    for x in dockPinned:
-        if x != srcId:
-            next.append(x)
-    let idx = next.index(dstId)
-    if idx < 0:
-        idx = len(next)
-    next.insert(idx, srcId)
-    dockPinned = next
-    sys.setSetting("dockPinned", next)
-    refresh()
-
 fn dockClick(d):
     trayOpen = False
     clearDeskSel()

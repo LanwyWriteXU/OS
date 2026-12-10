@@ -211,7 +211,7 @@
       <HBox class="dock">
         <For each="dockItems()" as="d" key="d.key">
           <Div class="dock-sep" if="{d.kind == 'sep'}"/>
-          <Button class="dock-app {d.kind == 'min' ? 'dock-min' : ''} {d.appId == bounceApp ? 'bounce' : ''}" data-win="{d.winId}" data-app="{d.appId}" draggable="{d.kind == 'app'}" drag-data="{d.appId}" ondrop="dockDrop(d, event)" onclick="dockClick(d)" onauxclick="taskAux(d, event)" onmouseenter="previewShow(d, event)" onmouseleave="previewHide()" oncontextmenu="dockMenu(d, event)" title="{d.name}">
+          <Button class="dock-app {d.kind == 'min' ? 'dock-min' : ''} {d.appId == bounceApp ? 'bounce' : ''}" data-win="{d.winId}" data-app="{d.appId}" onclick="dockClick(d)" onauxclick="taskAux(d, event)" onmouseenter="previewShow(d, event)" onmouseleave="previewHide()" oncontextmenu="dockMenu(d, event)" title="{d.name}">
             <Icon name="{d.icon}" size="26"/>
             <Div class="dot" if="{d.running}"/>
           </Button>

@@ -11,6 +11,7 @@ import { settings } from './core/settings';
 import { Kernel } from './core/kernel';
 import { t } from './i18n';
 import { installDockMagnify } from './ui/dock-magnify';
+import { installDockDrag } from './ui/dock-drag';
 
 async function main() {
   settings.load();
@@ -23,6 +24,7 @@ async function main() {
 
   settings.onChange(() => kernel.shellUi?.scheduleRefresh());
   installDockMagnify(root);
+  installDockDrag(root, (order) => settings.set('dockPinned', order));
 
   const boot = document.getElementById('boot');
   if (boot) {

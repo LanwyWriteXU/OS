@@ -348,6 +348,16 @@ body[data-theme="light"] .lp-app { color: #16202e; }
 body[data-theme="light"] .lp-app:hover { background: rgba(12, 20, 32, 0.07); }
 body[data-theme="light"] .lp-app svg { filter: none; }
 
+/* The copy of a button that follows the cursor while reordering. */
+.dock-drag-ghost {
+  position: fixed;
+  z-index: 9800;
+  pointer-events: none;
+  transform: scale(1.14);
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.4));
+}
+.dock-drag-ghost::before { opacity: 1; }
+
 /* Neutral tiles: a uniform glass square, no per-app colour. Colour-coding
    fifteen icons turned the bar into a paint chart; the glyphs carry the
    identity well enough on their own. */
