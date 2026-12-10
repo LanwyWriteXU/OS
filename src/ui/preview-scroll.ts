@@ -10,10 +10,15 @@
  *
  * The mapping is across the panel rather than the screen: the panel only
  * covers part of the screen, so a screen-based mapping would leave both ends
- * of the row unreachable.
+ * of the row unreachable. The outer 15% on each side is dead zone, so the
+ * first and last tiles sit still under the pointer instead of sliding away
+ * the moment you try to click them.
  *
  * Eased rather than snapped, so short moves do not jump the tiles around.
  */
+
+/** Fraction of the row width at each end where the scroll sits at its limit. */
+const DEAD_ZONE = 0.15;
 
 export function installPreviewScroll(root: HTMLElement): void {
   let pointerX = 0;
@@ -44,7 +49,10 @@ export function installPreviewScroll(root: HTMLElement): void {
       engaged = true;
     }
     const r = row.getBoundingClientRect();
-    const ratio = Math.min(1, Math.max(0, (pointerX - r.left) / Math.max(1, r.width)));
+    const raw = (pointerX - r.left) / Math.max(1, r.width);
+    // Saturate at the ends: reaching the first or last tile should not need
+    // pixel precision right on the panel border.
+    const ratio = Math.min(1, Math.max(0, (raw - DEAD_ZONE) / (1 - DEAD_ZONE * 2)));
     const target = ratio * max;
     const delta = target - row.scrollLeft;
     if (Math.abs(delta) < 0.6) {
