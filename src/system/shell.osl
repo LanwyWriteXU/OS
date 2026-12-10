@@ -664,11 +664,20 @@ fn taskItemClick(item):
         return
     if style == "mac":
         # A Mac dock icon brings its app forward; it never minimises the app
-        # you are already in. Clicking the app in front is a no-op.
+        # you are already in. All of the app's windows live behind that one
+        # button, so a click has to know how to dig a minimised one back out.
+        let target = None
         for w in wins:
-            if not w.active:
-                sys.focusWindow(w.id)
+            if not w.minimized and not w.active:
+                target = w
                 break
+        if target == None:
+            for w in wins:
+                if w.minimized:
+                    target = w
+                    break
+        if target != None:
+            sys.focusWindow(target.get("id"))
         refresh()
         return
     if len(wins) == 1:
@@ -897,37 +906,10 @@ fn dockItems():
             "icon": a.icon,
             "running": True,
         })
-    let mins = []
-    for w in running:
-        # A window that is already flying into the dock counts as minimised, so
-        # its thumbnail exists before the animation starts and the ghost has a
-        # real destination to aim at.
-        if w.minimized or w.minimizing == True:
-            mins.append(w)
-    # Cap by what the bar can actually show: eight thumbnails plus the apps
-    # still fits a laptop screen. Six was cutting off older ones too eagerly.
-    let start = len(mins) - 10
-    if start < 0:
-        start = 0
-    # The divider separates apps from minimised windows, so it only exists
-    # once there is something on its right.
-    if len(mins) > start:
-        out.append({"key": "sep:min", "kind": "sep"})
-    let mi = start
-    while mi < len(mins):
-        let w = mins[mi]
-        out.append({
-                "key": "min:" + str(w.id),
-                "kind": "min",
-                "appId": w.appId,
-                "winId": w.id,
-                "name": w.title,
-                # A window may not carry an icon of its own; fall back to the
-                # app's, otherwise the thumbnail renders as an unknown app.
-                "icon": w.icon if w.icon != "" else (findApp(w.get("appId")).icon if findApp(w.get("appId")) != None else "app-files"),
-                    "running": True,
-            })
-        mi += 1
+    # Minimised windows do not get their own icons. Without real window
+    # thumbnails they would just be a second copy of the app icon, one per
+    # window, and the bar would fill up with duplicates. They collapse into
+    # the app's own button, which is also why there is no cap any more.
     return out
 
 # ---------------------------------------------------------------- launchpad
