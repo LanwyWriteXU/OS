@@ -278,7 +278,7 @@
     <VBox class="launchpad" if="{launchOpen}" onclick="closeLaunch(event)">
       <HBox class="lp-search">
         <Icon name="search" size="15"/>
-        <Input class="lp-input" bind="lpQuery" placeholder="{t('Search apps')}" focus="true" oninput="refresh()"/>
+        <Input class="lp-input" bind="lpQuery" placeholder="{t('Search apps')}" focus="true" oninput="refresh()" onkeydown="lpKey(event)"/>
       </HBox>
       <VBox class="lp-grid">
         <For each="lpApps()" as="a" key="a.id">

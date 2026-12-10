@@ -579,10 +579,11 @@ fn closeMenus():
         startClosing = True
         refresh()
         after(140, hideStart)
-    if activeMenu != "" or trayOpen or centerOpen:
+    if activeMenu != "" or trayOpen or centerOpen or launchOpen:
         activeMenu = ""
         trayOpen = False
         centerOpen = False
+        launchOpen = False
         refresh()
 
 fn showDesktop():
@@ -988,9 +989,25 @@ fn lpApps():
     let q = lpQuery.lower().strip()
     let out = []
     for a in sys.apps():
-        if q == "" or a.get("name").lower().find(q) >= 0:
+        # Match the id as well as the display name: with a Chinese UI, typing
+        # "calc" or "term" has to find 计算器 / 终端.
+        if q == "" or a.get("name").lower().find(q) >= 0 or a.get("id").lower().find(q) >= 0:
             out.append(a)
     return out
+
+fn lpKey(e):
+    # Enter runs the first match; Esc backs out. A search field that needs the
+    # mouse to pick a result is half a search field.
+    if e.key == "Enter":
+        e.prevent()
+        let list = lpApps()
+        if len(list) > 0:
+            launchFromPad(list[0])
+    elif e.key == "Escape":
+        e.prevent()
+        launchOpen = False
+        lpQuery = ""
+        refresh()
 
 fn launchFromPad(a):
     launchOpen = False
