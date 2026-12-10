@@ -1738,6 +1738,16 @@ fn centerTop():
         i += 1
     return out
 
+fn bannerOpen(id, e):
+    # A banner is a preview, not the whole story: clicking it opens the list
+    # where the rest of them live instead of just making it disappear.
+    # The click must not reach the desktop behind it, which closes every panel.
+    e.stop()
+    sys.dismissNotification(id)
+    centerOpen = True
+    trayOpen = False
+    refresh()
+
 fn dropNotif(id):
     sys.dropNotif(id)
     refresh()

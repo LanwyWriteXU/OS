@@ -40,7 +40,7 @@
 
       <VBox class="notif-layer" if="{!centerOpen}">
         <For each="notifs" as="n" key="n.id">
-          <HBox class="notif" onclick="dismissNotif(n.id)">
+          <HBox class="notif" onclick="bannerOpen(n.id, event)">
             <Icon name="{n.icon}" size="20"/>
             <VBox flex="1">
               <Label class="n-title" text="{n.title}"/>
