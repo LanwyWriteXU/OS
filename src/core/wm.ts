@@ -232,10 +232,27 @@ export class WindowManager {
     if (target) {
       w.el.classList.add('minimizing');
       w.el.style.transformOrigin = '50% 50%';
-      w.el.style.transform = this.ghostTransform(w, target);
-      w.el.style.opacity = '0';
       w.el.style.pointerEvents = 'none';
-      window.setTimeout(() => {
+      const dx = target.x - (w.rect.left + w.rect.width / 2);
+      const dy = target.y - (w.rect.top + w.rect.height / 2);
+      const lift = -Math.min(84, Math.max(26, w.rect.height * 0.1));
+      // A straight line into the icon reads as "shrink and vanish". The Mac
+      // effect lifts the window first, then drops it into the dock; four
+      // keyframes are enough to suggest that arc.
+      const anim = w.el.animate(
+        [
+          { transform: 'translate(0px, 0px) scale(1)', opacity: 1, offset: 0 },
+          // Straight up first, almost no horizontal travel: that pause is what
+          // separates this from a plain shrink.
+          { transform: `translate(${dx * 0.04}px, ${lift}px) scale(0.98)`, opacity: 1, offset: 0.22 },
+          { transform: `translate(${dx * 0.4}px, ${dy * 0.34 + lift * 0.35}px) scale(0.62)`, opacity: 1, offset: 0.55 },
+          { transform: `translate(${dx * 0.8}px, ${dy * 0.78}px) scale(0.24)`, opacity: 0.6, offset: 0.83 },
+          { transform: `translate(${dx}px, ${dy}px) scale(0.07)`, opacity: 0, offset: 1 },
+        ],
+        { duration: 540, easing: 'cubic-bezier(0.42, 0, 0.5, 1)', fill: 'forwards' },
+      );
+      const done = () => {
+        anim.cancel();
         w.minimizing = false;
         w.minimized = true;
         w.el.classList.remove('minimizing');
@@ -245,7 +262,11 @@ export class WindowManager {
         w.el.style.pointerEvents = '';
         w.el.style.transformOrigin = '';
         this.onChange?.();
-      }, 340);
+      };
+      anim.onfinish = done;
+      anim.oncancel = () => {
+        /* replaced by a restore; cleanup happens there */
+      };
     } else {
       w.minimized = true;
       w.el.classList.add('minimized');

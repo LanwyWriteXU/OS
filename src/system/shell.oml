@@ -211,18 +211,34 @@
       <HBox class="dock">
         <!-- Launchpad first, the way a Mac dock opens with Finder + Launchpad.
              The app grid is the same one the start menu draws. -->
-        <Button class="dock-app dock-launch" data-tone="plain" onclick="toggleStart()" title="{t('Launchpad')}">
+        <Button class="dock-app dock-launch" onclick="toggleLaunch()" title="{t('Launchpad')}">
           <Icon name="apps" size="26"/>
         </Button>
         <For each="dockItems()" as="d" key="d.key">
           <Div class="dock-sep" if="{d.kind == 'sep'}"/>
-          <Button class="dock-app {d.kind == 'min' ? 'dock-min' : ''} {d.appId == bounceApp ? 'bounce' : ''}" data-win="{d.winId}" data-app="{d.appId}" data-tone="{d.tone}" draggable="{d.kind == 'app'}" drag-data="{d.appId}" ondrop="dockDrop(d, event)" onclick="dockClick(d)" onauxclick="taskAux(d, event)" onmouseenter="previewShow(d, event)" onmouseleave="previewHide()" oncontextmenu="dockMenu(d, event)" title="{d.name}">
+          <Button class="dock-app {d.kind == 'min' ? 'dock-min' : ''} {d.appId == bounceApp ? 'bounce' : ''}" data-win="{d.winId}" data-app="{d.appId}" draggable="{d.kind == 'app'}" drag-data="{d.appId}" ondrop="dockDrop(d, event)" onclick="dockClick(d)" onauxclick="taskAux(d, event)" onmouseenter="previewShow(d, event)" onmouseleave="previewHide()" oncontextmenu="dockMenu(d, event)" title="{d.name}">
             <Icon name="{d.icon}" size="26"/>
             <Div class="dot" if="{d.running}"/>
           </Button>
         </For>
       </HBox>
     </HBox>
+
+    <!-- Launchpad: the full screen of every registered app, not the start menu. -->
+    <VBox class="launchpad" if="{launchOpen}" onclick="closeLaunch(event)">
+      <HBox class="lp-search">
+        <Icon name="search" size="15"/>
+        <Input class="lp-input" bind="lpQuery" placeholder="{t('Search apps')}" focus="true" oninput="refresh()"/>
+      </HBox>
+      <VBox class="lp-grid">
+        <For each="lpApps()" as="a" key="a.id">
+          <Button class="lp-app" onclick="launchFromPad(a)" title="{a.name}">
+            <Icon name="{a.icon}" size="64"/>
+            <Label text="{a.name}"/>
+          </Button>
+        </For>
+      </VBox>
+    </VBox>
 
   </VBox>
 </Window>

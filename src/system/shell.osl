@@ -30,6 +30,8 @@ let activeMenu = ""
 let helpQuery = ""
 let helpSel = 0
 let bounceApp = ""
+let launchOpen = False
+let lpQuery = ""
 let menuX = 40
 # No window in front: the bar belongs to the desktop shell. Rendering
 # "Finder" here implied a file manager that was not running.
@@ -853,32 +855,6 @@ fn undockApp(id):
             next.append(x)
     setDockPinned(next)
 
-fn appTone(id):
-    # Tone name, not a colour value: the dock button carries it as a data
-    # attribute, and a transform written by ui/dock-magnify.ts survives. An
-    # inline `style` would be rewritten on every refresh and wipe the scale.
-    let table = {
-        "files": "blue",
-        "terminal": "graphite",
-        "editor": "slate",
-        "ide": "violet",
-        "notes": "amber",
-        "tasks": "orange",
-        "calendar": "red",
-        "clock": "steel",
-        "settings": "gray",
-        "calculator": "green",
-        "monitor": "sky",
-        "viewer": "magenta",
-        "docs": "gold",
-        "logs": "ash",
-        "about": "gray",
-    }
-    let v = table.get(id)
-    if v == None:
-        return "plain"
-    return v
-
 fn dockItems():
     let out = []
     for id in dockPinned:
@@ -900,7 +876,6 @@ fn dockItems():
             "winId": wid,
             "name": a.name,
             "icon": a.icon,
-            "tone": appTone(id),
             "running": runningNow,
         })
     let seenApps = []
@@ -920,7 +895,6 @@ fn dockItems():
             "winId": w.id,
             "name": a.name,
             "icon": a.icon,
-            "tone": appTone(w.appId),
             "running": True,
         })
     let mins = []
@@ -947,11 +921,43 @@ fn dockItems():
                 "winId": w.id,
                 "name": w.title,
                 "icon": w.icon,
-                "tone": appTone(w.appId),
-                "running": True,
+                    "running": True,
             })
         mi += 1
     return out
+
+# ---------------------------------------------------------------- launchpad
+#
+# A full-screen grid of every registered app. The start menu is a menu: it is
+# for finding one thing quickly. Launchpad is a shelf you scan, which is a
+# different job and wants the whole screen.
+
+fn toggleLaunch():
+    launchOpen = not launchOpen
+    lpQuery = ""
+    startOpen = False
+    trayOpen = False
+    refresh()
+
+fn closeLaunch(e):
+    # Clicks on a tile are handled by the tile itself.
+    if e.target.closest(".lp-app") != None:
+        return
+    launchOpen = False
+    refresh()
+
+fn lpApps():
+    let q = lpQuery.lower().strip()
+    let out = []
+    for a in sys.apps():
+        if q == "" or a.get("name").lower().find(q) >= 0:
+            out.append(a)
+    return out
+
+fn launchFromPad(a):
+    launchOpen = False
+    lpQuery = ""
+    launch(a.get("id"))
 
 fn dockDrop(item, e):
     # Reorder by dragging one icon onto another, same rule as the taskbar.

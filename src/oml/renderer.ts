@@ -360,6 +360,15 @@ export class UiInstance {
           if (ev.dataTransfer) {
             ev.dataTransfer.effectAllowed = 'move';
             ev.dataTransfer.setData('text/plain', this.dragPayload);
+            // Without an explicit drag image the browser falls back to a bare
+            // pointer cursor on some platforms, so the element looks like it
+            // stayed put. Hand it the element itself.
+            try {
+              const box = el.getBoundingClientRect();
+              ev.dataTransfer.setDragImage(el, box.width / 2, box.height / 2);
+            } catch {
+              /* setDragImage can throw on detached nodes — the drag still works */
+            }
           }
           el.classList.add('dragging');
         });

@@ -293,39 +293,60 @@ body[data-theme="light"] .dock { background: rgba(255, 255, 255, 0.5); border-co
 .dock .dock-app:hover { background: transparent; border-color: transparent; }
 /* The tile: a rounded square behind the glyph, like every Mac app icon since
    Big Sur. Colour comes from --app-bg (appAccent() in shell.osl). */
-.dock-app { --tile-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06)); }
-.dock-app[data-tone="blue"] { --tile-bg: linear-gradient(160deg, #74B9FF, #2E7BE0); }
-.dock-app[data-tone="sky"] { --tile-bg: linear-gradient(160deg, #38BDF8, #0369A1); }
-.dock-app[data-tone="violet"] { --tile-bg: linear-gradient(160deg, #A78BFA, #6D28D9); }
-.dock-app[data-tone="magenta"] { --tile-bg: linear-gradient(160deg, #F0ABFC, #A21CAF); }
-.dock-app[data-tone="amber"] { --tile-bg: linear-gradient(160deg, #FDD66B, #EFA51F); }
-.dock-app[data-tone="gold"] { --tile-bg: linear-gradient(160deg, #FBBF24, #B45309); }
-.dock-app[data-tone="orange"] { --tile-bg: linear-gradient(160deg, #FB923C, #E2580C); }
-.dock-app[data-tone="red"] { --tile-bg: linear-gradient(160deg, #F87171, #D62828); }
-.dock-app[data-tone="green"] { --tile-bg: linear-gradient(160deg, #4ADE80, #15A34A); }
-.dock-app[data-tone="graphite"] { --tile-bg: linear-gradient(160deg, #58647A, #1E2836); }
-.dock-app[data-tone="steel"] { --tile-bg: linear-gradient(160deg, #7C8AA3, #334155); }
-.dock-app[data-tone="slate"] { --tile-bg: linear-gradient(160deg, #94A3B8, #475569); }
-.dock-app[data-tone="gray"] { --tile-bg: linear-gradient(160deg, #A1A6B3, #5B6273); }
-.dock-app[data-tone="ash"] { --tile-bg: linear-gradient(160deg, #9CA3AF, #4B5563); }
-/* Bounces via `top` on an already-relative button: animation wins over inline
-   styles, so animating `transform` here would drop the magnification that
-   dock-magnify writes. `top` offsets the paint without touching layout or
-   transform. */
-@keyframes dockBounce {
-  0%, 100% { top: 0; }
-  26% { top: -16px; }
-  50% { top: 0; }
-  70% { top: -7px; }
+.launchpad {
+  position: fixed; inset: 0; z-index: 9700;
+  display: flex; flex-direction: column; gap: 26px;
+  padding: 72px 88px 48px;
+  /* Deep enough that desktop and windows behind are suggestion, not text you
+     can read through it. */
+  background: rgba(8, 12, 20, 0.82);
+  backdrop-filter: blur(38px) saturate(1.2);
+  -webkit-backdrop-filter: blur(38px) saturate(1.2);
+  animation: lpIn 0.18s ease-out;
 }
-.dock-app.bounce { animation: dockBounce 0.68s cubic-bezier(0.3, 0.8, 0.4, 1); }
+@keyframes lpIn { from { opacity: 0; backdrop-filter: blur(0); } to { opacity: 1; } }
+.lp-search {
+  display: flex; align-items: center; gap: 8px;
+  width: 240px; height: 32px; margin: 0 auto; padding: 0 12px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--muted);
+}
+.lp-input { flex: 1; height: 30px; padding: 0; border: none; background: transparent; font-size: 12.5px; }
+.lp-input:focus { outline: none; box-shadow: none; }
+.lp-grid {
+  flex: 1; min-height: 0; overflow: auto;
+  width: 100%; max-width: 1040px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 34px 10px;
+  /* Mac's Launchpad centres the page rather than stacking it under the search
+     field, which leaves a quarter of the screen empty above and below. */
+  align-content: center;
+  justify-items: center;
+}
+.lp-app {
+  display: flex; flex-direction: column; align-items: center; gap: 9px;
+  height: auto; padding: 10px 6px 12px;
+  border: none; border-radius: 14px;
+  background: transparent; color: var(--text); cursor: pointer;
+}
+.lp-app:hover { background: rgba(255, 255, 255, 0.1); }
+.lp-app:active { transform: scale(0.97); }
+.lp-app svg { width: 62px; height: 62px; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35)); }
+.lp-app .ui-label { font-size: 12.5px; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Neutral tiles: a uniform glass square, no per-app colour. Colour-coding
+   fifteen icons turned the bar into a paint chart; the glyphs carry the
+   identity well enough on their own. */
 .dock-app::before {
   content: "";
   position: absolute;
   inset: 4px;
   border-radius: 11px;
-  background: var(--tile-bg);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 2px 5px rgba(0, 0, 0, 0.22);
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.18);
 }
 .dock-app svg { position: relative; z-index: 1; width: 26px; height: 26px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.28)); }
 .dock-app .dot { position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%); width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); }
@@ -354,10 +375,8 @@ body[data-theme="light"] .dock { background: rgba(255, 255, 255, 0.5); border-co
 .win.closing { animation: winOut 0.14s ease forwards; pointer-events: none; }
 @keyframes winOut { to { opacity: 0; transform: scale(0.96); } }
 .win.minimized { opacity: 0; transform: scale(0.8) translateY(60px); pointer-events: none; transition: opacity 0.16s, transform 0.2s var(--ease); }
-/* A window that fades out while it shrinks is gone before it gets anywhere
-   near the dock. Hold the opacity, let the shape travel, then drop it in the
-   last fifth of the trip. */
-.win.minimizing { transition: transform 0.34s cubic-bezier(0.42, 0, 0.68, 0.42), opacity 0.09s linear 0.25s; pointer-events: none; }
+/* Flight is driven by a Web Animation in wm.ts; CSS only blocks input. */
+.win.minimizing { pointer-events: none; }
 .win.restoring { transition: transform 0.28s var(--ease), opacity 0.22s var(--ease); }
 .win.maximized { border-radius: 0; border-color: transparent; }
 .win.snapped { border-radius: 6px; }
