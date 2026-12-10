@@ -904,9 +904,39 @@ fn dockItems():
             "icon": a.icon,
             "running": True,
         })
-    # No separate section for minimised windows: they fold into the app's own
-    # button. Hovering that button lists the app's windows, which is how you
-    # choose one of several — same as a taskbar.
+    # The Mac dock keeps a separate row for minimised windows, on the far side
+    # of a divider. They are grouped by app (three minimised Notes windows are
+    # one tile, not three), and hovering a tile lists that app's windows.
+    let groups = []
+    for w in running:
+        if not (w.minimized or w.minimizing == True):
+            continue
+        if w.appId in groups:
+            continue
+        groups.append(w.appId)
+    if len(groups) > 0:
+        out.append({"key": "sep:min", "kind": "sep"})
+    for gid in groups:
+        let latest = None
+        let count = 0
+        for w in running:
+            if not (w.minimized or w.minimizing == True):
+                continue
+            if w.appId != gid:
+                continue
+            count += 1
+            latest = w
+        let ga = findApp(gid)
+        out.append({
+            "key": "min:" + gid,
+            "kind": "min",
+            "appId": gid,
+            "winId": latest.get("id") if latest != None else 0,
+            "name": ga.name if ga != None else gid,
+            "icon": ga.icon if ga != None else "app-files",
+            "running": True,
+            "count": count,
+        })
     return out
 
 # ---------------------------------------------------------------- launchpad
