@@ -731,10 +731,8 @@ fn previewItems():
 
 fn previewShow(item, e):
     let id = item.get("appId")
-    # The fly-out is a window switcher — a taskbar idea. The Mac dock shows
-    # the app's name and leaves picking a window to the right-click menu.
-    if style == "mac":
-        return
+    # One icon can stand for several windows, so hovering it lists them —
+    # without real thumbnails that list is the only way to pick one.
     # Invalidate any pending hide so moving between adjacent buttons does not
     # briefly show then dismiss the preview.
     previewToken += 1
@@ -906,10 +904,9 @@ fn dockItems():
             "icon": a.icon,
             "running": True,
         })
-    # Minimised windows do not get their own icons. Without real window
-    # thumbnails they would just be a second copy of the app icon, one per
-    # window, and the bar would fill up with duplicates. They collapse into
-    # the app's own button, which is also why there is no cap any more.
+    # No separate section for minimised windows: they fold into the app's own
+    # button. Hovering that button lists the app's windows, which is how you
+    # choose one of several — same as a taskbar.
     return out
 
 # ---------------------------------------------------------------- launchpad
