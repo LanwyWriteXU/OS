@@ -326,8 +326,12 @@ export function createBuiltins(interp: Interpreter, host: Host): Record<string, 
     battery: () => {
       const b = host.kernel.battery();
       const m = new Map<string, any>();
-      m.set('supported', b.supported);
-      m.set('level', b.level);
+      // Some hosts report a battery that exists but has no readable level
+      // (NaN), which the shell rendered as "NaN%".
+      const level = Number(b.level);
+      const usable = b.supported && Number.isFinite(level);
+      m.set('supported', usable);
+      m.set('level', usable ? Math.round(level) : -1);
       m.set('charging', b.charging);
       m.set('chargingTime', b.chargingTime);
       m.set('dischargingTime', b.dischargingTime);
