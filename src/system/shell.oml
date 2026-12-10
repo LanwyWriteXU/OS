@@ -184,26 +184,27 @@
       </HBox>
     </VBox>
 
-    <!-- grouped-window preview, like the Windows taskbar -->
-    <VBox class="win-preview" if="{hoverApp != ''}" style="left:{previewX}px" onmouseenter="previewHold()" onmouseleave="previewLeave()">
-      <HBox class="wp-head">
-        <Icon name="apps" size="16"/>
-        <Label text="{findAppName(hoverApp)}"/>
-        <Label class="wp-count" text="{len(previewItems())}"/>
-        <IconButton icon="plus" title="New window" onclick="previewNew()"/>
-      </HBox>
+    <!-- Window preview. A text list with "#1 / Minimized" is a taskbar menu;
+         a dock fly-out shows the windows themselves, side by side, and lets
+         the shape of the tile do the talking. -->
+    <VBox class="win-preview" if="{hoverApp != ''}" style="left:{previewX}px;--cw:{previewW}px" onmouseenter="previewHold()" onmouseleave="previewLeave()">
       <For each="previewItems()" as="w" key="w.id">
-        <Button class="wp-row {w.active ? 'on' : ''}" onclick="previewPick(w.id)">
-          <Icon name="{w.icon}" size="16"/>
-          <Label class="wp-title" text="{w.title}" flex="1"/>
-          <Label class="wp-idx" text="{'#' + str(w.index)}"/>
-          <Label class="wp-min" text="{t('Minimized')}" if="{w.minimized}"/>
+        <Button class="wp-card {w.active ? 'on' : ''} {w.minimized ? 'off' : ''}" onclick="previewPick(w.id)" title="{w.title}">
+          <VBox class="wp-thumb">
+            <HBox class="wp-chrome">
+              <Div class="wp-dot"/>
+              <Div class="wp-dot"/>
+              <Div class="wp-dot"/>
+            </HBox>
+            <VBox class="wp-body">
+              <Icon name="{w.icon}" size="20"/>
+              <Div class="wp-line l1"/>
+              <Div class="wp-line l2"/>
+            </VBox>
+          </VBox>
+          <Label class="wp-cap" text="{w.title}"/>
         </Button>
       </For>
-      <Button class="wp-row" if="{len(previewItems()) == 0}" onclick="previewNew()">
-        <Icon name="play" size="16"/>
-        <Label class="wp-title" text="{t('Click to launch')}" flex="1"/>
-      </Button>
     </VBox>
 
     <!-- macOS dock -->

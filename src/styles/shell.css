@@ -827,38 +827,128 @@ body[data-theme="light"] .desk-icons .desk-icon.sel { background: rgba(90, 169, 
    the click instead of waiting for the OSL refresh. */
 .tb-start:active { background: var(--active); }
 
-/* ---------------- grouped window preview ---------------- */
+/* ---------------- window preview ----------------
+   A row of window tiles, one per window, centred under the icon it belongs
+   to. No header, no numbering, no "Minimized" badge: the tile shape and the
+   dimming carry that. */
 .win-preview {
   position: absolute;
-  bottom: 56px;
-  width: 280px;
+  bottom: 64px;
   z-index: 70;
-  padding: 8px;
-  gap: 2px;
+  display: flex;
+  /* VBox sets column; the tiles go side by side. */
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 10px;
+  /* Must match previewShow()'s gap/pad, or the fly-out stops being centred. */
+  padding: 4px;
+  border-radius: 16px;
   background: var(--surface-glass);
-  backdrop-filter: blur(20px) saturate(1.1);
-  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  backdrop-filter: blur(26px) saturate(1.15);
+  -webkit-backdrop-filter: blur(26px) saturate(1.15);
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  box-shadow: var(--shadow);
-  animation: trayIn 0.14s var(--ease);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.34);
+  animation: previewIn 0.15s var(--ease);
 }
-body[data-taskbar="top"] .win-preview { bottom: auto; top: 56px; }
-.wp-head {
-  align-items: center; gap: 8px; padding: 2px 6px 6px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 3px;
+@keyframes previewIn {
+  from { opacity: 0; transform: translateY(5px) scale(0.98); }
+  to { opacity: 1; transform: none; }
 }
-.wp-head .ui-label { font-size: 11.5px; font-weight: 600; flex: 1; }
-.wp-count { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
-.wp-row {
-  width: 100%; height: 32px; justify-content: flex-start; gap: 8px;
-  padding: 0 6px; border-radius: 4px; background: transparent; border-color: transparent;
+body[data-taskbar="top"] .win-preview { bottom: auto; top: 64px; }
+/* On the Mac side the tiles float on their own — there is no panel behind a
+   dock fly-out. Windows keeps the glass panel, since its taskbar preview is a
+   popup box. */
+body[data-style="mac"] .win-preview {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  /* Clear of the dock (64px bar + 8px inset) plus breathing room; at 62px the
+     tile captions sat on top of the dock's own edge. */
+  bottom: 86px;
 }
-.wp-row:hover { background: var(--hover); }
-.wp-row.on { background: color-mix(in srgb, var(--accent) 16%, transparent); }
-.wp-row .ui-icon { color: var(--muted); flex: none; }
-.wp-title { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
-.wp-idx { font-family: var(--mono); font-size: 10px; color: var(--muted); flex: none; }
-.wp-min { font-size: 9.5px; color: var(--muted); }
-.wp-head .ui-iconbtn { width: 22px; height: 22px; }
+body[data-style="mac"] .wp-thumb { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42); }
+
+.wp-card {
+  width: var(--cw, 132px);
+  height: auto;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 0;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text);
+}
+/* The card is a picture of a window, so it must not wear the button's own
+   fill or outline on hover. */
+.win-preview .wp-card:hover,
+.win-preview .wp-card:active { background: transparent; }
+.wp-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
+  /* One step above the panel: a tile that matches the background behind it
+     reads as an empty slot, not as a window. */
+  background: var(--surface-3);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  transition: transform 0.13s var(--ease), border-color 0.13s var(--ease), box-shadow 0.13s var(--ease);
+}
+.wp-chrome {
+  flex: none;
+  height: 14px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+/* Traffic lights: the one detail that makes a rectangle read as a window. */
+.wp-dot { width: 4.5px; height: 4.5px; border-radius: 50%; }
+.wp-dot:nth-child(1) { background: #E9635C; }
+.wp-dot:nth-child(2) { background: #E9B44C; }
+.wp-dot:nth-child(3) { background: #54BE58; }
+.wp-body {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 11px 12px;
+}
+.wp-body .ui-icon { opacity: 0.6; flex: none; margin-bottom: 2px; }
+/* Two suggestion lines at the foot of the page: enough to read as content
+   without pretending to be a screenshot. */
+.wp-line {
+  flex: none;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--text);
+  opacity: 0.13;
+}
+body[data-theme="light"] .wp-line { opacity: 0.1; }
+.wp-line.l1 { width: 68%; margin-top: auto; }
+.wp-line.l2 { width: 44%; }
+/* Minimised windows are still there, just not in front: dimming the tile says
+   that without spelling it out. */
+/* On a pale desktop a pale tile disappears; windows are paper white. */
+body[data-theme="light"] .wp-thumb { background: #ffffff; border-color: rgba(16, 24, 40, 0.16); }
+.wp-card.off .wp-thumb { opacity: 0.72; }
+.wp-card.on .wp-thumb { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 4px 14px rgba(0, 0, 0, 0.26); }
+.wp-card:hover .wp-thumb { transform: translateY(-3px); border-color: color-mix(in srgb, var(--text) 34%, var(--border)); }
+.wp-cap {
+  width: 100%;
+  font-size: 11px;
+  text-align: center;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wp-card.on .wp-cap { color: var(--text); }

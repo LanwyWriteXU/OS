@@ -76,6 +76,7 @@ let menuApp = ""
 let menuWin = 0
 let hoverApp = ""
 let previewX = 12
+let previewW = 132
 let previewHeld = False
 let previewToken = 0
 let pendingToken = 0
@@ -746,8 +747,21 @@ fn previewShow(item, e):
             pendingToken = previewToken
             refresh()
         return
+    # Tiles are fixed-width and laid side by side, so the fly-out has to be as
+    # wide as its content and centred on the icon — a fixed 280px panel was
+    # why the list never lined up under the icon it belonged to.
+    let n = len(windowsOf(id))
+    let gap = 10
+    let pad = 4
+    let cw = 132
+    let avail = 660 - pad * 2
+    if n * cw + (n - 1) * gap > avail:
+        cw = math.floor((avail - (n - 1) * gap) / n)
+        if cw < 86:
+            cw = 86
+    let width = n * cw + (n - 1) * gap + pad * 2
+    previewW = cw
     let vp = sys.viewport()
-    let width = 280
     let x = math.round(e.rect.left + e.rect.width / 2 - width / 2)
     if x < 8:
         x = 8
