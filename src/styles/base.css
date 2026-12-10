@@ -12,6 +12,25 @@
     "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Alpha ramps for the accent. This build of the browser has no color-mix(),
+     so every tint is precomputed instead. */
+  --accent-a8: rgba(90, 169, 255, 0.08);
+  --accent-a10: rgba(90, 169, 255, 0.1);
+  --accent-a12: rgba(90, 169, 255, 0.12);
+  --accent-a16: rgba(90, 169, 255, 0.16);
+  --accent-a18: rgba(90, 169, 255, 0.18);
+  --accent-a20: rgba(90, 169, 255, 0.2);
+  --accent-a22: rgba(90, 169, 255, 0.22);
+  --accent-a28: rgba(90, 169, 255, 0.28);
+  --accent-a30: rgba(90, 169, 255, 0.3);
+  --accent-a32: rgba(90, 169, 255, 0.32);
+  --accent-a34: rgba(90, 169, 255, 0.34);
+  --accent-a35: rgba(90, 169, 255, 0.35);
+  --accent-a40: rgba(90, 169, 255, 0.4);
+  --accent-a45: rgba(90, 169, 255, 0.45);
+  --accent-a46: rgba(90, 169, 255, 0.46);
+  --accent-a55: rgba(90, 169, 255, 0.55);
+  --accent-a72: rgba(90, 169, 255, 0.72);
 }
 
 body[data-theme="dark"] {
@@ -32,6 +51,25 @@ body[data-theme="dark"] {
   --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.28);
   --menu-bg: rgba(22, 29, 43, 0.92);
   --code-bg: #0b101a;
+  --surface-a70: rgba(20, 26, 38, 0.7);
+  --surface-a72: rgba(20, 26, 38, 0.72);
+  --surface-a92: rgba(20, 26, 38, 0.92);
+  --surface-2-a40: rgba(26, 34, 49, 0.4);
+  --surface-2-a45: rgba(26, 34, 49, 0.45);
+  --surface-2-a55: rgba(26, 34, 49, 0.55);
+  --surface-2-a60: rgba(26, 34, 49, 0.6);
+  --surface-2-a62: rgba(26, 34, 49, 0.62);
+  --surface-3-a55: rgba(34, 44, 62, 0.55);
+  --surface-3-a65: rgba(34, 44, 62, 0.65);
+  --text-a7: rgba(233, 238, 251, 0.07);
+  --text-a10: rgba(233, 238, 251, 0.1);
+  --text-a12: rgba(233, 238, 251, 0.12);
+  --text-a15: rgba(233, 238, 251, 0.15);
+  --text-a18: rgba(233, 238, 251, 0.18);
+  --text-a22: rgba(233, 238, 251, 0.22);
+  --text-a32: rgba(233, 238, 251, 0.32);
+  --text-a34: rgba(233, 238, 251, 0.34);
+  --text-a48: rgba(233, 238, 251, 0.48);
 }
 
 body[data-theme="light"] {
@@ -52,6 +90,25 @@ body[data-theme="light"] {
   --shadow-sm: 0 4px 14px rgba(20, 30, 50, 0.1);
   --menu-bg: rgba(255, 255, 255, 0.94);
   --code-bg: #f4f6fb;
+  --surface-a70: rgba(251, 252, 255, 0.7);
+  --surface-a72: rgba(251, 252, 255, 0.72);
+  --surface-a92: rgba(251, 252, 255, 0.92);
+  --surface-2-a40: rgba(242, 245, 251, 0.4);
+  --surface-2-a45: rgba(242, 245, 251, 0.45);
+  --surface-2-a55: rgba(242, 245, 251, 0.55);
+  --surface-2-a60: rgba(242, 245, 251, 0.6);
+  --surface-2-a62: rgba(242, 245, 251, 0.62);
+  --surface-3-a55: rgba(230, 235, 244, 0.55);
+  --surface-3-a65: rgba(230, 235, 244, 0.65);
+  --text-a7: rgba(26, 34, 49, 0.07);
+  --text-a10: rgba(26, 34, 49, 0.1);
+  --text-a12: rgba(26, 34, 49, 0.12);
+  --text-a15: rgba(26, 34, 49, 0.15);
+  --text-a18: rgba(26, 34, 49, 0.18);
+  --text-a22: rgba(26, 34, 49, 0.22);
+  --text-a32: rgba(26, 34, 49, 0.32);
+  --text-a34: rgba(26, 34, 49, 0.34);
+  --text-a48: rgba(26, 34, 49, 0.48);
 }
 
 * { box-sizing: border-box; }
@@ -69,20 +126,20 @@ body {
 }
 #root { height: 100%; }
 button, input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; }
-::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+::selection { background: var(--accent-a35); }
 
 /* scrollbars */
 ::-webkit-scrollbar { width: 12px; height: 12px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-corner { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--text) 32%, transparent);
+  background: var(--text-a32);
   border-radius: 10px;
   border: 3px solid transparent;
   background-clip: padding-box;
 }
-::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--text) 48%, transparent); background-clip: padding-box; border: 3px solid transparent; }
-* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 32%, transparent) transparent; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-a48); background-clip: padding-box; border: 3px solid transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--text-a32) transparent; }
 
 /* ============================================================
    Widgets
@@ -121,7 +178,7 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
   padding: 0 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface-3) 55%, transparent);
+  background: var(--surface-3-a55);
   color: var(--text);
   cursor: pointer;
   font-weight: 500;
@@ -133,8 +190,8 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
 .ui-btn:active { transform: translateY(1px); }
 .ui-btn.primary { background: var(--accent); border-color: transparent; color: #04121f; font-weight: 600; }
 .ui-btn.primary:hover { filter: brightness(1.08); }
-.ui-btn.danger { color: #ff6b6b; border-color: color-mix(in srgb, #ff6b6b 35%, transparent); background: color-mix(in srgb, #ff6b6b 12%, transparent); }
-.ui-btn.danger:hover { background: color-mix(in srgb, #ff6b6b 20%, transparent); }
+.ui-btn.danger { color: #ff6b6b; border-color: rgba(255, 107, 107, 0.35); background: rgba(255, 107, 107, 0.12); }
+.ui-btn.danger:hover { background: rgba(255, 107, 107, 0.2); }
 .ui-btn.ghost { background: transparent; border-color: transparent; }
 .ui-btn.ghost:hover { background: var(--hover); }
 .ui-btn:disabled { opacity: 0.45; cursor: default; }
@@ -175,18 +232,18 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
 .ui-check input:checked::after { content: ""; position: absolute; left: 5px; top: 1.5px; width: 4px; height: 8px; border: solid #04121f; border-width: 0 2px 2px 0; transform: rotate(43deg); }
 
 .ui-switch { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; }
-.ui-switch input { appearance: none; width: 38px; height: 22px; border-radius: 22px; background: color-mix(in srgb, var(--text) 22%, transparent); position: relative; cursor: pointer; transition: background 0.18s; flex: none; }
+.ui-switch input { appearance: none; width: 38px; height: 22px; border-radius: 22px; background: var(--text-a22); position: relative; cursor: pointer; transition: background 0.18s; flex: none; }
 .ui-switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.18s var(--ease); box-shadow: 0 1px 3px rgba(0,0,0,.3); }
 .ui-switch input:checked { background: var(--accent); }
 .ui-switch input:checked::after { transform: translateX(16px); }
 
-.ui-slider { appearance: none; height: 4px; background: color-mix(in srgb, var(--text) 18%, transparent); border-radius: 4px; outline: none; width: 100%; }
+.ui-slider { appearance: none; height: 4px; background: var(--text-a18); border-radius: 4px; outline: none; width: 100%; }
 .ui-slider::-webkit-slider-thumb { appearance: none; width: 15px; height: 15px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.3); cursor: pointer; }
 
-.ui-badge { display: inline-flex; align-items: center; height: 19px; padding: 0 7px; border-radius: 4px; font-size: 11px; font-weight: 600; background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
+.ui-badge { display: inline-flex; align-items: center; height: 19px; padding: 0 7px; border-radius: 4px; font-size: 11px; font-weight: 600; background: var(--accent-a20); color: var(--accent); }
 .ui-kbd { font-family: var(--mono); font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--surface-3); border: 1px solid var(--border); border-bottom-width: 2px; color: var(--muted); }
 
-.ui-progress { height: 5px; border-radius: 5px; background: color-mix(in srgb, var(--text) 12%, transparent); overflow: hidden; }
+.ui-progress { height: 5px; border-radius: 5px; background: var(--text-a12); overflow: hidden; }
 .ui-progress > i { display: block; height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.2s var(--ease); }
 
 .ui-scroll { overflow: auto; }
@@ -294,7 +351,7 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
   font-size: 10.5px;
   color: var(--muted);
   flex: none;
-  background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+  background: var(--surface-2-a60);
 }
 .ui-list { display: flex; flex-direction: column; gap: 1px; }
 .ui-scroll { overscroll-behavior: contain; scrollbar-gutter: stable; }
@@ -304,8 +361,8 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; colo
   margin: 8px;
   padding: 10px 12px;
   border-radius: 6px;
-  border: 1px solid color-mix(in srgb, #ff6b6b 40%, transparent);
-  background: color-mix(in srgb, #ff6b6b 12%, transparent);
+  border: 1px solid rgba(255, 107, 107, 0.4);
+  background: rgba(255, 107, 107, 0.12);
   color: #ffb3b3;
   font-size: 11px;
   max-height: 40%;

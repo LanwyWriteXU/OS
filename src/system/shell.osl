@@ -78,6 +78,7 @@ let hoverApp = ""
 let previewX = 12
 let previewW = 132
 let previewScroll = False
+let previewSpan = 0
 let centerOpen = False
 let previewHeld = False
 let previewToken = 0
@@ -761,7 +762,7 @@ fn previewShow(item, e):
     let cw = 132
     # Never wider than the screen minus a margin: past that the row stops
     # being a peek at your windows and starts being a wall across the desktop.
-    let maxRow = math.min(660, vp.get("width") - 32) - pad * 2
+    let maxRow = math.min(820, vp.get("width") - 32) - pad * 2
     let need = n * cw + (n - 1) * gap
     if need > maxRow:
         cw = math.floor((maxRow - (n - 1) * gap) / n)
@@ -771,8 +772,11 @@ fn previewShow(item, e):
             cw = 96
             gap = 8
             need = n * cw + (n - 1) * gap
+    # The panel needs an explicit width: absolutely positioned with only
+    # `left`, it shrinks to fit its 1560px of content and hangs off the screen.
     let width = math.min(need, maxRow) + pad * 2
     previewW = cw
+    previewSpan = width
     previewScroll = need > maxRow
     let x = math.round(e.rect.left + e.rect.width / 2 - width / 2)
     if x < 8:

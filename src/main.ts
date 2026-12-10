@@ -13,6 +13,7 @@ import { t } from './i18n';
 import { installDockMagnify } from './ui/dock-magnify';
 import { installDockDrag } from './ui/dock-drag';
 import { installTaskbarDrag } from './ui/taskbar-drag';
+import { installPreviewScroll } from './ui/preview-scroll';
 
 async function main() {
   settings.load();
@@ -27,6 +28,7 @@ async function main() {
   installDockMagnify(root);
   installDockDrag(root, (order) => settings.set('dockPinned', order));
   installTaskbarDrag(root, (order) => settings.set('pinned', order));
+  installPreviewScroll(root);
 
   const boot = document.getElementById('boot');
   if (boot) {

@@ -49,8 +49,8 @@
   position: absolute;
   z-index: 2;
   pointer-events: none;
-  border: 1px solid color-mix(in srgb, var(--accent) 72%, transparent);
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border: 1px solid var(--accent-a72);
+  background: var(--accent-a16);
   border-radius: 2px;
 }
 
@@ -80,7 +80,7 @@
   justify-content: flex-start;
   gap: 5px;
   padding: 0 10px 0 0;
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  background: var(--surface-a72);
   backdrop-filter: blur(18px) saturate(1.1);
   -webkit-backdrop-filter: blur(18px) saturate(1.1);
   border-top: 1px solid var(--border);
@@ -255,13 +255,13 @@ body[data-taskbar="top"] .notif-center { top: 48px; bottom: 0; }
 .nc-bar { align-items: center; gap: 8px; padding: 0 2px; }
 .nc-h { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .nc-clear { height: 22px; padding: 0 8px; font-size: 11px; border-radius: 6px; }
-.nc-clear.on { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.nc-clear.on { background: var(--accent-a22); border-color: var(--accent-a45); }
 .nc-list { gap: 8px; }
 .nc-item {
   align-items: flex-start; gap: 9px;
   padding: 10px 11px;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--surface-2) 62%, transparent);
+  background: var(--surface-2-a62);
   border: 1px solid var(--border);
   flex: none;
 }
@@ -482,7 +482,7 @@ body[data-theme="light"] .drag-ghost::before { background: rgba(16, 24, 40, 0.08
   /* The layer around it is click-through; a window is not. */
   pointer-events: auto;
 }
-.win.focused { border-color: color-mix(in srgb, var(--accent) 42%, var(--border-strong)); }
+.win.focused { border-color: var(--accent-a45); }
 .win.focused .win-bar { background: var(--surface-2); }
 .win.opening { animation: winIn 0.2s var(--ease); }
 @keyframes winIn { from { opacity: 0; transform: scale(0.96) translateY(10px); } to { opacity: 1; transform: none; } }
@@ -503,7 +503,7 @@ body[data-theme="light"] .drag-ghost::before { background: rgba(16, 24, 40, 0.08
   align-items: center;
   gap: 8px;
   padding: 0 6px 0 10px;
-  background: color-mix(in srgb, var(--surface) 86%, var(--surface-2));
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
   cursor: default;
 }
@@ -524,7 +524,7 @@ body[data-style="mac"] .win { border-radius: 9px; border-color: rgba(255, 255, 2
 body[data-style="mac"] .win-bar {
   height: 38px;
   padding: 0 12px;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  background: var(--surface-a92);
   border-bottom: 1px solid var(--border);
   justify-content: center;
 }
@@ -568,8 +568,8 @@ body[data-style="mac"] .win-btn.max::after { content: "+"; }
   position: absolute;
   z-index: 200;
   border-radius: 6px;
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border: 1px solid var(--accent-a55);
+  background: var(--accent-a8);
   pointer-events: none;
   transition: all 0.1s var(--ease);
   display: none;
@@ -586,19 +586,29 @@ body[data-style="mac"] .win-btn.max::after { content: "+"; }
   z-index: 700;
   pointer-events: none;
 }
+/* A banner should read as a sheet floating over the desktop. The old version
+   had a bright 1px outline and a 14px shadow: the outline drew the edge and
+   the shadow was too tight to lift anything, so it looked like a stroked
+   rectangle rather than paper. */
 .notif {
   width: 320px;
   pointer-events: auto;
   display: flex;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--surface-glass);
-  backdrop-filter: blur(20px) saturate(1.1);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-sm);
+  gap: 11px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: rgba(26, 34, 49, 0.92);
+  backdrop-filter: blur(24px) saturate(1.15);
+  -webkit-backdrop-filter: blur(24px) saturate(1.15);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38), 0 2px 7px rgba(0, 0, 0, 0.26);
   animation: notifIn 0.22s var(--ease);
   cursor: pointer;
+}
+body[data-theme="light"] .notif {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(16, 24, 40, 0.08);
+  box-shadow: 0 14px 36px rgba(16, 24, 40, 0.18), 0 2px 7px rgba(16, 24, 40, 0.1);
 }
 @keyframes notifIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
 .notif svg { width: 20px; height: 20px; flex: none; margin-top: 1px; color: var(--accent); }
@@ -697,7 +707,7 @@ body[data-style="mac"] .win-btn.max::after { content: "+"; }
 }
 .sw-item svg { width: 34px; height: 34px; }
 .sw-item span { font-size: 11px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.sw-item.active { background: color-mix(in srgb, var(--accent) 10%, transparent); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.sw-item.active { background: var(--accent-a10); border-color: var(--accent-a35); }
 
 /* ---------------- lock / shutdown ---------------- */
 .lock-screen {
@@ -883,7 +893,7 @@ body[data-theme="light"] .desk-icons .desk-icon.sel { background: rgba(90, 169, 
   min-width: 16px; height: 16px; padding: 0 4px;
   display: inline-flex; align-items: center; justify-content: center;
   border-radius: 4px; background: var(--accent);
-  border: 1px solid color-mix(in srgb, var(--surface) 70%, transparent);
+  border: 1px solid var(--surface-a70);
   color: #fff; font-size: 10px; line-height: 1; font-weight: 600;
   pointer-events: none;
 }
@@ -935,7 +945,6 @@ body[data-theme="light"] .desk-icons .desk-icon.sel { background: rgba(90, 169, 
   gap: 10px;
   /* Must match previewShow()'s gap/pad, or the fly-out stops being centred. */
   padding: 4px;
-  max-width: calc(100vw - 32px);
   border-radius: 16px;
   background: var(--surface-glass);
   backdrop-filter: blur(26px) saturate(1.15);
@@ -965,7 +974,15 @@ body[data-style="mac"] .win-preview {
 body[data-style="mac"] .wp-thumb { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42); }
 
 /* Beyond ten windows the row scrolls horizontally instead of growing wider. */
-.win-preview.scrolly { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.win-preview.scrolly {
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  /* Room for the tiles to lift on hover without being clipped. */
+  padding: 8px 4px;
+  /* Fade both ends: a row cut dead at the edge looks broken, a soft edge
+     says there is more of it in that direction. */
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 42px, #000 calc(100% - 42px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 42px, #000 calc(100% - 42px), transparent 100%);
+}
 .win-preview.scrolly::-webkit-scrollbar { display: none; }
 .win-preview.scrolly .wp-card { flex: none; }
 
@@ -993,7 +1010,7 @@ body[data-style="mac"] .wp-thumb { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42); }
   flex-direction: column;
   overflow: hidden;
   border-radius: 9px;
-  border: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
+  border: 1px solid var(--text-a15);
   /* One step above the panel: a tile that matches the background behind it
      reads as an empty slot, not as a window. */
   background: var(--surface-3);
@@ -1006,8 +1023,8 @@ body[data-style="mac"] .wp-thumb { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42); }
   align-items: center;
   gap: 4px;
   padding: 0 7px;
-  border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
-  background: color-mix(in srgb, var(--text) 7%, transparent);
+  border-bottom: 1px solid var(--text-a10);
+  background: var(--text-a7);
 }
 /* Traffic lights: the one detail that makes a rectangle read as a window. */
 .wp-dot { width: 4.5px; height: 4.5px; border-radius: 50%; }
@@ -1040,7 +1057,7 @@ body[data-theme="light"] .wp-line { opacity: 0.1; }
 body[data-theme="light"] .wp-thumb { background: #ffffff; border-color: rgba(16, 24, 40, 0.16); }
 .wp-card.off .wp-thumb { opacity: 0.72; }
 .wp-card.on .wp-thumb { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 4px 14px rgba(0, 0, 0, 0.26); }
-.wp-card:hover .wp-thumb { transform: translateY(-3px); border-color: color-mix(in srgb, var(--text) 34%, var(--border)); }
+.wp-card:hover .wp-thumb { transform: translateY(-3px); border-color: var(--text-a34); }
 .wp-cap {
   width: 100%;
   font-size: 11px;
