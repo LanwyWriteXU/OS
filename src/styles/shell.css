@@ -243,16 +243,23 @@ body[data-theme="light"] .mb-item:hover { background: rgba(0, 0, 0, 0.08); }
   box-shadow: none;
   animation: ncIn 0.2s var(--ease);
 }
+/* Windows' flyout is a card floating over the desktop, not a wall bolted to
+   the screen edge. Flush to the top it read as a panel that had been shoved
+   off-screen — and its left corners were the only rounded ones, which made the
+   top edge look cut. All four corners round now, and a margin on every side. */
 body[data-style="win"] .notif-center {
-  top: 0; bottom: 48px;
+  top: 8px; right: 8px; bottom: 56px;
   width: 330px;
-  border-radius: 10px 0 0 10px;
-  margin-bottom: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
 }
+body[data-style="win"][data-taskbar="top"] .notif-center { top: 56px; bottom: 8px; }
+/* A dark shadow under a white card dissolves into the pale wallpaper. */
+body[data-theme="light"][data-style="win"] .notif-center { box-shadow: 0 14px 34px rgba(16, 24, 40, 0.16); }
 @keyframes ncIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
-body[data-taskbar="top"] .notif-center { top: 48px; bottom: 0; }
 
-body[data-theme="light"] .notif-center { border-left-color: rgba(16, 24, 40, 0.1); }
+body[data-theme="light"] .notif-center { border-color: rgba(16, 24, 40, 0.1); }
 .nc-head { gap: 1px; padding: 2px 4px 8px; }
 .nc-time { font-size: 34px; font-weight: 300; letter-spacing: -0.02em; line-height: 1.1; }
 .nc-date { font-size: 12.5px; color: var(--muted); }
