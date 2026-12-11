@@ -431,5 +431,6 @@
   "Do Not Disturb": "勿扰",
   "Allow": "允许",
   "No apps match": "没有匹配的应用",
-  "Allow Notifications": "允许通知"
+  "Allow Notifications": "允许通知",
+  "Updated from {0}.": "已从 {0} 更新。"
 }

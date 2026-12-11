@@ -41,7 +41,9 @@ async function main() {
   // `OS` stays as the historical alias — scripts and the docs use it.
   (window as any).Oriel = (window as any).OS;
 
+  const brand = kernel.brand();
   const firstRun = !localStorage.getItem('os.seen');
+  const lastVersion = localStorage.getItem('os.version');
   if (firstRun) {
     localStorage.setItem('os.seen', '1');
     setTimeout(() => kernel.open('notes', { path: '/home/user/Documents/welcome.md' }), 450);
@@ -49,9 +51,22 @@ async function main() {
       () => kernel.notify(t('Welcome to Oriel'), t('Press Ctrl+Space for the start menu, or open Terminal and run fastfetch.'), 'sparkles'),
       1500,
     );
-  } else {
-    setTimeout(() => kernel.notify('Oriel 1.1 "Origin"', t('Welcome back. Ctrl+Alt+T opens a terminal.'), 'app-about'), 900);
+  } else if (lastVersion && lastVersion !== brand.VERSION) {
+    // The only honest source of an "update": the version recorded on the last
+    // run, compared with the one on disk now. Nothing here talks to a network,
+    // and saying "welcome back" on every reload just filled the notification
+    // list with copies of itself.
+    setTimeout(
+      () =>
+        kernel.notify(
+          `${brand.FULL_NAME} ${brand.VERSION} (${brand.CODENAME})`,
+          t('Updated from {0}.', lastVersion),
+          'app-about',
+        ),
+      900,
+    );
   }
+  localStorage.setItem('os.version', brand.VERSION);
 }
 
 main().catch((err) => {
