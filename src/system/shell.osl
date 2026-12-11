@@ -1743,7 +1743,9 @@ fn centerItems():
     return sys.notifHistory()
 
 fn dndOn():
-    return sys.settings().get("notifications") == True
+    # Do Not Disturb is the *absence* of notifications — the setting reads the
+    # other way round, so the earlier check lit the button while it was off.
+    return sys.settings().get("notifications") != True
 
 fn toggleDnd():
     sys.setSetting("notifications", not dndOn())

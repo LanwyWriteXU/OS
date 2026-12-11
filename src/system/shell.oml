@@ -170,7 +170,7 @@
       <HBox class="nc-bar">
         <Label class="nc-h" text="{t('Notifications')}"/>
         <Spacer/>
-        <Button class="nc-clear {dndOn() ? 'on' : ''}" icon="bell" text="{dndOn() ? t('Do Not Disturb') : t('Allow Notifications')}" onclick="toggleDnd()"/>
+        <Button class="nc-clear {dndOn() ? 'on' : ''}" icon="moon" text="{t('Do Not Disturb')}" onclick="toggleDnd()" title="{dndOn() ? t('Allow Notifications') : t('Do Not Disturb')}"/>
         <Button class="nc-clear" text="{t('Clear All')}" onclick="clearNotifs()" if="{len(centerItems()) > 0}"/>
       </HBox>
       <Scroll class="nc-list" flex="1">
@@ -189,7 +189,7 @@
           </HBox>
         </For>
         <VBox class="nc-empty" if="{len(centerItems()) == 0}">
-          <Icon name="bell" size="26"/>
+          <Icon name="info" size="26"/>
           <Label text="{t('No notifications')}"/>
         </VBox>
       </Scroll>

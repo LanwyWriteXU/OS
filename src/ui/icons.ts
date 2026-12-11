@@ -49,6 +49,8 @@ export function hasIcon(name: string): boolean {
   return Object.prototype.hasOwnProperty.call(ICONS, name);
 }
 
+const missingIcons = new Set<string>();
+
 export function iconSvg(name: string): string {
   let custom: string | null = null;
   try {
@@ -56,7 +58,16 @@ export function iconSvg(name: string): string {
   } catch {
     custom = null;
   }
-  const raw = (custom && custom.trim() ? custom : ICONS[name]) ?? ICONS['file'] ?? '';
+  let raw = custom && custom.trim() ? custom : ICONS[name];
+  if (!raw) {
+    // Falling back to the file icon made a typo look like a deliberate choice
+    // (a bell became a document). Say so once, and draw something neutral.
+    if (!missingIcons.has(name)) {
+      missingIcons.add(name);
+      console.warn(`[icons] no such icon: ${name}`);
+    }
+    raw = ICONS['info'] ?? '';
+  }
   return namespaceIds(raw, `v${++iconUid}`);
 }
 

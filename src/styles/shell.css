@@ -253,6 +253,9 @@ body[data-style="win"] .notif-center {
   border: 1px solid var(--border-strong);
   border-radius: 12px;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
+  /* Room to breathe at the rounded corners: the old values were tuned for a
+     panel whose edges were clamped to the screen. */
+  padding: 20px 16px 16px;
 }
 body[data-style="win"][data-taskbar="top"] .notif-center { top: 56px; bottom: 8px; }
 /* A dark shadow under a white card dissolves into the pale wallpaper. */
@@ -260,18 +263,20 @@ body[data-theme="light"][data-style="win"] .notif-center { box-shadow: 0 14px 34
 @keyframes ncIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 
 body[data-theme="light"] .notif-center { border-color: rgba(16, 24, 40, 0.1); }
-.nc-head { gap: 1px; padding: 2px 4px 8px; }
+.nc-head { gap: 1px; padding: 0 4px 10px; }
 .nc-time { font-size: 34px; font-weight: 300; letter-spacing: -0.02em; line-height: 1.1; }
 .nc-date { font-size: 12.5px; color: var(--muted); }
-.nc-bar { align-items: center; gap: 8px; padding: 0 2px; }
+.nc-bar { align-items: center; gap: 8px; padding: 0 2px 2px; }
 .nc-h { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .nc-clear { height: 22px; padding: 0 8px; font-size: 11px; border-radius: 6px; }
 .nc-clear.on { background: var(--accent-a22); border-color: var(--accent-a45); }
-.nc-list { gap: 8px; }
+/* Scroll renders as a plain block, not a flex box, so `gap` did nothing and
+   the cards sat flush against each other. */
+.nc-list { display: flex; flex-direction: column; gap: 9px; padding: 1px 2px 4px; }
 .nc-item {
-  align-items: flex-start; gap: 9px;
-  padding: 10px 11px;
-  border-radius: 12px;
+  align-items: flex-start; gap: 10px;
+  padding: 11px 12px;
+  border-radius: 10px;
   background: var(--surface-2-a62);
   border: 1px solid var(--border);
   flex: none;
@@ -284,7 +289,9 @@ body[data-theme="light"] .notif-center { border-color: rgba(16, 24, 40, 0.1); }
 .nc-item:hover .nc-x { opacity: 0.75; }
 .nc-x:hover { opacity: 1; }
 .nc-b { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-top: 2px; white-space: pre-wrap; }
-.nc-empty { flex: 1; align-items: center; justify-content: center; gap: 10px; color: var(--muted); font-size: 12px; }
+/* Centred in a 680px column put it halfway down the screen, which read as
+   an empty panel rather than "nothing yet". Park it under the header. */
+.nc-empty { flex: none; align-items: center; justify-content: center; gap: 10px; padding: 64px 0 0; color: var(--muted); font-size: 12px; }
 .nc-empty .ui-icon { opacity: 0.4; }
 
 .tray-notifs { gap: 2px; padding: 1px 0 4px; }
