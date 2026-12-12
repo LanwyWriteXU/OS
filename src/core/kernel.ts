@@ -21,6 +21,7 @@ import { parseBrand, type BrandInfo } from './brandfile';
 import { BUILD } from './build';
 import { Vfs, basename } from './fs';
 import { SystemManifest, contentHash } from './manifest';
+import { hostSources, hostSourceDirs, HOST_SOURCE_README } from './sources';
 import { SettingsStore } from './settings';
 import { WindowManager, type ManagedWindow } from './wm';
 import { Overlays } from '../oml/overlay';
@@ -1198,8 +1199,29 @@ export class Kernel implements KernelApi {
     this.installSystem('/usr/share/applications/hello.desktop', 'hello\n');
     this.ensureDemoApp();
 
+    // The host layer: the TypeScript and CSS that run the desktop, mirrored
+    // for reading. Surfaced last so the running system content is in place
+    // first; nothing here is interpreted at runtime.
+    this.seedHostSources();
+
     this.manifest.save();
     this.vfs.write(marker, BUILD);
+  }
+
+  /**
+   * Mirrors `src/` into `/usr/src` so the part of the system that is not
+   * written in OSL/OML is still browsable from inside the system.
+   *
+   * Read-only by nature, not by permission: TypeScript and CSS are compiled
+   * into the bundle before boot, so there is no interpreter that could pick up
+   * an edit. See `sources.ts` and `/usr/src/README.md`.
+   */
+  private seedHostSources() {
+    const files = hostSources();
+    this.vfs.mkdir('/usr/src', true, true);
+    for (const dir of hostSourceDirs(files)) this.vfs.mkdir(dir, true, true);
+    for (const file of files) this.installSystem(file.path, file.content);
+    this.installSystem('/usr/src/README.md', HOST_SOURCE_README);
   }
 
   /**
