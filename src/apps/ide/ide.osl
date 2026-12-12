@@ -22,6 +22,10 @@ let paletteHits = []
 let menuTarget = ""
 let savedText = ""
 let showHidden = False
+# F5 parses with the host parser by default; the checkbox in the output panel
+# asks for the self-hosted one (stage S3) so its cost can be measured on the
+# file you actually care about.
+let useOsl = False
 
 # ---------------------------------------------------------------- explorer
 
@@ -201,8 +205,8 @@ fn runFile():
         return
     saveQuiet()
     panelOpen = True
-    let res = sys.runScript(text, tb.get("path"))
-    outputOk = res.get("ok")
+    let fe = "osl" if useOsl else "ts"
+    let res = sys.runScript(text, tb.get("path"), fe)
     let parts = []
     if res.get("output") != "":
         parts.append(res.get("output"))
@@ -210,7 +214,11 @@ fn runFile():
         parts.append(res.get("error"))
     if len(parts) == 0:
         parts.append(t("Finished with no output"))
-    output = parts.join("\n")
+    # Front-end cost goes first: it is the number that moves by 100x between
+    # the two backends, and it is why this switch exists.
+    let head = t("Parsed with {0} in {1} ms", res.get("frontEnd"), int(res.get("parseMs")))
+    output = head + "\n" + parts.join("\n")
+    outputOk = res.get("ok")
     status = outputOk ? t("Finished") : t("Failed")
     refresh()
 

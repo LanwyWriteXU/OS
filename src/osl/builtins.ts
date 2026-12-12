@@ -297,15 +297,30 @@ export function createBuiltins(interp: Interpreter, host: Host): Record<string, 
       host.kernel.power(String(mode ?? 'off'));
       return true;
     },
-    /** Runs OSL in an isolated interpreter: { ok, output, error }. */
-    runScript: (source: any, p: any = null) => {
-      const res = host.kernel.runScript(String(source ?? ''), p ? resolve(p) : undefined);
+    /**
+     * Runs OSL in an isolated interpreter: { ok, output, error, parseMs,
+     * frontEnd }. The third argument pins the parse backend for this run
+     * ("ts" / "osl"), so a caller can measure the self-hosted parser without
+     * switching the session over to it.
+     */
+    runScript: (source: any, p: any = null, fe: any = null) => {
+      const res = host.kernel.runScript(
+        String(source ?? ''),
+        p ? resolve(p) : undefined,
+        fe ? String(fe) : undefined,
+      );
       const m = new Map<string, any>();
       m.set('ok', res.ok);
       m.set('output', res.output);
       m.set('error', res.error);
+      m.set('parseMs', res.parseMs ?? 0);
+      m.set('frontEnd', res.frontEnd ?? 'ts');
       return m;
     },
+    /** Parse backend new interpreters use: "ts" or "osl". */
+    frontEnd: () => host.kernel.frontEnd(),
+    /** Switches the session's parse backend; returns the one in effect. */
+    setFrontEnd: (kind: any) => host.kernel.setFrontEnd(String(kind ?? 'ts')),
     log: (level: any, message: any) => {
       host.kernel.log(String(level ?? 'info'), String(message ?? ''));
       return true;

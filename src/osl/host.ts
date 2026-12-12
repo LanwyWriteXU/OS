@@ -67,6 +67,14 @@ export interface ScriptResult {
   ok: boolean;
   output: string;
   error: string;
+  /**
+   * Time spent in the front end (source → AST), in milliseconds. Reported
+   * separately because it is the one cost that changes by an order of magnitude
+   * when the backend switches, and the IDE shows it next to the run output.
+   */
+  parseMs?: number;
+  /** Backend that produced the AST: "ts" or "osl". */
+  frontEnd?: string;
 }
 
 export interface KernelApi {
@@ -106,8 +114,21 @@ export interface KernelApi {
   lock(): void;
   power(mode: string): void;
   factoryReset(): void;
-  /** Runs OSL source in an isolated interpreter and captures its output. */
-  runScript(source: string, path?: string): ScriptResult;
+  /**
+   * Runs OSL source in an isolated interpreter and captures its output.
+   *
+   * `backend` overrides the parse backend for this one run ("ts" or "osl"), so
+   * the IDE can measure the self-hosted parser without switching the whole
+   * session over to it.
+   */
+  runScript(source: string, path?: string, backend?: string): ScriptResult;
+  /** Parse backend for newly created interpreters: "ts" or "osl". */
+  frontEnd(): string;
+  /**
+   * Switches the parse backend. Returns the one actually in effect, so a caller
+   * asking for "osl" learns immediately if it could not be built.
+   */
+  setFrontEnd(kind: string): string;
   /** System log ring buffer. */
   log(level: string, message: string): void;
   logs(limit?: number): LogEntry[];

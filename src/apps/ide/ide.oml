@@ -65,6 +65,8 @@
           <Label class="ide-panel-title" text="{t('Output')}"/>
           <Label class="ui-badge {outputOk ? '' : 'danger'}" text="{status}" if="{status != ''}"/>
           <Spacer/>
+          <Checkbox bind="useOsl"/>
+          <Label class="ide-hint" text="{t('OSL parser')}"/>
           <IconButton icon="trash" title="Clear" onclick="clearOutput()"/>
           <IconButton icon="x" title="Close panel" onclick="togglePanel()"/>
         </HBox>

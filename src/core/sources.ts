@@ -83,7 +83,7 @@ are not written in OSL or OML.
 | Folder | What it holds |
 | --- | --- |
 | \`osl/\` | The OSL language: lexer, parser, interpreter, builtins |
-| \`osl/self/\` | The OSL front end written in OSL itself (bootstrapping) |
+| \`osl/self/\` | The OSL front end written in OSL itself (bootstrapping) — see below |
 | \`oml/\` | The OML renderer: parser, widgets, overlays |
 | \`core/\` | The kernel: file system, window manager, manifest, settings |
 | \`ui/\` | Highlighting, icons, dock and taskbar pointer handling |
@@ -102,11 +102,20 @@ To change what the desktop actually does, edit the running copy:
 
 - \`/usr/share/os/shell.oml\` and \`shell.osl\` — the desktop, taskbar, dock
 - \`/usr/share/apps/<id>/\` — one folder per application
+- \`/usr/share/os/lib/self/\` — \`lexer.osl\` and \`parser.osl\`, **the runnable
+  copies** of \`osl/self/\` here. Switch the parse backend with
+  \`sys.setFrontEnd("osl")\`; the kernel boots these, so an edit takes effect on
+  the next switch (or the next boot)
 - \`/usr/share/icons/*.svg\` — every icon
 - \`/usr/share/i18n/*.json\` — UI translations
 
 Those take effect on refresh, and the manifest in \`/etc/system-manifest.json\`
 protects your edits across upgrades.
+
+One exception worth knowing: \`osl/self/\` is the only folder here that also has
+a live copy, because it is the one part of \`src/\` the kernel can execute. Edit
+\`/usr/share/os/lib/self/\` for behaviour; this mirror keeps the same text for
+reading alongside the rest of the sources.
 
 ## Upgrading
 

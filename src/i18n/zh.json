@@ -312,6 +312,8 @@
   "Finished": "运行完成",
   "Failed": "运行失败",
   "Finished with no output": "运行完成（无输出）",
+  "Parsed with {0} in {1} ms": "解析器：{0}，耗时 {1} ms",
+  "OSL parser": "OSL 解析器",
   "Output": "输出",
   "Run": "运行",
   "Clear": "清空",

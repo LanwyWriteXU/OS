@@ -26,6 +26,47 @@ export type FrontEndKind = 'ts' | 'osl';
  */
 export const tsFrontEnd: FrontEnd = (source) => parseProgram(source);
 
+/* -------------------------------------------------------- session choice */
+
+/**
+ * Which backend new interpreters should use.
+ *
+ * Session-level rather than per-interpreter because the kernel builds
+ * interpreters in several places (each window, overlays, the terminal) and all
+ * of them must agree — a window parsed by one backend and its dialogs by another
+ * is not a state worth supporting.
+ *
+ * `osl` is opt-in. The OSL parser is 100–300× slower than the host one, so
+ * making it the default would turn every window open into a multi-second wait.
+ */
+let activeKind: FrontEndKind = 'ts';
+let oslBackend: FrontEnd | null = null;
+
+/**
+ * The backend a new interpreter should parse with. Falls back to the host
+ * parser whenever the OSL one has not been built yet — a half-switched session
+ * must still run.
+ */
+export function currentFrontEnd(): FrontEnd {
+  return activeKind === 'osl' && oslBackend ? oslBackend : tsFrontEnd;
+}
+
+/** What the session is currently set to (not what `currentFrontEnd()` returned). */
+export function frontEndKind(): FrontEndKind {
+  return activeKind;
+}
+
+/** Installs a built OSL front end. Called once, by whoever bootstraps it. */
+export function registerOslFrontEnd(fe: FrontEnd): void {
+  oslBackend = fe;
+}
+
+/** Switches the session; `osl` silently degrades until a backend is registered. */
+export function setFrontEndKind(kind: FrontEndKind): FrontEndKind {
+  activeKind = kind === 'osl' && !oslBackend ? 'ts' : kind;
+  return activeKind;
+}
+
 /* ------------------------------------------------------------- AST cache */
 
 /**

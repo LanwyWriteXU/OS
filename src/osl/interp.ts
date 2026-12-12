@@ -4,7 +4,7 @@
  *         OslClass | OslInstance
  */
 import { parseExpressionSource, parseStatementsSource, Node } from './parser';
-import { parseCached, tsFrontEnd, type FrontEnd } from './frontend';
+import { parseCached, currentFrontEnd, type FrontEnd } from './frontend';
 import { OslSyntaxError } from './lexer';
 
 export class OslError extends Error {
@@ -194,8 +194,12 @@ export class Interpreter {
   private callStack: Array<{ name: string; line: number }> = [];
   private currentLine = 0;
 
-  /** Source → AST backend, and the key the shared AST cache is filed under. */
-  frontEnd: FrontEnd = tsFrontEnd;
+  /**
+   * Source → AST backend, and the key the shared AST cache is filed under.
+   * Defaults to whatever the session chose; a caller that must pin the host
+   * parser (the bootstrap itself) passes `frontEnd` explicitly.
+   */
+  frontEnd: FrontEnd = currentFrontEnd();
 
   constructor(builtins: Record<string, any> = {}, options: InterpreterOptions = {}) {
     if (options.maxSteps !== undefined) this.maxSteps = options.maxSteps;

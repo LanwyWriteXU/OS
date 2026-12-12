@@ -19,6 +19,7 @@
  * goes through `truthy`, and `int`/`float` follow the host's parse rules.
  */
 import { Interpreter, NativeFunction, NativeObject } from './interp';
+import { tsFrontEnd } from './frontend';
 
 export interface SelfRuntimeOptions {
   /** Steps before abort. A full-corpus parse is ~25M; a single file is <5M. */
@@ -44,6 +45,11 @@ export function createSelfRuntime(opts: SelfRuntimeOptions = {}): Interpreter {
   const i = new Interpreter(
     {},
     {
+      // Pinned to the host parser, always. This interpreter exists to *build*
+      // the OSL front end; letting it pick up the session's choice would make
+      // the OSL parser parse itself into existence, which is the bootstrap knot
+      // this whole arrangement exists to avoid.
+      frontEnd: tsFrontEnd,
       maxSteps: opts.maxSteps ?? 200_000_000,
       maxDepth: opts.maxDepth ?? 100_000,
       tickEvery: 200_000,

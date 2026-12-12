@@ -27,6 +27,15 @@ import { WindowManager, type ManagedWindow } from './wm';
 import { Overlays } from '../oml/overlay';
 import { UiInstance } from '../oml/renderer';
 import { Interpreter } from '../osl/interp';
+import {
+  frontEndKind,
+  setFrontEndKind,
+  registerOslFrontEnd,
+  parseCached,
+  tsFrontEnd,
+  type FrontEnd,
+} from '../osl/frontend';
+import { createOslFrontEnd } from '../osl/boot-frontend';
 import { createBuiltins, formatTime } from '../osl/builtins';
 import type { Host, KernelApi, WindowHandle, WindowInfo, AppInfo, UiBridge } from '../osl/host';
 import { APPS, getApp, type AppDef } from '../apps/registry';
@@ -753,10 +762,25 @@ export class Kernel implements KernelApi {
   /**
    * Runs OSL source in a throw-away interpreter and captures its output.
    * Used by the IDE's Run button and by tooling that needs a sandboxed run.
+   *
+   * `backend` pins the parse backend for this run only. Parsing happens up front
+   * so its cost can be reported; `run()` then hits the AST cache, so the source
+   * is not parsed twice.
    */
-  runScript(source: string, path = '/home/user/unnamed.osl') {
+  runScript(source: string, path = '/home/user/unnamed.osl', backend?: string) {
     const lines: string[] = [];
-    const interp = new Interpreter();
+    const fe = this.resolveFrontEnd(backend);
+    const t0 = performance.now();
+    try {
+      // Warm the cache and time the front end in isolation. A parse error is
+      // re-thrown by run() below with its usual decoration, so swallow it here.
+      if (fe) parseCached(fe, source);
+    } catch {
+      /* reported by run() */
+    }
+    const parseMs = performance.now() - t0;
+
+    const interp = new Interpreter({}, fe ? { frontEnd: fe } : {});
     const base = this.makeSystemHost();
     const host: Host = { ...base, print: (s: string) => lines.push(String(s)) };
     const builtins = createBuiltins(interp, host);
@@ -764,14 +788,66 @@ export class Kernel implements KernelApi {
     interp.print = (s: string) => lines.push(String(s));
     // Scripts may import modules from the virtual file system.
     interp.loader = (p: string) => (this.vfs.exists(p) && !this.vfs.isDir(p) ? this.vfs.read(p) : null);
+    const name = fe === this.oslFrontEnd ? 'osl' : 'ts';
     try {
       interp.run(source, interp.globals, path);
-      return { ok: true, output: lines.join('\n'), error: '' };
+      return { ok: true, output: lines.join('\n'), error: '', parseMs, frontEnd: name };
     } catch (e: any) {
       const error = String(e?.message ?? e);
       this.log('error', error.split('\n')[0]);
-      return { ok: false, output: lines.join('\n'), error };
+      return { ok: false, output: lines.join('\n'), error, parseMs, frontEnd: name };
     }
+  }
+
+  /**
+   * Picks the backend for one run. An explicit `"osl"` builds the self-hosted
+   * parser on demand; anything else falls back to the session default.
+   */
+  private resolveFrontEnd(backend?: string): FrontEnd | null {
+    if (backend === 'osl') {
+      this.setFrontEnd('osl');
+      return this.oslFrontEnd;
+    }
+    if (backend === 'ts') {
+      return tsFrontEnd;
+    }
+    return frontEndKind() === 'osl' ? this.oslFrontEnd : null;
+  }
+
+  /* ------------------------------------------------------------- front end */
+
+  /** The built OSL parser, once someone has asked for it. */
+  private oslFrontEnd: FrontEnd | null = null;
+
+  /** Parse backend newly created interpreters use: `"ts"` or `"osl"`. */
+  frontEnd(): string {
+    return frontEndKind();
+  }
+
+  /**
+   * Switches the parse backend for everything built from now on.
+   *
+   * Building the OSL one is lazy and one-off: it boots `self/parser.osl` out of
+   * the VFS, so an edit to that file is picked up next boot. Any failure — a
+   * mistyped parser, a missing lexer — leaves the session on the host parser and
+   * logs the reason, because a desktop that refuses to open windows is a worse
+   * outcome than one that parses with the boring backend.
+   */
+  setFrontEnd(kind: string): string {
+    if (kind !== 'osl') return setFrontEndKind('ts');
+    if (!this.oslFrontEnd) {
+      try {
+        this.oslFrontEnd = createOslFrontEnd({
+          path: '/usr/share/os/lib/self/parser.osl',
+          loader: (p) => (this.vfs.exists(p) && !this.vfs.isDir(p) ? this.vfs.read(p) : null),
+        });
+        registerOslFrontEnd(this.oslFrontEnd);
+      } catch (e: any) {
+        this.log('error', `OSL 前端启动失败：${String(e?.message ?? e).split('\n')[0]}`);
+        return setFrontEndKind('ts');
+      }
+    }
+    return setFrontEndKind('osl');
   }
 
   /* --------------------------------------------------------------- logging */
@@ -1137,6 +1213,18 @@ export class Kernel implements KernelApi {
     // The Markdown reader is a library, not an app: Notes, Preview and the
     // manual all import this one file.
     this.installSystem('/usr/share/os/lib/markdown.osl', markdownOsl);
+    // The bootstrap front end: lexer.osl and parser.osl are ordinary OSL
+    // programs, so they belong with the system content — editable, and a
+    // refresh picks up an edit. The read-only mirror in /usr/src holds a copy
+    // too; this is the one the kernel can actually run.
+    const selfDir = '/usr/share/os/lib/self';
+    this.vfs.mkdir(selfDir, true, true);
+    for (const f of hostSources()) {
+      if (!f.path.startsWith('/usr/src/osl/self/')) continue;
+      const rel = f.path.slice('/usr/src/osl/self/'.length);
+      if (rel.includes('/')) continue;
+      this.installSystem(`${selfDir}/${rel}`, f.content);
+    }
     // The identity file: name, version and codename in one editable place.
     this.installSystem('/usr/share/os/brand.osl', brandOsl);
     this.installSystem(
