@@ -3,7 +3,8 @@
  * Values: number | string | boolean | null | Array | Map | OslFunction | NativeFunction |
  *         OslClass | OslInstance
  */
-import { parseProgram, parseExpressionSource, parseStatementsSource, Node } from './parser';
+import { parseExpressionSource, parseStatementsSource, Node } from './parser';
+import { parseCached, tsFrontEnd, type FrontEnd } from './frontend';
 import { OslSyntaxError } from './lexer';
 
 export class OslError extends Error {
@@ -145,6 +146,12 @@ export class ThrownSignal {
 export interface InterpreterOptions {
   maxSteps?: number;
   maxDepth?: number;
+  /**
+   * Source → AST backend. Defaults to the host parser. Swapping in the
+   * self-hosted one (`createOslFrontEnd`) is what stage S3 is for; the
+   * interpreter itself never needs to know which is in use.
+   */
+  frontEnd?: FrontEnd;
   /** 每执行 `tickEvery` 步回调一次；回调里抛异常即中断本次执行。 */
   onTick?: (steps: number, line: number) => void;
   /** 两次 onTick 之间的最小步数，默认 50 000（约 0.1 s）。 */
@@ -187,11 +194,15 @@ export class Interpreter {
   private callStack: Array<{ name: string; line: number }> = [];
   private currentLine = 0;
 
+  /** Source → AST backend, and the key the shared AST cache is filed under. */
+  frontEnd: FrontEnd = tsFrontEnd;
+
   constructor(builtins: Record<string, any> = {}, options: InterpreterOptions = {}) {
     if (options.maxSteps !== undefined) this.maxSteps = options.maxSteps;
     if (options.maxDepth !== undefined) this.maxDepth = options.maxDepth;
     if (options.tickEvery !== undefined) this.tickEvery = options.tickEvery;
     if (options.onTick) this.onTick = options.onTick;
+    if (options.frontEnd) this.frontEnd = options.frontEnd;
     this.tickAt = this.tickEvery;
     for (const [k, v] of Object.entries(builtins)) this.globals.define(k, v);
   }
@@ -246,7 +257,7 @@ export class Interpreter {
     const previous = this.modulePath;
     this.modulePath = path;
     try {
-      const ast = parseProgram(source);
+      const ast = parseCached(this.frontEnd, source);
       this.execBlock(ast.body, modEnv);
     } catch (e) {
       this.modules.delete(path);
@@ -262,7 +273,7 @@ export class Interpreter {
   run(source: string, env?: Env, path?: string): any {
     this.reset();
     if (path !== undefined) this.modulePath = path;
-    const ast = parseProgram(source);
+    const ast = parseCached(this.frontEnd, source);
     try {
       return this.execBlock(ast.body, env ?? this.globals);
     } catch (e) {

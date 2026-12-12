@@ -16,7 +16,8 @@
  * tokens / ast 在自举源码还不存在时只打印提示并以 0 退出，
  * 这样 harness 可以先于实现落地。
  */
-import { Interpreter, NativeFunction, NativeObject } from '../src/osl/interp';
+import { Interpreter } from '../src/osl/interp';
+import { createSelfRuntime, plainValue } from '../src/osl/self-runtime';
 import { lex } from '../src/osl/lexer';
 import { parseProgram } from '../src/osl/parser';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
@@ -53,32 +54,13 @@ function countNodes(ast: any): number {
 
 /* ------------------------------------------------------- 最小宿主（跑 OSL） */
 
-/** 只提供标准库中“纯计算”的部分，够 lexer/parser 用，且都不依赖 DOM / VFS。 */
+/**
+ * 跑自举源码用的解释器。内置库来自 self-runtime —— 内核构造自举前端时用的是
+ * 同一份，所以这里比对出的数字，直接对应系统里切换前端后的行为。
+ * 唯一在 devkit 侧保留的是 loader：把 VFS 语义的模块路径映射回仓库。
+ */
 function bareInterpreter(maxSteps = 900_000_000, maxDepth = 100_000): Interpreter {
-  const i = new Interpreter({}, { maxSteps, maxDepth });
-  i.print = () => null;
-  const g: Record<string, any> = {
-    print: () => null,
-    len: (v: any) => (typeof v === 'string' ? v.length : Array.isArray(v) ? v.length : (v?.size ?? 0)),
-    str: (v: any) => i.toStr(v),
-    int: (v: any) => parseInt(String(v), 10) || 0,
-    float: (v: any) => parseFloat(String(v)) || 0,
-    bool: (v: any) => i.truthy(v),
-    ord: (s: any) => String(s).charCodeAt(0),
-    chr: (n: any) => String.fromCharCode(Number(n)),
-    abs: Math.abs,
-    round: Math.round,
-    min: (...a: any[]) => Math.min(...a.map(Number)),
-    max: (...a: any[]) => Math.max(...a.map(Number)),
-    sum: (a: any[]) => (Array.isArray(a) ? a.reduce((x, y) => x + Number(y), 0) : 0),
-    range: (a: number, b?: number) => {
-      const s = b === undefined ? 0 : a;
-      const e = b === undefined ? a : b;
-      return Array.from({ length: Math.max(0, e - s) }, (_, k) => s + k);
-    },
-  };
-  for (const [k, v] of Object.entries(g)) i.define(k, new NativeFunction(k, v as any));
-  i.define('math', new NativeObject('math', { min: Math.min, max: Math.max, floor: Math.floor, ceil: Math.ceil, abs: Math.abs, round: Math.round, sqrt: Math.sqrt }));
+  const i = createSelfRuntime({ maxSteps, maxDepth });
   i.loader = (p: string) => {
     // 模块路径是 VFS 语义（/home/user/system/x.osl），这里映射回仓库路径
     const rel = p.replace(/^\/home\/user\//, '').replace(/^\//, '');
@@ -134,15 +116,8 @@ function diffValue(a: any, b: any, path = '$', out: string[] = []): string[] {
 }
 
 /** Map → 普通对象，便于和宿主的 plain object AST 比较。 */
-function plain(v: any): any {
-  if (v instanceof Map) {
-    const o: Record<string, any> = {};
-    for (const [k, val] of v) o[String(k)] = plain(val);
-    return o;
-  }
-  if (Array.isArray(v)) return v.map(plain);
-  return v;
-}
+/** OSL 的 dict 是 Map，转成普通对象后才能和宿主 AST 直接比对。 */
+const plain = plainValue;
 
 /* -------------------------------------------------------------- 子命令 */
 
