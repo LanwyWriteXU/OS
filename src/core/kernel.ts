@@ -40,6 +40,7 @@ import { createBuiltins, formatTime } from '../osl/builtins';
 import type { Host, KernelApi, WindowHandle, WindowInfo, AppInfo, UiBridge } from '../osl/host';
 import { APPS, getApp, type AppDef } from '../apps/registry';
 import { iconSvg, setIconSource, bundledIcons } from '../ui/icons';
+import { applyUserCss, USER_CSS_PATH, USER_CSS_TEMPLATE } from '../ui/user-style';
 import { t as tr, setCatalog, catalogJson, catalogFor, type Lang } from '../i18n';
 
 interface AppInstance {
@@ -118,6 +119,9 @@ export class Kernel implements KernelApi {
     this.vfs.onChange(() => {
       this.iconCache.clear();
       this.brandCache = undefined;
+      // Cheap and idempotent: a lookup plus a text compare. Editing
+      // /usr/share/user.css from any editor lands here and repaints the shell.
+      this.refreshUserStyle();
       for (const inst of this.instances.values()) inst.ui.scheduleRefresh();
     });
     this.wm.onChange = () => {
@@ -178,6 +182,18 @@ export class Kernel implements KernelApi {
       this.online = false;
       this.shellUi?.scheduleRefresh();
     });
+  }
+
+  /**
+   * Re-reads `/usr/share/user.css` into a `<style>` at the end of `<head>`.
+   *
+   * Called at boot and on every VFS change. A malformed sheet cannot break the
+   * desktop — CSS fails by rule, and the shipped sheets underneath stay intact
+   * (see `ui/user-style.ts`), which is what makes it safe to let this file hold
+   * arbitrary rules without a validation gate.
+   */
+  private refreshUserStyle() {
+    applyUserCss((p) => (this.vfs.exists(p) && !this.vfs.isDir(p) ? this.vfs.read(p) : null));
   }
 
   /* -------------------------------------------------------------- sensors */
@@ -289,6 +305,7 @@ export class Kernel implements KernelApi {
   async boot(root: HTMLElement) {
     this.root = root;
     this.seedSystemFiles();
+    this.refreshUserStyle();
     this.loadCatalogs();
     this.loadAppRegistry();
 
@@ -1231,6 +1248,10 @@ export class Kernel implements KernelApi {
       '/usr/share/os/README.md',
       `# System sources\n\n- \`shell.osl\` / \`shell.oml\` — the desktop, taskbar and dock\n- \`dialog.oml\` / \`menu.oml\` — dialogs and context menus\n- \`lib/markdown.osl\` — the Markdown reader shared by Notes, Preview and Docs\n- \`/usr/share/apps/<id>/\` — one folder per application\n- \`/usr/share/icons/*.svg\` — every icon, editable and overridable\n- \`/usr/share/i18n/*.json\` — UI translations\n\nUse \`i18n.reload()\` in OSL to re-read the catalogues after editing them.\n\n## Upgrading\n\nThe kernel installs these files and records their hashes in\n\`/etc/system-manifest.json\`. On boot an untouched file is refreshed from\nthe bundle, while a file you edited is left alone — so local changes survive\nan upgrade. Delete a file to get the shipped copy back.\n`,
     );
+    // The user's own stylesheet. Loaded after every shipped sheet, so an
+    // override wins on equal specificity without `!important` and without
+    // editing files the bundle owns. Deleting it reverts to stock.
+    this.installSystem(USER_CSS_PATH, USER_CSS_TEMPLATE);
     // Never clobber translations a user may have edited by hand.
     for (const lang of ['en', 'zh'] as Lang[]) {
       const p = `/usr/share/i18n/${lang}.json`;

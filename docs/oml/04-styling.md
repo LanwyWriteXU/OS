@@ -67,10 +67,46 @@ CSS 变量，不要在 OML 里硬编码颜色。
 
 ```css
 .my-badge {
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  background: var(--accent-a18);
   color: var(--accent);
 }
 ```
+
+> 这个构建的 Chromium 不支持 `color-mix()`，所有强调色都预先算成了
+> `--accent-a8` … `--accent-a72` 这批变量。写 `color-mix` 会整条声明失效。
+
+## 用户样式表
+
+四份系统样式表（`base` / `shell` / `apps` / `terminal`）在构建期被内联，改不了
+运行结果；想读它们，去 `/usr/src/styles/*.css`（只读快照）。
+
+要加规则，改这一份：
+
+```
+/usr/share/user.css
+```
+
+它被注入到所有系统样式**之后**，同优先级下后者胜 —— 覆盖不需要 `!important`，
+也不用动系统文件。**保存即生效**：内核监听 VFS，改完当场重绘，没有 reload 这一步
+（IDE、编辑器、文件管理器里改都一样）。
+
+```css
+/* /usr/share/user.css */
+:root { --radius: 2px; --radius-sm: 2px; }
+body[data-theme="dark"] { --accent: #ff9f45; }
+
+/* 只改一个应用：窗口元素带 data-app */
+.win[data-app="calculator"] .cal-key { border-radius: 2px; }
+```
+
+写坏了不会白屏：CSS 按规则失效，系统那几份仍在下面兜着，最坏是自定义部分
+不生效。删掉这个文件就是回退（下次启动会重建一份空模板，仍然没有自定义规则）。
+
+**为什么不用 `@layer`**：目标环境早于 `color-mix`，也可能早于层叠层，所以靠
+注入顺序而不是层。效果一样，兼容性没有额外要求。
+
+**为什么不给每个应用单开一份 CSS**：没必要。所有应用在同一个文档里，用户样式表
+用 `.win[data-app="…"]` 就能作用域化，一份文件比 N 份更好找。真需要拆分时再加。
 
 ## 全局外观开关
 

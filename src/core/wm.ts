@@ -98,6 +98,11 @@ export class WindowManager {
 
     const el = document.createElement('div');
     el.className = 'win opening';
+    // Which app owns this window. Not used by the window manager itself, but it
+    // is the stable hook a user stylesheet needs: `.win[data-app="calculator"]`
+    // scopes rules to one application without depending on its internal class
+    // names, which are free to change.
+    el.setAttribute('data-app', opts.appId);
     el.style.left = `${left}px`;
     el.style.top = `${top}px`;
     el.style.width = `${width}px`;

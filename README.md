@@ -13,6 +13,8 @@
   `/usr/src` 是构建时的**仓库快照**（TypeScript、CSS 和 OSL 全都在，只读，改了不生效，
   要重新构建）；`/usr/share` 是**可改的运行副本**（改完刷新即生效）。
 - 界面不是写死的模板：任务栏、开始菜单、通知面板都是 `shell.oml` 里的标签，交互逻辑在 `shell.osl` 里。
+- 外观也是开放的：`/usr/share/user.css` 加载在所有系统样式之后，写什么赢什么，
+  不需要 `!important`，保存即重绘，删掉就回退。窗口带 `data-app`，可以只改一个应用。
 - 解析器可以换：`sys.setFrontEnd("osl")` 之后，所有解释器都用 OSL 写的自举解析器解析 OSL
   （IDE 输出面板有个复选框可以单次试）。默认仍是 TypeScript 那个，快两个数量级。
 
