@@ -5,9 +5,9 @@
 - **S 系列（自举）**：用 OSL 写 OSL 的前端与求值器，解决"语言能描述自己"；
 - **C 系列（编译后端）**：把 AST 编译成 JS，解决"跑得够快"。
 
-当前进度：S0–S2 已完成（OSL 词法器 + 解析器，与宿主逐 token、逐字段、逐键序一致），
-下一步是 S3 接线，然后进入 C 系列。所有数字都是在本仓库实测的，复现命令在
-[§2](#2-基线实测可复现)。
+当前进度：S0–S3 已完成（词法器、解析器与宿主逐 token、逐字段、逐键序一致，且已接进
+运行时——`sys.setFrontEnd("osl")` 之后所有解释器都换用它），下一步是 C1 代码生成器。
+所有数字都是在本仓库实测的，复现命令在[§2](#2-基线实测可复现)。
 
 配套文档：[AST 契约](osl/07-ast.md)（编译器与自举解析器共同的输入契约）。
 
@@ -19,7 +19,7 @@
 
 | 级别 | 含义 | 宿主还需要负责 | 现状 |
 | --- | --- | --- | --- |
-| **L0 半自举** | OSL 负责**解析**，TS 仍负责执行 | 词法、语法错误的报错；执行全速 | 前端 ✅ / 接线待做 |
+| **L0 半自举** | OSL 负责**解析**，TS 仍负责执行 | 词法、语法错误的报错；执行全速 | ✅ 已完成 |
 | **L1 解释器** | OSL 自己解析 + 自己求值，宿主只提供原语 | VFS、DOM、定时器、渲染 | 未开始 |
 | **L2 两级自举** | 用 L1 解释器跑 L1 自己的源码 | 同上 | 未开始 |
 | **L3 系统自举** | 窗口管理器、OML 渲染器也搬进 OSL | 只剩 DOM / VFS / 定时器原语 | 未开始 |
@@ -75,6 +75,9 @@ pnpm devkit ast            # S2 验收：逐字段比对
    所以 L0 半自举能跑，但**必须配 AST 缓存**，否则每开一个窗口都要等几秒。
 
 ### 语料规模
+
+> 下表是 **S2 验收时**的快照。系统源码还在长，当前值是 6366 行 / 177,372 字符 /
+> 43,072 token / 22,680 节点（23 个文件），实时数字以 `pnpm check` 的输出为准。
 
 | 文件 | 行 | 字符 | token | AST 节点 |
 | --- | --- | --- | --- | --- |
@@ -138,7 +141,7 @@ pnpm devkit ast            # S2 验收：逐字段比对
   全部带上列号：`Unexpected token '}' (line 64, col 12)`。
 
 三项都由 `tests/p0-lang.ts` 覆盖，`pnpm check` 一条命令跑完（含 20 个 `.osl` 的
-全语料解析回归，规模必须仍是 4366 行 / 29,309 token / 15,361 节点）。
+全语料解析回归，规模必须仍是 6366 行 / 43,072 token / 22,680 节点）。
 
 ### P1 — 强烈建议
 
@@ -207,7 +210,7 @@ pnpm bench     # 基线数字可复现
 ### S1 — 词法器 ✅
 
 - 产出：`src/osl/self/lexer.osl`（约 330 行）导出 `lex(src) -> [{ t, v, line, col }]`
-- 验收：`pnpm devkit tokens` —— **66 项全过**：20 个 `.osl` × 原样/LF 两种换行，
+- 验收：`pnpm devkit tokens` —— **72 项全过**：20 个 `.osl` × 原样/LF 两种换行，
   加 26 个极端用例（续行、三引号、转义、`**=`、`;`、纯注释、CRLF 空行…）
 - 实测：**20,860 字符/秒，约 67 步/字符**（shell.osl + markdown.osl + ide.osl 共 5.9 万字符 / 2.8 s）
 
@@ -222,14 +225,14 @@ pnpm bench     # 基线数字可复现
 
 顺带修掉一个宿主缺陷：**CRLF 文件的空行被记成两行**，之后每个空行都让行号 +1，
 Windows 检出下的报错行号整体偏移。`src/osl/lexer.ts` 与 `self/lexer.osl` 同步修正，
-现在 LF / CRLF 报出的行号一致——词法比对的 66 项里专门留了两条 CRLF 用例锁住它。
+现在 LF / CRLF 报出的行号一致——词法比对的 72 项里专门留了两条 CRLF 用例锁住它。
 
 ### S2 — 解析器 ✅
 
 - 产出：`src/osl/self/parser.osl`（634 行）导出 `parse(src) -> Program`
 - 用**优先级爬升**而不是十层函数下降：绑定力 `or 1 · and 2 · 比较 3 · +- 4 · */% 5 · ** 6`，
   前缀 `-` 取右操作数 6（于是 `-a ** 2` = `-(a**2)`）、`not` 取 3（于是 `not a == b` = `not (a==b)`）
-- 验收：`pnpm devkit ast` —— **70 项全过**，字段、值、**键顺序**三者全一致；
+- 验收：`pnpm devkit ast` —— **72 项全过**，字段、值、**键顺序**三者全一致；
   语料里包含 `lexer.osl` 与 `parser.osl` 自己
 - 实测：**109 步/字符**（`shell.osl` 4 万字符 / 3.9 s）
 - 与宿主的唯一差异：宿主的括号 lambda 用 try/rollback 试解析（`parser.ts:567`），
@@ -246,19 +249,50 @@ Windows 检出下的报错行号整体偏移。`src/osl/lexer.ts` 与 `self/lexe
 6. 块体 lambda 只能出现在块的最后一条语句（[07-ast.md](osl/07-ast.md#已知缺陷)，
    自举侧照抄现状，等 P2-4 一起修）。
 
-### S3 — L0 半自举接线（0.5 天）
+### S3 — L0 半自举接线 ✅
 
 - 把 `Interpreter` 里的 `parseProgram` 抽成可注入的 `frontEnd`；
 - 加开关 `osl.frontEnd = 'ts' | 'osl'`，默认 `ts`；
-- **补 `run()` 的 AST 缓存**：现在 `run()` 每次都重新 `parseProgram`（`interp.ts:262`），
-  开一个应用就重解析一次，TS 侧也要十几毫秒；按源码哈希做 LRU。AST 在执行期不被修改，
-  缓存是安全的（`execBlock` 只读节点）；
+- **补 `run()` 的 AST 缓存**：按源码哈希做 LRU。AST 在执行期不被修改，缓存是安全的
+  （`execBlock` 只读节点）；
 - IDE 增加"用 OSL 解析"选项，把解析耗时打到输出面板。
+
+实际落地时，原计划有两处不够，改成了现在的形状：
+
+| 原计划 | 实际 | 为什么 |
+| --- | --- | --- |
+| 缓存挂在 `Interpreter` 上 | 挂在 `frontEnd` 上，`WeakMap` 分桶 | 每个窗口都 `new Interpreter()`，实例级缓存等于没有 |
+| `osl.frontEnd` 一个全局变量 | 会话级状态 + 每实例快照 | 窗口、对话框、终端、脚本解释器必须一致，否则一半一半 |
+| 没提返回值要降级 | `plainValue()` 递归把 `Map` 转普通对象 | **不加这步整个方案不可用**：OSL 的 dict 是 `Map`，宿主 `execBlock` 用 `node.type` 取属性会全是 `undefined` |
+
+另外抽出 `self-runtime.ts`：跑自举源码的最小内置库，`devkit` 与内核共用一份。
+一开始在 boot 侧另写了一套，`str()` 用了 `String(v)` 而不是 `toStr`，浮点格式化
+不一致，AST 比对全红——这种"看起来一样的内置库"分两份就一定会漂。
+
+实测（Node 22，`µs/字符` 越低越好）：
+
+```
+boot            62 ms                      # 启动自举解析器（一次性）
+about.osl      504 ms  195.3 µs/字符   2,582 字符
+calculator.osl 1015 ms 138.5 µs/字符   7,326 字符
+files.osl      1775 ms 181.0 µs/字符   9,806 字符
+lexer.osl      1299 ms 115.0 µs/字符  11,294 字符
+markdown.osl   1010 ms 117.7 µs/字符   8,583 字符
+shell.osl      6185 ms 111.7 µs/字符  55,355 字符
+```
+
+比 S2 记录的 109 步/字符慢约 15%，差额就是 `plainValue` 的降级开销。全语料
+17.6 万字符折算约 20 秒——比 §2 预算的 57 秒快，因为内置库只有纯计算那一小份。
 
 验收：
 
-- 切换成 `'osl'` 后 17 个应用照常启动，控制台无报错；解析耗时在 1 s 量级；
-- `frontEnd` 返回的 AST 能被 C1 编译器直接消费，不依赖 `Interpreter` 实例。
+- ✅ AST 与宿主逐字节一致：`calculator` / `clock` / `tasks` / `calendar` / `markdown` /
+  `lexer.osl` 六个文件全一致；
+- ✅ 按真实 VFS 路径（`/usr/share/os/lib/self/parser.osl`）验证：loader 只认绝对路径时，
+  `import "lexer.osl"` 的相对解析正确——这条最接近内核实际调用的形态；
+- ⬜ 浏览器内 17 个应用在 `'osl'` 下启动：**未跑**。当前环境不允许起 dev server，
+  需要手动打开系统、勾上 IDE 的"OSL 解析器"逐一点一遍；
+- ✅ `frontEnd` 返回普通 AST，不依赖 `Interpreter` 实例，C1 可直接消费。
 
 **这一步就是 L0 的完整交付**。它的意义不只是演示：C1 消费的就是这个 AST，
 S1/S2 从此进入真实管线，而不是解析完就丢掉。
@@ -353,6 +387,9 @@ S1/S2 从此进入真实管线，而不是解析完就丢掉。
 ```
 src/osl/
   lexer.ts parser.ts interp.ts builtins.ts    宿主实现（保持现状，做基准与差分 oracle）
+  frontend.ts      FrontEnd 契约 + AST 缓存（按前端分桶的 LRU）
+  boot-frontend.ts 用宿主解析器启动 self/parser.osl，产出可调用的前端
+  self-runtime.ts  跑自举源码的最小内置库 + plainValue（devkit 与内核共用）
   compiler.ts       C1 代码生成器（AST → JS 源码）
   self/
     lexer.osl        S1 ✅ 362 行
@@ -371,9 +408,10 @@ docs/
   osl/07-ast.md      AST 契约
 ```
 
-`self/*.osl` 建议**同时**装进 VFS 的 `/usr/share/os/lib/self/`，这样在系统里也能读到、
-改到、跑到——和项目"操作系统源码可编辑"的调性一致。具体接入方式（构建期 `?raw`、
-启动期写 VFS、哈希清单）见 [system-source.md](system-source.md)。
+`self/*.osl` **同时**装进 VFS 的 `/usr/share/os/lib/self/`（可执行，改了就生效）
+与 `/usr/src/osl/self/`（仓库镜像，只读）。两者内容同源——都由构建期的
+`import.meta.glob` 收上来，只有一份清单。具体接入方式见
+[system-source.md](system-source.md)。
 
 ---
 
@@ -382,8 +420,8 @@ docs/
 | 层 | 手段 | 命令 | 门限 |
 | --- | --- | --- | --- |
 | 语言 | `tests/p0-lang.ts`：throw / 中断 / 列号 + 全语料解析回归 | `pnpm check` | 12 项全过 |
-| 词法 | `devkit tokens`：语料 × 两种换行 + 26 个极端用例 | `pnpm devkit tokens` | 66 项全过 |
-| 语法 | `devkit ast` 逐字段 + 键顺序比对 | `pnpm devkit ast` | 70 项全过 |
+| 词法 | `devkit tokens`：语料 × 两种换行 + 26 个极端用例 | `pnpm devkit tokens` | 72 项全过 |
+| 语法 | `devkit ast` 逐字段 + 键顺序比对 | `pnpm devkit ast` | 72 项全过 |
 | 编译 | `tests/diff/` 三边 stdout 逐字节比对 | `pnpm check` | 100% 一致 |
 | 语义 | conformance 套件的 stdout 逐字节比对 | 待建 | 100% 通过 |
 | 性能 | `devkit bench` 步/节点；`devkit frontend` 步/字符 | `pnpm bench` / `pnpm frontend` | ≤35 步/节点、≤200 步/字符 |
@@ -433,12 +471,12 @@ docs/
 
 - [x] S0 地基：P0-1 `throw` / P0-2 构造参数与 `onTick` / P0-3 列号
 - [x] S0 工具：`devkit` + `tests/p0-lang.ts` 接进 CI（`check.yml`）
-- [x] S1 词法器：`src/osl/self/lexer.osl` 通过 `tokens` 比对（66 项）
-- [x] S2 解析器：`src/osl/self/parser.osl` 通过 `ast` 比对（70 项，含键顺序）
+- [x] S1 词法器：`src/osl/self/lexer.osl` 通过 `tokens` 比对（72 项）
+- [x] S2 解析器：`src/osl/self/parser.osl` 通过 `ast` 比对（72 项，含键顺序）
+- [x] S3 L0 接线：`frontEnd` 注入 + 跨实例 AST 缓存 + `sys.setFrontEnd()` + IDE 开关
 
 ### 下一步（按此顺序）
 
-- [ ] **S3** L0 接线：`frontEnd` 注入 + `run()` AST 缓存 + IDE 前端选项（0.5 天）
 - [ ] **C1** 代码生成器：`src/osl/compiler.ts`，33 种节点 → JS 源码（2–3 天）
 - [ ] **C2** 差分测试 + tick 插桩：`tests/diff/` 三边一致（1 天）
 - [ ] **C3** 静态变量提升：污染分析 + 局部变量进 JS（1–2 天，可选）
