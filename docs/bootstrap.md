@@ -9,6 +9,7 @@
 运行时——`sys.setFrontEnd("osl")` 之后所有解释器都换用它），C1 已完成（`sys.setBackend("compile")`
 之后新建的解释器改用生成的 JS，自举解析器快 13 倍），下一步是 C2 的三边差分。
 所有数字都是在本仓库实测的，复现命令在[§2](#2-基线实测可复现)。
+文中的实现位置多是写这段时的行号，重构后会漂；按文件名加相邻的符号名搜更快。
 
 配套文档：[AST 契约](osl/07-ast.md)（编译器与自举解析器共同的输入契约）。
 
@@ -141,7 +142,7 @@ pnpm devkit ast            # S2 验收：逐字段比对
 - 已做：`Token.col`（1 基、按字符计）、`OslSyntaxError.col`，词法器与解析器的报错
   全部带上列号：`Unexpected token '}' (line 64, col 12)`。
 
-三项都由 `tests/p0-lang.ts` 覆盖，`pnpm check` 一条命令跑完（含 20 个 `.osl` 的
+三项都由 `tests/p0-lang.ts` 覆盖，`pnpm check` 一条命令跑完（含 23 个 `.osl` 的
 全语料解析回归，规模必须仍是 6366 行 / 43,072 token / 22,680 节点）。
 
 ### P1 — 强烈建议

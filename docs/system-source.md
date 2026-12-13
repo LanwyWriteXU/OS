@@ -30,14 +30,14 @@
 ### 1.1 构建期：内联
 
 ```ts
-// src/core/kernel.ts:5-17
+// src/core/kernel.ts 顶部
 import shellOsl from '../system/shell.osl?raw';
 import docOslZh from '../docs/osl.zh.md?raw';
 ```
 
-- 17 个应用在 `src/apps/registry.ts:5-38` 成对导入 `.oml` / `.osl`，组成 `APPS`；
-- 对话框与右键菜单在 `src/oml/overlay.ts:4-5`；
-- 图标用批量 glob 内联，见 `src/ui/icons.ts:5-9`：
+- 17 个应用在 `src/apps/registry.ts` 顶部成对导入 `.oml` / `.osl`，组成 `APPS`；
+- 对话框与右键菜单在 `src/oml/overlay.ts` 顶部；
+- 图标用批量 glob 内联，见 `src/ui/icons.ts` 的 `import.meta.glob`：
 
 ```ts
 const modules = import.meta.glob('../assets/icons/*.svg', {
@@ -50,18 +50,18 @@ const modules = import.meta.glob('../assets/icons/*.svg', {
 
 ### 1.2 启动期：镜像进 VFS
 
-`Kernel.boot()` 的第一件事（`src/core/kernel.ts:236-294`）：
+`Kernel.boot()` 开头的三步（`src/core/kernel.ts`）：
 
-| 步骤 | 位置 | 产物 | 待做 | 待做 | 待做 | 待做 | 待做 |
+| 步骤 | 位置 | 产物 |
 | --- | --- | --- |
-| `seedSystemFiles()` | `kernel.ts:810-950` | `/usr/share/{os,apps,i18n,icons,applications,doc}`、`/etc/apps.json` |
-| `loadCatalogs()` | `kernel.ts:984-1000` | `/usr/share/i18n/*.json` 浅合并到内置词条 |
-| `loadAppRegistry()` | `kernel.ts:524-559` | `/etc/apps.json` 覆盖名称/图标/尺寸/隐藏 |
+| `seedSystemFiles()` | `Kernel.seedSystemFiles()` | `/usr/share/{os,apps,i18n,icons,applications,doc}`、`/etc/apps.json` |
+| `loadCatalogs()` | `Kernel.loadCatalogs()` | `/usr/share/i18n/*.json` 浅合并到内置词条 |
+| `loadAppRegistry()` | `Kernel.loadAppRegistry()` | `/etc/apps.json` 覆盖名称/图标/尺寸/隐藏 |
 
-写入顺序：先建目录，再逐应用写 `.osl` / `.oml`（`kernel.ts:829-833`），然后元数据
+写入顺序：先建目录，再逐应用写 `.osl` / `.oml`（`seedSystemFiles()` 的应用循环），然后元数据
 （`app.json` 与 `/etc/apps.json` 只在缺失时创建，不覆盖用户编辑）、README、
-shell 四件套（`kernel.ts:884-887`）、`lib/markdown.osl`、`brand.osl`（身份）、语言包、全部图标
-（`kernel.ts:903-905`）、语言参考文档、模板应用 `hello`，最后 `manifest.save()`
+shell 四件套、`lib/markdown.osl`、`brand.osl`（身份）、语言包、全部图标、
+语言参考文档、模板应用 `hello`，最后 `manifest.save()`
 并写 `/etc/apps-seed`（只记录这一版的构建号，不参与覆盖判定）。
 
 > **窗口尺寸写在应用自己的 OML 里。** 根元素
@@ -71,29 +71,28 @@ shell 四件套（`kernel.ts:884-887`）、`lib/markdown.osl`、`brand.osl`（�
 > 只有一个来源。
 
 VFS 本身是 `Map<path, FsNode>`（`src/core/fs.ts`）：**读同步**（OSL 是同步语言），
-写进队列后 40 ms 批量刷进 IndexedDB（`fs.ts:168-194`），刷新页面文件还在。
+写进队列后 40 ms 批量刷进 IndexedDB，刷新页面文件还在。
 
 ### 1.3 运行时：VFS 优先
 
 ```ts
-// 系统外壳 — kernel.ts:263-265
+// 系统外壳
 const shellOslSrc = this.vfs.exists('/usr/share/os/shell.osl')
   ? this.vfs.read('/usr/share/os/shell.osl') : shellOsl;
 
-// 应用 — kernel.ts:414-426
+// 应用
 const oslSrc = this.vfs.exists(oslPath) ? this.vfs.read(oslPath) : app.osl;
 ```
 
-bundle 里的字符串只是**回退值**。模块加载同理：`interp.loader` 直接指向 VFS
-（`kernel.ts:260`、`:396`），所以 `import "lib/x.osl"` 拿到的也是改过的版本。
+bundle 里的字符串只是**回退值**。模块加载同理：`interp.loader` 直接指向 VFS，
+所以 `import "lib/x.osl"` 拿到的也是改过的版本。
 
 两处例外同样遵循"文件优先"：
 
-- **图标**：`setIconSource(name => resolveIcon(name))`（`kernel.ts:92`）把
-  `iconSvg()` 的查找重定向到 `/usr/share/icons/<name>.svg`，带缓存，VFS 变更时
-  失效（`kernel.ts:93-96`、`:509-522`）。
+- **图标**：`setIconSource(name => resolveIcon(name))` 把
+  `iconSvg()` 的查找重定向到 `/usr/share/icons/<name>.svg`，带缓存，VFS 变更时失效。
 - **语言包**：`loadCatalogs()` 把 `/usr/share/i18n/*.json` 合并进内置目录，改完
-  调 `i18n.reload()` 生效（`kernel.ts:999-1005`）。
+  调 `i18n.reload()` 生效。
 
 ### 1.4 改动生效方式
 
@@ -102,7 +101,7 @@ bundle 里的字符串只是**回退值**。模块加载同理：`interp.loader`
 | 桌面 / 任务栏 / 开始菜单 | `/usr/share/os/shell.oml`、`shell.osl` | 刷新页面 |
 | 对话框与右键菜单 | `/usr/share/os/dialog.oml`、`menu.oml` | 刷新页面 |
 | 单个应用 | `/usr/share/apps/<id>/<id>.{oml,osl}` | 关掉窗口重开 |
-| Markdown 渲染 | `/usr/share/os/lib/markdown.osl` | 重开应用（模块有 per-interpreter 缓存，`interp.ts:235`） |
+| Markdown 渲染 | `/usr/share/os/lib/markdown.osl` | 重开应用（模块按解释器缓存） |
 | 图标 | `/usr/share/icons/<name>.svg` | 刷新页面 |
 | 语言包 | `/usr/share/i18n/*.json` | `i18n.reload()` 或刷新 |
 | 语言参考 | `/usr/share/doc/*.md` | 重开 Language Docs |
@@ -171,10 +170,10 @@ let CODENAME = "Origin"
 `seedSystemFiles → installShortcuts/installFileDrop → mount`，并且挂载失败会自动
 用出厂版本重试（见 §4.3）。
 
-### 3.4 用户不知道自己跑的是哪一份
+### 3.4 状态只在编辑器里看得到
 
-没有任何界面提示"这个文件已被修改"。用户改完 `shell.osl` 又希望回到出厂版本时，
-只能靠记忆删文件。
+编辑器打开系统文件时会给出 `Factory` / `Modified` / `Update available`，但文件管理器
+与设置页没有对应入口。用户改完 `shell.osl` 想回到出厂版本，仍然得先想起这个文件改过。
 
 ---
 
@@ -309,7 +308,7 @@ OSL 只可缓存 `parse`，顶层执行有副作用，不能缓存。这与
 ### 验收
 
 ```bash
-pnpm check     # tsc --noEmit + 语言验收 72 项 + tests/manifest.ts
+pnpm check     # tsc --noEmit + 语言验收 12 项 + AST 比对 72 项 + 编译器差分 + manifest / 用户样式
 ```
 
 `SystemManifest` 不依赖 DOM，`tests/manifest.ts` 用假 VFS 覆盖了：缺失写入、相同跳过、
@@ -330,7 +329,7 @@ pristine 升级、已修改保留（含后续版本继续保留）、恢复原�
 
 - **加密哈希或签名。** 没有安全模型，`crypto.subtle` 还是异步的，会把同步的 boot
   链路搞复杂。当前哈希只回答"和你给我的那份是否一致"，文档里不要写成"完整性保护"。
-- **把样式表塞回 VFS。** 1.1.9 试过又撤了（`kernel.ts:906-908`），纯解释型系统用不到。
+- **把样式表塞回 VFS。** 1.1.9 试过又撤了，纯解释型系统用不到。
 - **自动合并。** 见 §5。
 - **在 L3 之前重做刷新模型。** 全量刷新是可预测性的来源，等闭包编译把 ×20 的税率
   降下来再谈。
