@@ -65,11 +65,12 @@ shell 四件套、`lib/markdown.osl`、`brand.osl`（身份）、语言包、全
 语言参考文档、模板应用 `hello`，最后 `manifest.save()`
 并写 `/etc/apps-seed`（只记录这一版的构建号，不参与覆盖判定）。
 
-> **窗口尺寸写在应用自己的 OML 里。** 根元素
-> `<Window width="…" height="…" min-width="…" min-height="…">` 决定窗口打开的大小
-> 和缩放下限；`/etc/apps.json` 不再抄一份（启动时读到 `version < 2` 会剥掉内置应用
-> 的四个尺寸字段，保留 id/name/icon/hidden）。注册表仍可为单次安装覆盖尺寸，但出厂值
-> 只有一个来源。
+!!! note "窗口尺寸写在应用自己的 OML 里"
+
+    根元素 `<Window width="…" height="…" min-width="…" min-height="…">` 决定窗口
+    打开的大小和缩放下限；`/etc/apps.json` 不再抄一份（启动时读到 `version < 2` 会
+    剥掉内置应用的四个尺寸字段，保留 id/name/icon/hidden）。注册表仍可为单次安装
+    覆盖尺寸，但出厂值只有一个来源。
 
 VFS 本身是 `Map<path, FsNode>`（`src/core/fs.ts`）：**读同步**（OSL 是同步语言），
 写进队列后 40 ms 批量刷进 IndexedDB，刷新页面文件还在。

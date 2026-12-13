@@ -72,8 +72,10 @@ CSS 变量，不要在 OML 里硬编码颜色。
 }
 ```
 
-> 这个构建的 Chromium 不支持 `color-mix()`，所有强调色都预先算成了
-> `--accent-a8` … `--accent-a72` 这批变量。写 `color-mix` 会整条声明失效。
+!!! warning "这个构建的 Chromium 不支持 `color-mix()`"
+
+    所有强调色都预先算成了 `--accent-a8` … `--accent-a72` 这批变量。写 `color-mix`
+    会整条声明失效。
 
 ## 用户样式表
 

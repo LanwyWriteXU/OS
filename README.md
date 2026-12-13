@@ -4,7 +4,7 @@
 
 名字取自 **oriel** —— 建筑上向外凸出的那扇窗。全称 **Oriel System**，缩写仍是 **OS**。
 
-![桌面](docs/screenshots/desktop.jpg)
+![桌面](docs/docs/assets/screenshots/desktop.jpg)
 
 ## 它是什么
 
@@ -21,9 +21,9 @@
 
 | IDE | mac 风格 |
 | --- | --- |
-| ![IDE](docs/screenshots/ide.jpg) | ![mac](docs/screenshots/macos.jpg) |
+| ![IDE](docs/docs/assets/screenshots/ide.jpg) | ![mac](docs/docs/assets/screenshots/macos.jpg) |
 
-更多在 [docs/screenshots/](docs/screenshots/)。
+更多在 [docs/docs/assets/screenshots/](docs/docs/assets/screenshots/)。
 
 ## 自带应用
 
@@ -107,7 +107,7 @@ fn reset():
 </Window>
 ```
 
-完整语法在 [docs/osl/](docs/osl/01-overview.md) 与 [docs/oml/](docs/oml/01-overview.md)，系统里的语言文档应用是同一份内容。
+完整语法在 [docs/docs/osl/](docs/docs/osl/01-overview.md) 与 [docs/docs/oml/](docs/docs/oml/01-overview.md)，系统里的语言文档应用是同一份内容。
 
 ## 能改什么
 
@@ -117,7 +117,7 @@ fn reset():
 2. **改桌面** —— `/usr/share/os/shell.oml` 是任务栏与开始菜单的结构，`shell.osl` 是行为。改完刷新页面。
 3. **改应用** —— `/usr/share/apps/<id>/` 下每个应用一对文件，改完关掉窗口重开。想从头写，抄 `hello`。
 
-改坏了不会开不了机：挂载失败会自动回退到出厂版本，并弹一条通知。升级也只更新你没动过的文件，手改的留着。这些规则写在 [docs/system-source.md](docs/system-source.md)。
+改坏了不会开不了机：挂载失败会自动回退到出厂版本，并弹一条通知。升级也只更新你没动过的文件，手改的留着。这些规则写在 [docs/docs/system-source.md](docs/docs/system-source.md)。
 
 ## 运行
 
@@ -156,24 +156,26 @@ src/
   i18n/       中英文语言包
   docs/       系统内的语言参考，构建时进 VFS
   assets/     SVG 图标
-docs/         语言、平台与设计文档
+docs/         MkDocs 文档站（mkdocs.yml 在里面，内容在 docs/docs/）
 tests/        语言验收、编译器差分、manifest 与用户样式测试
 tools/        osl-devkit：token 导出、AST 比对、基准
 ```
 
 ## 文档
 
-从 [docs/README.md](docs/README.md) 进。按问题找：
+文档站用 MkDocs + Material，源码在 `docs/`。从 [docs/docs/index.md](docs/docs/index.md) 进。按问题找：
 
 | 想知道 | 去哪看 |
 | --- | --- |
-| 语言怎么写 | [docs/osl/](docs/osl/01-overview.md)、[docs/oml/](docs/oml/01-overview.md) |
-| 应用怎么做的 | [docs/apps/ide.md](docs/apps/ide.md)、[docs/apps/utilities.md](docs/apps/utilities.md) |
-| 系统文件怎么进 VFS、升级怎么不冲掉改动 | [docs/system-source.md](docs/system-source.md) |
-| 新版本怎么到用户手上 | [docs/distribution.md](docs/distribution.md) |
-| 自举与编译后端 | [docs/bootstrap.md](docs/bootstrap.md) |
-| 接下来先做什么 | [docs/plan.md](docs/plan.md) |
-| 1.0 → 1.1 变了什么 | [docs/migration-1.1.md](docs/migration-1.1.md) |
+| 语言怎么写 | [OSL](docs/docs/osl/01-overview.md)、[OML](docs/docs/oml/01-overview.md) |
+| 应用怎么做的 | [IDE](docs/docs/apps/ide.md)、[小应用与设置](docs/docs/apps/utilities.md) |
+| 系统文件怎么进 VFS、升级怎么不冲掉改动 | [源码链路](docs/docs/system-source.md) |
+| 新版本怎么到用户手上 | [分发与更新](docs/docs/distribution.md) |
+| 自举与编译后端 | [自举与编译](docs/docs/bootstrap.md) |
+| 接下来先做什么 | [编码计划](docs/docs/plan.md) |
+| 1.0 → 1.1 变了什么 | [从 1.0 到 1.1](docs/docs/migration-1.1.md) |
+
+本地预览要装 `mkdocs-material`，然后在 `docs/` 里跑 `mkdocs serve`，构建用 `mkdocs build`。
 
 ## 状态
 

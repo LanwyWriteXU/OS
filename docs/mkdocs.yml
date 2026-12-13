@@ -1,0 +1,144 @@
+site_name: Oriel System 文档
+site_description: Oriel System — 用 OSL 与 OML 两门语言搭起来的玩具桌面系统
+
+nav:
+  - 主页: index.md
+  - 界面截图: gallery.md
+  - OSL 语言:
+    - 概览: osl/01-overview.md
+    - 语法: osl/02-syntax.md
+    - 函数与类: osl/03-functions.md
+    - 异常与诊断: osl/04-errors.md
+    - 多文件模块: osl/05-modules.md
+    - 标准库: osl/06-stdlib.md
+    - AST 契约: osl/07-ast.md
+  - OML 界面:
+    - 概览: oml/01-overview.md
+    - 组件参考: oml/02-widgets.md
+    - 绑定与事件: oml/03-bindings.md
+    - 布局与样式: oml/04-styling.md
+    - 多语言: oml/05-i18n.md
+  - 内置应用:
+    - IDE: apps/ide.md
+    - 小应用与设置项: apps/utilities.md
+  - 系统:
+    - 源码链路: system-source.md
+    - 分发与更新: distribution.md
+  - 语言链路:
+    - 自举与编译后端: bootstrap.md
+    - 编码计划: plan.md
+    - 从 1.0 到 1.1: migration-1.1.md
+
+theme:
+  name: material
+  custom_dir: overrides
+  language: zh
+  icon:
+    previous: fontawesome/solid/angle-left
+    next: fontawesome/solid/angle-right
+    repo: fontawesome/brands/github
+    annotation: material/help-circle
+    logo: material/window-maximize
+    admonition:
+      note: fontawesome/solid/note-sticky
+      abstract: fontawesome/solid/book
+      info: fontawesome/solid/circle-info
+      tip: fontawesome/solid/bullhorn
+      success: fontawesome/solid/check
+      question: fontawesome/solid/circle-question
+      warning: fontawesome/solid/triangle-exclamation
+      failure: fontawesome/solid/bomb
+      danger: fontawesome/solid/skull
+      bug: fontawesome/solid/robot
+      example: fontawesome/solid/flask
+      quote: fontawesome/solid/quote-left
+
+  features:
+    - navigation.instant
+    - navigation.instant.prefetch
+    - navigation.instant.progress
+    - navigation.instant.preview
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.path
+    - navigation.prune
+    - navigation.indexes
+    - toc.follow
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - search.share
+    - navigation.footer
+    - content.code.copy
+    - content.code.select
+    - content.footnote.tooltips
+    - content.tooltips
+    - announce.dismiss
+    - content.tabs.link
+    - content.code.annotate
+
+  palette:
+    # 日间模式
+    - scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: 切换为夜间模式
+        primary: custom
+
+    # 夜间模式
+    - scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: 切换为日间模式
+        primary: custom
+
+plugins:
+  - search
+  - privacy
+
+extra_css:
+  - style/style.css
+
+extra_javascript:
+  - https://unpkg.com/tablesort@5.3.0/dist/tablesort.min.js
+
+copyright: >
+  Oriel System 1.1 "Origin" — 文档与系统源码同步维护。
+
+extra:
+  generator: false
+  consent:
+    title: Cookies 说明
+    description: >-
+      我们用 Cookies 记住你的阅读偏好（明暗模式、语言），以及测量文档里哪些页面真的被看过。
+      同意之后这些数据只会留在本地。
+    actions:
+      - accept
+      - manage
+      - reject
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - footnotes
+  - abbr
+  - attr_list
+  - md_in_html
+  - pymdownx.blocks.caption
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - admonition
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - toc:
+      permalink: true
+      slugify: !!python/name:markdown.extensions.toc.slugify_unicode
