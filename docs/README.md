@@ -11,6 +11,7 @@
 | 改界面 | [oml/02-widgets.md](oml/02-widgets.md) → [oml/03-bindings.md](oml/03-bindings.md) → [oml/04-styling.md](oml/04-styling.md) |
 | 写脚本 | [osl/02-syntax.md](osl/02-syntax.md) → [osl/03-functions.md](osl/03-functions.md) → [osl/06-stdlib.md](osl/06-stdlib.md) |
 | 改系统源码链路 | [system-source.md](system-source.md) → [distribution.md](distribution.md) |
+| 接着写什么 | [plan.md](plan.md) |
 | 进语言实现 | [bootstrap.md](bootstrap.md) → [osl/07-ast.md](osl/07-ast.md) |
 
 ## OSL — Oriel Software Language

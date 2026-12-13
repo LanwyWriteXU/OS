@@ -172,6 +172,7 @@ tools/        osl-devkit：token 导出、AST 比对、基准
 | 系统文件怎么进 VFS、升级怎么不冲掉改动 | [docs/system-source.md](docs/system-source.md) |
 | 新版本怎么到用户手上 | [docs/distribution.md](docs/distribution.md) |
 | 自举与编译后端 | [docs/bootstrap.md](docs/bootstrap.md) |
+| 接下来先做什么 | [docs/plan.md](docs/plan.md) |
 | 1.0 → 1.1 变了什么 | [docs/migration-1.1.md](docs/migration-1.1.md) |
 
 ## 状态
