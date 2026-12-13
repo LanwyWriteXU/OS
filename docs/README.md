@@ -72,7 +72,7 @@
 ## 其他
 
 - [migration-1.1.md](migration-1.1.md) — 从 1.0 升级到 1.1 的行为变化
-- [screenshots/README.md](screenshots/README.md) — 界面截图与说明
+- [screenshots/](screenshots/) — 界面截图（默认 `desktop.jpg`）
 
 ## 约定
 

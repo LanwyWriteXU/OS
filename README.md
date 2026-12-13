@@ -15,17 +15,109 @@
 - 解析器可换：`sys.setFrontEnd("osl")` 之后，所有解释器改用 OSL 写的自举解析器。默认是 TypeScript 那份，快两个数量级。
 - 执行可换：`sys.setBackend("compile")` 之后，新建的窗口跑编译出的 JS，纯算术快约 40 倍。解释器留着做差分基准，仍是默认。
 
-## 为什么这样写
+## 长什么样
 
-只有一条：**把「操作系统」做成能打开、能改、改完立刻生效的东西。**
+两套布局（Win / mac）、两套主题（深色 / 浅色），是同一份代码换壳。下面两张是同一台机器。
 
-| 决定 | 后果 |
+| IDE | mac 风格 |
 | --- | --- |
-| 界面与逻辑都用自制语言写，宿主只解释与渲染 | 改桌面不用碰 TypeScript，文件管理器里就能改 |
-| 系统文件进 VFS，用内容哈希记录「改没改过」 | 升级只更新没动过的文件，手改的留着 |
-| 事件后整窗全量刷新，不做依赖追踪 | 心智模型简单、行为可预测；代价是性能上限 |
+| ![IDE](docs/screenshots/ide.jpg) | ![mac](docs/screenshots/macos.jpg) |
 
-取舍细节见 [docs/system-source.md](docs/system-source.md) 与 [文档索引](docs/README.md)。
+更多在 [docs/screenshots/](docs/screenshots/)。
+
+## 自带应用
+
+开始菜单里 15 个；另有三个隐藏窗口（编辑器、预览、运行）由别处调起。
+
+| 应用 | 做什么 |
+| --- | --- |
+| 文件管理器 | 浏览 VFS，新建、重命名、删除、打开 |
+| 终端 | 命令、管道、脚本；`fastfetch` `ls` `cat` `open` |
+| IDE | 资源管理器、语法高亮、F5 运行 OSL，带输出面板 |
+| 便签 | Markdown 笔记与文本编辑，存在 `~/Documents/Notes` |
+| 任务 | 待办清单，存 `~/Documents/tasks.json` |
+| 日历 | 月视图，日期来自 `time` 命名空间 |
+| 时钟 | 指针表盘、数字读数、秒表 |
+| 图片查看器 | 看 VFS 里的图片，可缩放 |
+| 语言文档 | 系统内的 OSL / OML 参考，读 `/usr/share/doc` |
+| 系统监视器 | 窗口列表与文件系统占用 |
+| 日志 | 内核环形缓冲的日志查看器 |
+| 设置 | 外观、系统、存储 |
+| 计算器 | 四则运算与历史 |
+| 关于 | 版本、构建号、致谢 |
+| 示例应用 | `hello`，一对最小的 OML + OSL，抄它起步 |
+
+## 快捷键
+
+| 键 | 动作 |
+| --- | --- |
+| `Ctrl + Space` | 开始菜单 |
+| `Ctrl + Alt + T` | 终端 |
+| `Ctrl + Alt + I` | IDE |
+| `Alt + F2` | 运行 |
+| `Ctrl + ,` | 设置 |
+| `Alt + Tab` | 切窗口（加 `Shift` 反向） |
+| `Ctrl + M` | 最小化当前窗口 |
+| `Ctrl + W` / `Alt + F4` | 关窗 |
+
+IDE 里另有 `Ctrl + S` 保存、`F5` 运行、`Ctrl + P` 快速打开、`Ctrl + B` 收起资源管理器。
+
+## 两门语言
+
+**OSL** —— 缩进敏感、同步执行的脚本语言。没有 async，读文件直接拿返回值。
+
+```osl
+class Counter:
+    fn init(start):
+        self.n = start
+
+    fn bump(by = 1):
+        self.n += by
+        return self.n
+
+let c = Counter(10)
+for i in range(3):
+    print(f"n = {c.bump()}")
+```
+
+**OML** —— XML 方言。标签是组件，属性值是 OSL 表达式，`{...}` 每次刷新重新求值。
+一个应用就是一对文件：`.osl` 写逻辑，`.oml` 写界面。
+
+```osl
+let count = 0
+
+fn bump():
+    count += 1
+    refresh()
+
+fn reset():
+    count = 0
+    refresh()
+```
+
+```xml
+<Window title="Demo" icon="sparkles">
+  <VBox pad="18" gap="12">
+    <Label text="点了 {count} 次"/>
+    <HBox>
+      <Button icon="plus" text="加一" variant="primary" onclick="bump()"/>
+      <Button text="清零" onclick="reset()"/>
+    </HBox>
+  </VBox>
+</Window>
+```
+
+完整语法在 [docs/osl/](docs/osl/01-overview.md) 与 [docs/oml/](docs/oml/01-overview.md)，系统里的语言文档应用是同一份内容。
+
+## 能改什么
+
+桌面在跑的时候就能改，不用重新构建：
+
+1. **换配色** —— 打开 `/usr/share/user.css`，写 `:root { --accent: #ff9f45; }` 或 `body[data-theme="light"] { --radius: 2px; }`，保存即生效。写坏了删掉就回退。
+2. **改桌面** —— `/usr/share/os/shell.oml` 是任务栏与开始菜单的结构，`shell.osl` 是行为。改完刷新页面。
+3. **改应用** —— `/usr/share/apps/<id>/` 下每个应用一对文件，改完关掉窗口重开。想从头写，抄 `hello`。
+
+改坏了不会开不了机：挂载失败会自动回退到出厂版本，并弹一条通知。升级也只更新你没动过的文件，手改的留着。这些规则写在 [docs/system-source.md](docs/system-source.md)。
 
 ## 运行
 
@@ -36,7 +128,7 @@ pnpm check    # 类型检查 + 语言验收 + 编译器差分 + manifest 测试
 pnpm build    # 产出 dist/
 ```
 
-首次打开会弹出 `welcome.md`。常用键：`Ctrl + Space` 开始菜单，`Ctrl + Alt + T` 终端，`Alt + Tab` 切窗口，`Alt + F4` 关窗口。
+首次打开会弹出 `welcome.md`。
 
 ## 结构
 
@@ -45,18 +137,11 @@ pnpm build    # 产出 dist/
 | 层 | 语言 | 行数 | 职责 |
 | --- | --- | --- | --- |
 | 宿主 | TypeScript | ~12.2k | 解释器与编译后端、OML 渲染器、VFS、窗口管理、内核 |
-| 系统逻辑 | OSL | ~6.3k | 外壳与 17 个应用的行为 |
+| 系统逻辑 | OSL | ~6.3k | 外壳与各应用的行为 |
 | 界面 | OML | ~1.6k | 全部布局与控件 |
 | 样式 | CSS | ~2.7k | 渲染层，另有用户样式表放在 VFS |
 
-两门语言：
-
-- **OSL** —— 缩进敏感的脚本语言，接近 Python。有闭包、类、异常、模块和标准库。
-- **OML** —— XML 方言，属性值是 OSL 表达式，`{...}` 每次刷新重新求值。
-
-参考在 [docs/osl/](docs/osl/01-overview.md) 与 [docs/oml/](docs/oml/01-overview.md)；系统里的 **Language Docs** 应用是同一份内容。
-
-## 目录
+启动是一条直线：bundle 里的源码在启动时写进 VFS，应用从 VFS 读自己的 `.oml` / `.osl`，解释执行，挂到窗口上；一次事件之后整窗重新求值。
 
 ```
 src/
@@ -64,7 +149,7 @@ src/
   oml/        解析、组件、渲染器、浮层
   core/       内核：VFS、窗口管理、设置、系统文件清单、品牌
   system/     外壳（shell.osl / shell.oml）、对话框、菜单
-  apps/       17 个应用，每个一对 .oml + .osl；hello 是模板
+  apps/       各应用，每个一对 .oml + .osl；hello 是模板
   shell/      终端：命令实现与行编辑
   ui/         图标、拖拽、高亮、用户样式表
   styles/     四份系统样式表
