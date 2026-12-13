@@ -8,6 +8,7 @@ import './styles/terminal.css';
 
 import { Vfs } from './core/fs';
 import { settings } from './core/settings';
+import { cloud } from './core/cloud';
 import { Kernel } from './core/kernel';
 import { t } from './i18n';
 import { installDockMagnify } from './ui/dock-magnify';
@@ -19,6 +20,7 @@ async function main() {
   settings.load();
   const vfs = new Vfs();
   await vfs.init();
+  cloud.bind(vfs, settings);
 
   const kernel = new Kernel(vfs, settings);
   const root = document.getElementById('root')!;

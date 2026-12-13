@@ -434,5 +434,21 @@
   "Allow": "允许",
   "No apps match": "没有匹配的应用",
   "Allow Notifications": "允许通知",
-  "Updated from {0}.": "已从 {0} 更新。"
+  "Updated from {0}.": "已从 {0} 更新。",
+  "Cloud backup": "云端备份",
+  "Backup key": "备份密钥",
+  "Files and settings are stored under this key. Enter the same key on another device to get them back.": "文件和设置都存在这个密钥下。在别的设备填入同一个密钥就能取回。",
+  "Last backup": "上次备份",
+  "Never backed up": "还没有备份",
+  "Back up now": "立即备份",
+  "Use another key": "使用其他密钥",
+  "What is stored": "备份内容",
+  "Every file in your home folder, plus settings, notes, tasks and terminal history. System files are rebuilt on boot and stay out of the backup.": "主目录里的所有文件，加上设置、便签、待办和终端历史。系统文件开机会重建，所以不进备份。",
+  "Backup key copied": "密钥已复制",
+  "Saved to the cloud": "已存到云端",
+  "Replace every file and setting on this device with the cloud copy?": "用云端备份覆盖这台设备的全部文件和设置？",
+  "Restore from cloud": "从云端恢复",
+  "Restored. Restarting…": "已恢复，正在重启…",
+  "A key needs at least 16 characters": "密钥至少需要 16 个字符",
+  "Backup key updated": "密钥已更新"
 }

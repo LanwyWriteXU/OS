@@ -7,5 +7,7 @@ export default defineConfig({
     outDir: 'dist',
     assetsInlineLimit: 0,
   },
-  server: { port: 5173, host: '0.0.0.0' },
+  // The deploy proxy reaches the server under its own host name.
+  server: { port: 5173, host: '0.0.0.0', allowedHosts: true },
+  preview: { host: '0.0.0.0', allowedHosts: true },
 });

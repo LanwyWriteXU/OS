@@ -48,6 +48,13 @@ let percent = 0
 let sysline = ""
 let quotaText = ""
 let quotaRaw = 0
+let cloudKey = ""
+let cloudShort = ""
+let cloudAt = 0
+let cloudText = ""
+let cloudSize = "0 B"
+let cloudBusy = False
+let cloudError = ""
 
 fn onRefresh():
     if wallpaperPath != "" and fs.exists(wallpaperPath):
@@ -65,6 +72,61 @@ fn onRefresh():
         quotaText = "?"
         percent = 0
     sysline = brand.FULL_NAME + " " + brand.VERSION + " " + brand.CODENAME + " (build " + sys.build() + ") · OSL 1.1 · OML 1.1 · " + str(navigatorCores()) + " cores"
+    let c = cloud.state()
+    cloudKey = c.get("key")
+    cloudShort = cloudKey.slice(0, 4) + " ··· " + cloudKey.slice(-4)
+    cloudAt = c.get("lastBackup")
+    cloudSize = fs.sizeText(c.get("bytes"))
+    cloudBusy = c.get("busy")
+    cloudError = c.get("error")
+    if cloudAt > 0:
+        cloudText = time.format(cloudAt, "YYYY-MM-DD HH:mm")
+    else:
+        cloudText = t("Never backed up")
+
+fn copyKey():
+    clip.write(cloudKey)
+    ui.toast(t("Backup key copied"), "copy")
+
+fn doBackup():
+    if cloudBusy:
+        return
+    cloud.backup(cloudDone)
+
+fn cloudDone(state):
+    refresh()
+    let err = state.get("error")
+    if err == "":
+        ui.toast(t("Saved to the cloud"), "check")
+    else:
+        ui.toast(err, "alert")
+
+fn askRestore():
+    ui.confirm(t("Replace every file and setting on this device with the cloud copy?"), doRestore, t("Restore from cloud"))
+
+fn doRestore():
+    cloud.restore(restoreDone)
+
+fn restoreDone(state):
+    let err = state.get("error")
+    if err == "":
+        ui.toast(t("Restored. Restarting…"), "check")
+    else:
+        ui.toast(err, "alert")
+        refresh()
+
+fn askKey():
+    ui.prompt(t("Backup key"), cloudKey, applyKey)
+
+fn applyKey(v):
+    if v.strip() == "":
+        return
+    try:
+        cloud.setKey(v)
+        ui.toast(t("Backup key updated"), "check")
+    except e:
+        ui.toast(t("A key needs at least 16 characters"), "alert")
+    refresh()
 
 fn navigatorCores():
     return 8

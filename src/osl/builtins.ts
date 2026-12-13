@@ -7,6 +7,7 @@ import { getLang, t as translate } from '../i18n';
 import {
   normalizePath, joinPath, dirname, basename, extname, splitPath, humanSize, byteLength, type FsNode,
 } from '../core/fs';
+import { cloud, backupKey, setBackupKey, type CloudState } from '../core/cloud';
 
 function fsNodeToMap(n: FsNode): Map<string, any> {
   const m = new Map<string, any>();
@@ -760,6 +761,45 @@ export function createBuiltins(interp: Interpreter, host: Host): Record<string, 
     },
   };
 
+  function cloudMap(s: CloudState): Map<string, any> {
+    const m = new Map<string, any>();
+    m.set('key', s.key);
+    m.set('lastBackup', s.lastBackup);
+    m.set('bytes', s.bytes);
+    m.set('busy', s.busy);
+    m.set('error', s.error);
+    return m;
+  }
+
+  const finishCloud = (fn: any, s: CloudState) => {
+    if (!isCallable(fn)) return;
+    try {
+      interp.callFunction(fn, [cloudMap(s)]);
+    } catch (e) {
+      console.error('[OSL:cloud]', e);
+    }
+  };
+
+  const cloudApi = {
+    state: () => cloudMap(cloud.state()),
+    key: () => backupKey(),
+    /** Rejects short keys; throws so the script can catch it. */
+    setKey: (value: any) => {
+      setBackupKey(String(value ?? ''));
+      return cloudMap(cloud.state());
+    },
+    /** `onDone(state)` runs after the upload, success or not. */
+    backup: (onDone: any = null) => {
+      void cloud.backup().then((s) => finishCloud(onDone, s));
+      return true;
+    },
+    /** `onDone(state)` runs after the download; the desktop then reloads. */
+    restore: (onDone: any = null) => {
+      void cloud.restore().then((s) => finishCloud(onDone, s));
+      return true;
+    },
+  };
+
   const imports: Record<string, any> = {
     fs: new NativeObject('fs', fs),
     paths: new NativeObject('paths', paths),
@@ -772,6 +812,7 @@ export function createBuiltins(interp: Interpreter, host: Host): Record<string, 
     JSON: new NativeObject('JSON', json),
     i18n: new NativeObject('i18n', i18n),
     store: new NativeObject('store', store),
+    cloud: new NativeObject('cloud', cloudApi),
     clip: new NativeObject('clip', clip),
     edit: new NativeObject('edit', edit),
     console: new NativeObject('console', {

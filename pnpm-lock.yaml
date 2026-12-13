@@ -165,6 +165,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      '@tencent-ai/workbuddy-cloud-sdk':
+        specifier: 0.1.4-dev.7a7e653.202612091055
+        version: 0.1.4-dev.7a7e653.202612091055
     devDependencies:
       esbuild:
         specifier: 0.21.5
@@ -459,6 +463,10 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@tencent-ai/workbuddy-cloud-sdk@0.1.4-dev.7a7e653.202612091055':
+    resolution: {integrity: sha512-Lg3Sp+VSzR89XyLUQfvAUBS9XgDoH5wZY6ZVP71xTwjf3YYaJp1rI2NZ5oI/ZeZfTlP2Z77vcgh0fmWuk4/SDA==}
+    engines: {node: '>=18'}
+
   '@types/estree@1.0.10':
     resolution: {integrity: sha512-lTyOMnOcmRBzdCv6/4zUZCrEhV0xrqQiUZBZtVcbmLHBXKLnN8q89v/wKRF/Q0HbwVsqbIG3o5HDoFl9sduM+g==}
 
@@ -677,6 +685,8 @@ snapshots:
 
   '@rollup/rollup-win32-x64-msvc@4.68.0':
     optional: true
+
+  '@tencent-ai/workbuddy-cloud-sdk@0.1.4-dev.7a7e653.202612091055': {}
 
   '@types/estree@1.0.10': {}
 

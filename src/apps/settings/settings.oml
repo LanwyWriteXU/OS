@@ -5,6 +5,7 @@
       <Button class="side-item {tab == 'appearance' ? 'active' : ''}" icon="palette" text="{t('Appearance')}" onclick="go('appearance')"/>
       <Button class="side-item {tab == 'system' ? 'active' : ''}" icon="monitor" text="{t('System')}" onclick="go('system')"/>
       <Button class="side-item {tab == 'storage' ? 'active' : ''}" icon="hard-drive" text="{t('Storage')}" onclick="go('storage')"/>
+      <Button class="side-item {tab == 'cloud' ? 'active' : ''}" icon="cloud" text="{t('Cloud backup')}" onclick="go('cloud')"/>
       <Spacer/>
       <Button class="side-item" icon="info" text="{t('About Oriel')}" onclick="openAbout()"/>
     </VBox>
@@ -248,6 +249,41 @@
           <HBox>
             <Button icon="trash" text="{t('Reset file system')}" variant="danger" onclick="confirmReset()"/>
           </HBox>
+        </VBox>
+      </VBox>
+
+      <VBox if="{tab == 'cloud'}" gap="16">
+        <Label class="set-h" text="{t('Cloud backup')}"/>
+        <VBox class="ui-card set-card">
+          <HBox class="set-row">
+            <VBox class="set-info" flex="1">
+              <Label class="set-name" text="{t('Backup key')}"/>
+              <Label class="set-desc" text="{t('Files and settings are stored under this key. Enter the same key on another device to get them back.')}"/>
+            </VBox>
+            <HBox gap="8">
+              <Label class="ui-badge" text="{cloudShort}"/>
+              <Button icon="copy" text="{t('Copy')}" onclick="copyKey()"/>
+            </HBox>
+          </HBox>
+          <Divider/>
+          <HBox class="set-row">
+            <VBox class="set-info" flex="1">
+              <Label class="set-name" text="{t('Last backup')}"/>
+              <Label class="set-desc" text="{cloudText}"/>
+            </VBox>
+            <Label class="ui-badge" text="{cloudSize}"/>
+          </HBox>
+          <Divider/>
+          <HBox gap="8">
+            <Button icon="refresh" text="{t('Back up now')}" onclick="doBackup()"/>
+            <Button icon="restore" text="{t('Restore')}" onclick="askRestore()"/>
+            <Button icon="cloud" text="{t('Use another key')}" onclick="askKey()"/>
+          </HBox>
+          <Label class="set-desc" if="{cloudError != ''}" text="{cloudError}"/>
+        </VBox>
+        <VBox class="ui-card set-card">
+          <Label class="set-name" text="{t('What is stored')}"/>
+          <Label class="set-desc" text="{t('Every file in your home folder, plus settings, notes, tasks and terminal history. System files are rebuilt on boot and stay out of the backup.')}"/>
         </VBox>
       </VBox>
     </Scroll>
