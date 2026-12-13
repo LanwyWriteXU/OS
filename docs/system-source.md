@@ -45,8 +45,9 @@ const modules = import.meta.glob('../assets/icons/*.svg', {
 });
 ```
 
-`src/env.d.ts` 声明了 `*.osl?raw` / `*.oml?raw` 的模块类型。**产物里没有一处
-运行时网络请求**，所以 `base: './'` 就能部署到任意静态托管，离线可用。
+`src/env.d.ts` 声明了 `*.osl?raw` / `*.oml?raw` 的模块类型。**产物里只有一处
+运行时网络请求**——设置里的云端备份，手动点才发。所以 `base: './'` 仍能部署到
+任意静态托管，不点备份就完全离线。
 
 ### 1.2 启动期：镜像进 VFS
 
