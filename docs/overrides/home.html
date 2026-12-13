@@ -13,19 +13,32 @@
 <div class="os-home">
 
   <section class="os-hero">
-    <div>
-      <p class="os-eyebrow">ORIEL SYSTEM 1.1 · ORIGIN</p>
-      <h1 class="os-title">两门语言，<br>一个<em>桌面</em>。</h1>
+    <div class="os-hero__grid" aria-hidden="true"></div>
+    <div class="os-hero__glow" aria-hidden="true"></div>
+    <div class="os-hero__scan" aria-hidden="true"></div>
+
+    <div class="os-hero__text">
+      <p class="os-eyebrow"><span class="os-cursor"></span>ORIEL SYSTEM 1.1 · ORIGIN</p>
+      <h1 class="os-title">两门语言，<br>一个<span class="os-hl">桌面</span>。</h1>
       <p class="os-lead">
         窗口、应用、文件、界面，全部由 OSL 与 OML 写出来。
         宿主只负责解释、渲染、存文件和管窗口。
       </p>
       <div class="os-actions">
-        <a class="os-btn os-btn--primary" href="osl/01-overview/">从 OSL 读起</a>
-        <a class="os-btn" href="gallery/">看界面截图</a>
+        <a class="os-btn os-btn--primary" href="guide/">先读这一页</a>
+        <a class="os-btn" href="osl/01-overview/">直奔语言</a>
+        <a class="os-btn" href="gallery/">看截图</a>
       </div>
+      <p class="os-status">
+        <span class="os-pulse"></span>BUILD 23 · KERNEL READY · VFS MOUNTED
+      </p>
     </div>
+
     <figure class="os-window">
+      <span class="os-hud os-hud--tl" aria-hidden="true"></span>
+      <span class="os-hud os-hud--tr" aria-hidden="true"></span>
+      <span class="os-hud os-hud--bl" aria-hidden="true"></span>
+      <span class="os-hud os-hud--br" aria-hidden="true"></span>
       <div class="os-window__bar">
         <span class="os-dot"></span>
         <span class="os-dot"></span>
@@ -36,15 +49,8 @@
     </figure>
   </section>
 
-  <section class="os-stats">
-    <div><b>1.1</b><span>版本 · Origin</span></div>
-    <div><b>23</b><span>构建号</span></div>
-    <div><b>15</b><span>开始菜单应用</span></div>
-    <div><b>12.2k</b><span>行宿主 TypeScript</span></div>
-  </section>
-
   <section class="os-section">
-    <p class="os-label">两门语言</p>
+    <p class="os-label"><span>01</span>两门语言</p>
     <div class="os-grid os-grid--2">
 
       <article class="os-card">
@@ -102,7 +108,7 @@
   </section>
 
   <section class="os-section">
-    <p class="os-label">不一样的地方</p>
+    <p class="os-label"><span>02</span>不一样的地方</p>
     <div class="os-grid os-grid--3">
 
       <article class="os-feat">
@@ -145,7 +151,7 @@
   </section>
 
   <section class="os-section">
-    <p class="os-label">截图</p>
+    <p class="os-label"><span>03</span>截图</p>
     <div class="os-shots">
       <a href="gallery/"><img src="assets/screenshots/files.jpg" alt="文件管理器"><span>文件管理器</span></a>
       <a href="gallery/"><img src="assets/screenshots/ide.jpg" alt="IDE"><span>IDE</span></a>
@@ -154,7 +160,7 @@
   </section>
 
   <section class="os-section">
-    <p class="os-label">文档索引</p>
+    <p class="os-label"><span>04</span>文档索引</p>
     <div class="os-grid os-grid--3">
 
       <div class="os-index">
@@ -166,7 +172,6 @@
           <li><a href="osl/04-errors/">异常与诊断</a><em>栈追踪与限制</em></li>
           <li><a href="osl/05-modules/">多文件模块</a><em>import 与缓存</em></li>
           <li><a href="osl/06-stdlib/">标准库</a><em>fs / sys / ui</em></li>
-          <li><a href="osl/07-ast/">AST 契约</a><em>节点字段</em></li>
         </ul>
       </div>
 
@@ -174,7 +179,7 @@
         <h3>OML</h3>
         <ul>
           <li><a href="oml/01-overview/">概览</a><em>挂载与刷新</em></li>
-          <li><a href="oml/02-widgets/">组件参考</a><em>全部标签</em></li>
+          <li><a href="oml/02-widgets/">组件</a><em>全部标签</em></li>
           <li><a href="oml/03-bindings/">绑定与事件</a><em>插值与 For</em></li>
           <li><a href="oml/04-styling/">布局与样式</a><em>设计令牌</em></li>
           <li><a href="oml/05-i18n/">多语言</a><em>词条机制</em></li>
@@ -189,18 +194,32 @@
           <li><a href="system-source/">源码链路</a><em>bundle 到 VFS</em></li>
           <li><a href="distribution/">分发与更新</a><em>三道门槛</em></li>
           <li><a href="bootstrap/">自举与编译</a><em>S0–S3、C1</em></li>
-          <li><a href="plan/">编码计划</a><em>接下来做什么</em></li>
+          <li><a href="osl/07-ast/">AST 契约</a><em>节点字段</em></li>
           <li><a href="migration-1.1/">从 1.0 到 1.1</a><em>破坏性变化</em></li>
+          <li><a href="plan/">编码计划</a><em>接下来做什么</em></li>
         </ul>
       </div>
 
     </div>
   </section>
 
-  <p class="os-note">
-    行为以 <code>src/</code> 的代码为准，文档只解释为什么这样做。指实现位置用符号名，
-    不写行号；数字来自仓库实测，复现命令写在对应文档里。
-  </p>
+  <section class="os-section">
+    <p class="os-label"><span>05</span>从终端看一眼</p>
+    <div class="os-term">
+      <div class="os-term__bar"><span class="os-dot"></span><span>terminal — oriel@system</span></div>
+      <div class="os-term__body">
+        <p><b>$</b> cat /usr/share/os/brand.osl</p>
+        <p><span>NAME = "Oriel"   QUALIFIER = "System"   VERSION = "1.1"   CODENAME = "Origin"</span></p>
+        <p><b>$</b> ls /usr/share/os</p>
+        <p><span>shell.oml  shell.osl  dialog.oml  menu.oml  brand.osl  lib/</span></p>
+        <p><b>$</b> <span class="os-cursor"></span></p>
+      </div>
+    </div>
+    <p class="os-note">
+      行为以 <code>src/</code> 的代码为准，文档只解释为什么这样做。指实现位置用符号名，
+      不写行号；数字来自仓库实测，复现命令写在对应文档里。
+    </p>
+  </section>
 
 </div>
 {% endblock %}

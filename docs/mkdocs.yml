@@ -3,7 +3,9 @@ site_description: Oriel System — 用 OSL 与 OML 两门语言搭起来的玩�
 
 nav:
   - 主页: index.md
-  - 界面截图: gallery.md
+  - 开始:
+    - 先读这一页: guide.md
+    - 界面截图: gallery.md
   - OSL 语言:
     - 概览: osl/01-overview.md
     - 语法: osl/02-syntax.md
@@ -11,23 +13,24 @@ nav:
     - 异常与诊断: osl/04-errors.md
     - 多文件模块: osl/05-modules.md
     - 标准库: osl/06-stdlib.md
-    - AST 契约: osl/07-ast.md
   - OML 界面:
     - 概览: oml/01-overview.md
-    - 组件参考: oml/02-widgets.md
+    - 组件: oml/02-widgets.md
     - 绑定与事件: oml/03-bindings.md
     - 布局与样式: oml/04-styling.md
     - 多语言: oml/05-i18n.md
-  - 内置应用:
+  - 应用:
     - IDE: apps/ide.md
-    - 小应用与设置项: apps/utilities.md
+    - 小应用与设置: apps/utilities.md
   - 系统:
     - 源码链路: system-source.md
     - 分发与更新: distribution.md
-  - 语言链路:
-    - 自举与编译后端: bootstrap.md
-    - 编码计划: plan.md
+  - 语言内部:
+    - 自举与编译: bootstrap.md
+    - AST 契约: osl/07-ast.md
+  - 版本与计划:
     - 从 1.0 到 1.1: migration-1.1.md
+    - 编码计划: plan.md
 
 theme:
   name: material
