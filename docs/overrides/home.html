@@ -1,0 +1,206 @@
+{% extends "main.html" %}
+
+{% block htmltitle %}
+  <title>{{ config.site_name }}</title>
+{% endblock %}
+
+<!--
+  首页不走 Markdown：内容全在这份模板里。
+  index.md 只留 front matter（template: home.html），正文留空。
+-->
+
+{% block content %}
+<div class="os-home">
+
+  <section class="os-hero">
+    <div>
+      <p class="os-eyebrow">ORIEL SYSTEM 1.1 · ORIGIN</p>
+      <h1 class="os-title">两门语言，<br>一个<em>桌面</em>。</h1>
+      <p class="os-lead">
+        窗口、应用、文件、界面，全部由 OSL 与 OML 写出来。
+        宿主只负责解释、渲染、存文件和管窗口。
+      </p>
+      <div class="os-actions">
+        <a class="os-btn os-btn--primary" href="osl/01-overview/">从 OSL 读起</a>
+        <a class="os-btn" href="gallery/">看界面截图</a>
+      </div>
+    </div>
+    <figure class="os-window">
+      <div class="os-window__bar">
+        <span class="os-dot"></span>
+        <span class="os-dot"></span>
+        <span class="os-dot"></span>
+        <span class="os-window__title">桌面 — Oriel System</span>
+      </div>
+      <img src="assets/screenshots/light.jpg" alt="Oriel System 桌面">
+    </figure>
+  </section>
+
+  <section class="os-stats">
+    <div><b>1.1</b><span>版本 · Origin</span></div>
+    <div><b>23</b><span>构建号</span></div>
+    <div><b>15</b><span>开始菜单应用</span></div>
+    <div><b>12.2k</b><span>行宿主 TypeScript</span></div>
+  </section>
+
+  <section class="os-section">
+    <p class="os-label">两门语言</p>
+    <div class="os-grid os-grid--2">
+
+      <article class="os-card">
+        <div class="os-card__head">
+          <h2>OSL</h2>
+          <span class="os-tag">脚本</span>
+        </div>
+        <p class="os-card__desc">
+          缩进敏感，同步执行。没有 Promise，读文件直接拿返回值；
+          变量没声明就赋值会当场报错，不静默兜底。
+        </p>
+        <div class="os-code">
+          <div class="os-code__bar"><span>counter.osl</span><span>OSL</span></div>
+<pre><code><span class="tk-k">class</span> Counter:
+    <span class="tk-k">fn</span> init(start):
+        self.n = start
+
+    <span class="tk-k">fn</span> bump(by = 1):
+        self.n += by
+        <span class="tk-k">return</span> self.n
+
+<span class="tk-k">let</span> c = Counter(10)
+<span class="tk-k">for</span> i <span class="tk-k">in</span> range(3):
+    print(f<span class="tk-s">"n = {c.bump()}"</span>)</code></pre>
+        </div>
+        <a class="os-link" href="osl/01-overview/">语言概览 →</a>
+      </article>
+
+      <article class="os-card">
+        <div class="os-card__head">
+          <h2>OML</h2>
+          <span class="os-tag">界面</span>
+        </div>
+        <p class="os-card__desc">
+          XML 方言。标签是组件，属性值是 OSL 表达式，<code>{...}</code>
+          每次刷新重新求值。一个应用就是一对文件。
+        </p>
+        <div class="os-code">
+          <div class="os-code__bar"><span>demo.oml</span><span>OML</span></div>
+<pre><code>&lt;<span class="tk-k">Window</span> title=<span class="tk-s">"Demo"</span> icon=<span class="tk-s">"sparkles"</span>&gt;
+  &lt;<span class="tk-k">VBox</span> pad=<span class="tk-s">"16"</span> gap=<span class="tk-s">"10"</span>&gt;
+    &lt;<span class="tk-k">Label</span> text=<span class="tk-s">"点了 {count} 次"</span>/&gt;
+    &lt;<span class="tk-k">HBox</span>&gt;
+      &lt;<span class="tk-k">Button</span> text=<span class="tk-s">"加一"</span> variant=<span class="tk-s">"primary"</span>
+              onclick=<span class="tk-s">"bump()"</span>/&gt;
+      &lt;<span class="tk-k">Button</span> text=<span class="tk-s">"清零"</span> onclick=<span class="tk-s">"reset()"</span>/&gt;
+    &lt;/<span class="tk-k">HBox</span>&gt;
+  &lt;/<span class="tk-k">VBox</span>&gt;
+&lt;/<span class="tk-k">Window</span>&gt;</code></pre>
+        </div>
+        <a class="os-link" href="oml/01-overview/">界面概览 →</a>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="os-section">
+    <p class="os-label">不一样的地方</p>
+    <div class="os-grid os-grid--3">
+
+      <article class="os-feat">
+        <span class="os-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18"/></svg></span>
+        <h3>界面不是模板</h3>
+        <p>任务栏、开始菜单、通知中心都是 <code>shell.oml</code> 里的标签，行为在 <code>shell.osl</code> 里。</p>
+      </article>
+
+      <article class="os-feat">
+        <span class="os-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4 12l5 5"/><path d="M15 7l5 5-5 5"/></svg></span>
+        <h3>源码看得见</h3>
+        <p><code>/usr/share</code> 是可改的运行副本，文件管理器里能打开、能改，刷新就生效。</p>
+      </article>
+
+      <article class="os-feat">
+        <span class="os-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 2.3 6"/><path d="M4 4v6h6"/></svg></span>
+        <h3>改坏能回退</h3>
+        <p>挂载失败自动回退出厂版本，并弹一条通知。升级也只更新你没动过的文件。</p>
+      </article>
+
+      <article class="os-feat">
+        <span class="os-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13"/><path d="M14 6l3 3-3 3"/><path d="M20 15H7"/><path d="M10 12l-3 3 3 3"/></svg></span>
+        <h3>解析器可换</h3>
+        <p><code>sys.setFrontEnd("osl")</code> 之后，所有解释器改用 OSL 写的自举解析器。</p>
+      </article>
+
+      <article class="os-feat">
+        <span class="os-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></span>
+        <h3>执行可换</h3>
+        <p><code>sys.setBackend("compile")</code> 之后，新建窗口跑编译出的 JS，纯算术快约 40 倍。</p>
+      </article>
+
+      <article class="os-feat">
+        <span class="os-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg></span>
+        <h3>文档就在系统里</h3>
+        <p>语言文档应用读 <code>/usr/share/doc</code>，跟这份站点的内容同源。</p>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="os-section">
+    <p class="os-label">截图</p>
+    <div class="os-shots">
+      <a href="gallery/"><img src="assets/screenshots/files.jpg" alt="文件管理器"><span>文件管理器</span></a>
+      <a href="gallery/"><img src="assets/screenshots/ide.jpg" alt="IDE"><span>IDE</span></a>
+      <a href="gallery/"><img src="assets/screenshots/terminal.jpg" alt="终端"><span>终端</span></a>
+    </div>
+  </section>
+
+  <section class="os-section">
+    <p class="os-label">文档索引</p>
+    <div class="os-grid os-grid--3">
+
+      <div class="os-index">
+        <h3>OSL</h3>
+        <ul>
+          <li><a href="osl/01-overview/">概览</a><em>执行模型与值类型</em></li>
+          <li><a href="osl/02-syntax/">语法</a><em>词法与运算符</em></li>
+          <li><a href="osl/03-functions/">函数与类</a><em>闭包、作用域</em></li>
+          <li><a href="osl/04-errors/">异常与诊断</a><em>栈追踪与限制</em></li>
+          <li><a href="osl/05-modules/">多文件模块</a><em>import 与缓存</em></li>
+          <li><a href="osl/06-stdlib/">标准库</a><em>fs / sys / ui</em></li>
+          <li><a href="osl/07-ast/">AST 契约</a><em>节点字段</em></li>
+        </ul>
+      </div>
+
+      <div class="os-index">
+        <h3>OML</h3>
+        <ul>
+          <li><a href="oml/01-overview/">概览</a><em>挂载与刷新</em></li>
+          <li><a href="oml/02-widgets/">组件参考</a><em>全部标签</em></li>
+          <li><a href="oml/03-bindings/">绑定与事件</a><em>插值与 For</em></li>
+          <li><a href="oml/04-styling/">布局与样式</a><em>设计令牌</em></li>
+          <li><a href="oml/05-i18n/">多语言</a><em>词条机制</em></li>
+        </ul>
+      </div>
+
+      <div class="os-index">
+        <h3>系统</h3>
+        <ul>
+          <li><a href="apps/ide/">IDE</a><em>布局与运行模型</em></li>
+          <li><a href="apps/utilities/">小应用与设置</a><em>Tasks / Clock</em></li>
+          <li><a href="system-source/">源码链路</a><em>bundle 到 VFS</em></li>
+          <li><a href="distribution/">分发与更新</a><em>三道门槛</em></li>
+          <li><a href="bootstrap/">自举与编译</a><em>S0–S3、C1</em></li>
+          <li><a href="plan/">编码计划</a><em>接下来做什么</em></li>
+          <li><a href="migration-1.1/">从 1.0 到 1.1</a><em>破坏性变化</em></li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <p class="os-note">
+    行为以 <code>src/</code> 的代码为准，文档只解释为什么这样做。指实现位置用符号名，
+    不写行号；数字来自仓库实测，复现命令写在对应文档里。
+  </p>
+
+</div>
+{% endblock %}

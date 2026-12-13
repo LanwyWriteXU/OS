@@ -80,17 +80,17 @@ theme:
   palette:
     # 日间模式
     - scheme: default
+      primary: custom
       toggle:
         icon: material/brightness-7
         name: 切换为夜间模式
-        primary: custom
 
     # 夜间模式
     - scheme: slate
+      primary: custom
       toggle:
         icon: material/brightness-4
         name: 切换为日间模式
-        primary: custom
 
 plugins:
   - search
@@ -98,6 +98,7 @@ plugins:
 
 extra_css:
   - style/style.css
+  - style/home.css
 
 extra_javascript:
   - https://unpkg.com/tablesort@5.3.0/dist/tablesort.min.js
@@ -107,15 +108,6 @@ copyright: >
 
 extra:
   generator: false
-  consent:
-    title: Cookies 说明
-    description: >-
-      我们用 Cookies 记住你的阅读偏好（明暗模式、语言），以及测量文档里哪些页面真的被看过。
-      同意之后这些数据只会留在本地。
-    actions:
-      - accept
-      - manage
-      - reject
 
 markdown_extensions:
   - pymdownx.highlight:
