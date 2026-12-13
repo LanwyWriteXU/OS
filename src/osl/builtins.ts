@@ -321,6 +321,9 @@ export function createBuiltins(interp: Interpreter, host: Host): Record<string, 
     frontEnd: () => host.kernel.frontEnd(),
     /** Switches the session's parse backend; returns the one in effect. */
     setFrontEnd: (kind: any) => host.kernel.setFrontEnd(String(kind ?? 'ts')),
+    /** 执行后端："interp" 解释，"compile" 编译。只影响之后新建的窗口与脚本。 */
+    backend: () => host.kernel.backend(),
+    setBackend: (kind: any) => host.kernel.setBackend(String(kind ?? 'interp')),
     log: (level: any, message: any) => {
       host.kernel.log(String(level ?? 'info'), String(message ?? ''));
       return true;

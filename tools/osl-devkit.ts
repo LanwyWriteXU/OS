@@ -7,16 +7,19 @@
  *   node .tmp/devkit.cjs bench
  *   node .tmp/devkit.cjs tokens
  *   node .tmp/devkit.cjs ast
+ *   node .tmp/devkit.cjs compile
  *
  * 子命令：
  *   bench   语言运行时基准 + 语料规模统计（自举的预算基线）
  *   tokens  用 src/osl/self/lexer.osl 分词，与宿主 lexer 逐 token 比对
  *   ast     用 src/osl/self/parser.osl 解析，与宿主 AST 逐字段比对
+ *   compile 编译后端：生成耗时、相对解释的倍数、编译后的 AST 是否正确
  *
  * tokens / ast 在自举源码还不存在时只打印提示并以 0 退出，
  * 这样 harness 可以先于实现落地。
  */
-import { Interpreter } from '../src/osl/interp';
+import { Interpreter, type Backend } from '../src/osl/interp';
+import { compileFor, installCompiler } from '../src/osl/compiler';
 import { createSelfRuntime, plainValue } from '../src/osl/self-runtime';
 import { lex } from '../src/osl/lexer';
 import { parseProgram } from '../src/osl/parser';
@@ -59,8 +62,8 @@ function countNodes(ast: any): number {
  * 同一份，所以这里比对出的数字，直接对应系统里切换前端后的行为。
  * 唯一在 devkit 侧保留的是 loader：把 VFS 语义的模块路径映射回仓库。
  */
-function bareInterpreter(maxSteps = 900_000_000, maxDepth = 100_000): Interpreter {
-  const i = createSelfRuntime({ maxSteps, maxDepth });
+function bareInterpreter(maxSteps = 900_000_000, maxDepth = 100_000, backend: Backend = 'interp'): Interpreter {
+  const i = createSelfRuntime({ maxSteps, maxDepth, backend });
   i.loader = (p: string) => {
     // 模块路径是 VFS 语义（/home/user/system/x.osl），这里映射回仓库路径
     const rel = p.replace(/^\/home\/user\//, '').replace(/^\//, '');
@@ -393,8 +396,73 @@ function cmdFrontend() {
   return 0;
 }
 
+/**
+ * 编译后端（C1）：生成器能不能覆盖全语料、比解释快多少。
+ * 最后一项最实在——自举解析器自己跑在编译后端上，AST 仍与宿主一致。
+ */
+function cmdCompile() {
+  installCompiler();
+  const line = (s: string) => console.log(s);
+  const files = oslFiles();
+
+  // 1) 全语料只编译
+  {
+    const compile = compileFor(bareInterpreter(1, 100));
+    let nodes = 0;
+    const t0 = performance.now();
+    for (const f of files) {
+      const ast = parseProgram(readFileSync(f, 'utf8'));
+      nodes += countNodes(ast);
+      compile(ast);
+    }
+    const dt = performance.now() - t0;
+    line(`生成   ${files.length} 文件 / ${nodes.toLocaleString()} 节点 → ${dt.toFixed(0)} ms（${(dt / files.length).toFixed(0)} ms/文件）`);
+  }
+
+  // 2) 纯算术：fib(22)
+  const FIB = `fn fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+let v = fib(22)`;
+  const times: Record<string, number> = {};
+  for (const backend of ['interp', 'compile'] as Backend[]) {
+    const i = bareInterpreter(900_000_000, 100_000, backend);
+    const t0 = performance.now();
+    i.run(FIB);
+    times[backend] = performance.now() - t0;
+    line(`${backend.padEnd(7, ' ')} fib(22) ${times[backend].toFixed(0)} ms / ${i.steps.toLocaleString()} 步`);
+  }
+  line(`算术   编译是解释的 ${(times.interp / times.compile).toFixed(1)}×`);
+
+  // 3) 真实负载：自举解析器解析 shell.osl
+  const shell = readFileSync('src/system/shell.osl', 'utf8');
+  const runs: Record<string, { boot: number; parse: number; ast: any }> = {};
+  for (const backend of ['interp', 'compile'] as Backend[]) {
+    const i = bareInterpreter(900_000_000, 100_000, backend);
+    i.loader = (p: string) => {
+      const rel = p.replace(/^\//, '');
+      for (const cand of [rel, 'src/' + rel]) if (existsSync(cand)) return readFileSync(cand, 'utf8');
+      return null;
+    };
+    i.modulePath = SELF_PARSER;
+    const t0 = performance.now();
+    i.run(readFileSync(SELF_PARSER, 'utf8'));
+    const boot = performance.now() - t0;
+    const parseFn = i.globals.get('parse');
+    const t1 = performance.now();
+    const ast = plainValue(i.callFunction(parseFn, [shell]));
+    runs[backend] = { boot, parse: performance.now() - t1, ast };
+    line(`${backend.padEnd(7, ' ')} 自举解析器 启动 ${boot.toFixed(0)} ms / 解析 ${(shell.length / 1000).toFixed(0)}k 字符 ${runs[backend].parse.toFixed(0)} ms`);
+  }
+  line(`前端   编译是解释的 ${(runs.interp.parse / runs.compile.parse).toFixed(1)}×`);
+  const d = diffValue(parseProgram(shell), runs.compile.ast);
+  line(d.length ? `✗ 编译后的 AST 与宿主不一致：${d[0]}` : `✓ 编译后的 AST 与宿主逐字段一致`);
+}
+
 const cmd = process.argv[2] || 'bench';
 if (cmd === 'bench') cmdBench();
 else if (cmd === 'frontend') process.exitCode = cmdFrontend();
+else if (cmd === 'compile') cmdCompile();
 else if (cmd === 'tokens' || cmd === 'ast') process.exitCode = compareCorpus(cmd);
-else console.log(`未知子命令 '${cmd}'，可用：bench | frontend | tokens | ast`);
+else console.log(`未知子命令 '${cmd}'，可用：bench | frontend | tokens | ast | compile`);

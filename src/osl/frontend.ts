@@ -13,6 +13,7 @@
  * acyclic.
  */
 import { parseProgram } from './parser';
+import type { Backend } from './interp';
 
 /** Source text → AST. The only thing the interpreter requires of a backend. */
 export type FrontEnd = (source: string) => any;
@@ -65,6 +66,42 @@ export function registerOslFrontEnd(fe: FrontEnd): void {
 export function setFrontEndKind(kind: FrontEndKind): FrontEndKind {
   activeKind = kind === 'osl' && !oslBackend ? 'ts' : kind;
   return activeKind;
+}
+
+/* -------------------------------------------------------- execution backend */
+
+/**
+ * 执行后端的会话开关。默认 'interp'：逐节点解释，行为是基准。
+ * 'compile' 用 compiler.ts 生成的 JS 跑，快几倍，但需要编译器先注册。
+ *
+ * 和 frontEnd 一样是会话级的：一个窗口用编译、它的对话框用解释，
+ * 这种一半一半的状态不值得支持。
+ */
+let activeBackend: Backend = 'interp';
+let compilerFactory: ((interp: any) => ((ast: any) => (env: any) => any) | null) | null = null;
+
+/** 由 compiler.ts 在加载时注册；不注册就永远只有解释执行。 */
+export function registerCompiler(factory: (interp: any) => (ast: any) => (env: any) => any): void {
+  compilerFactory = factory;
+}
+
+/** 当前会话想用哪个后端（不代表真的装上了编译器）。 */
+export function backendKind(): Backend {
+  return activeBackend;
+}
+
+export function setBackendKind(kind: Backend): Backend {
+  activeBackend = kind === 'compile' && !compilerFactory ? 'interp' : kind;
+  return activeBackend;
+}
+
+/** 给一个解释器装编译器；后端不是 'compile' 或没有工厂时返回 null。 */
+export function makeCompiler(
+  interp: any,
+  kind: Backend = activeBackend,
+): ((ast: any) => (env: any) => any) | null {
+  if (kind !== 'compile' || !compilerFactory) return null;
+  return compilerFactory(interp);
 }
 
 /* ------------------------------------------------------------- AST cache */

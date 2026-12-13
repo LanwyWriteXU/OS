@@ -6,7 +6,8 @@
 - **C 系列（编译后端）**：把 AST 编译成 JS，解决"跑得够快"。
 
 当前进度：S0–S3 已完成（词法器、解析器与宿主逐 token、逐字段、逐键序一致，且已接进
-运行时——`sys.setFrontEnd("osl")` 之后所有解释器都换用它），下一步是 C1 代码生成器。
+运行时——`sys.setFrontEnd("osl")` 之后所有解释器都换用它），C1 已完成（`sys.setBackend("compile")`
+之后新建的解释器改用生成的 JS，自举解析器快 13 倍），下一步是 C2 的三边差分。
 所有数字都是在本仓库实测的，复现命令在[§2](#2-基线实测可复现)。
 
 配套文档：[AST 契约](osl/07-ast.md)（编译器与自举解析器共同的输入契约）。
@@ -309,27 +310,56 @@ S1/S2 从此进入真实管线，而不是解析完就丢掉。
 收益 8–15 倍，工程量和闭包方案差不多。闭包方案只在"不能 eval"的环境里才有优势
 （比如以后加了 CSP），届时作为降级路径。
 
-#### C1 — 代码生成器（2–3 天）
+#### C1 — 代码生成器 ✅
 
 保守路线：**变量全部走 env 对象，不做静态提升**。语义 100% 一致，差分测试容易过。
 
-- `src/osl/compiler.ts`：33 种节点 → JS 源码，约 900 行；
+- `src/osl/compiler.ts`：全部节点 → JS 源码，约 600 行；
 - 运行时库直接复用 `Interpreter` 的方法：`getMember` / `binop` / `toStr` / `call`
   绑到生成代码上，不重写；
-- f-string 在**编译期**解析子表达式（现在走运行时 `evalExpression` + `exprCache`，
-  `interp.ts:289`），这是净收益；
+- f-string 在**编译期**解析子表达式（原来走运行时 `evalExpression` + `exprCache`），
+  这是净收益；
 - 模块系统保留 loader，`import` 仍在运行时加载。
 
-预期：纯算术 8–15 倍，属性访问为主 3–5 倍（`__get` 的多态 if 链仍在，
-`interp.ts:862`）。混合负载（词法、解析这类"字符串 + 字典"为主的工作）取中位数，
-**按 4–8 倍规划**，全语料前端 57 s → 7–11 s。
+落地时和计划的差别有三处：
+
+| 计划 | 实际 | 为什么 |
+| --- | --- | --- |
+| 每个 `.osl` 一条 `new Function` | 一个程序一条，函数是它内部的 JS 闭包 | 每次求值都建函数就没有收益了；闭包还能让 `__env` 少传一层 |
+| `if (--__steps < 0)` 内联到循环回边 | 每条语句开头调 `__rt.step(line)` | 语句比节点少，够拦死循环；计步、`onTick`、`cancel` 与解释器共用 `Interpreter.access()` |
+| 靠 import 副作用注册编译器 | 显式 `installCompiler()` | 打包器会把没人引用的模块整段摇掉，副作用版在差分测试里直接失效 |
+
+函数对象还是 `OslFunction`，只是多一个 `code` 字段：参数绑定、默认值、`self`、
+栈帧仍由 `Interpreter.call()` 负责——所以编译后的函数和解释的函数可以互相调用。
+
+实测（Node 22，`pnpm compile`）：
+
+```
+生成   23 文件 / 22,680 节点 → 234 ms（10 ms/文件）
+interp  fib(22) 1436 ms / 515,815 步
+compile fib(22)   33 ms / 114,628 步
+算术    编译是解释的 43.7×
+interp  自举解析器 启动 8 ms / 解析 shell.osl 55k 字符 5992 ms
+compile 自举解析器 启动 7 ms / 解析 shell.osl 55k 字符  411 ms
+前端    编译是解释的 14.6×
+✓ 编译后的 AST 与宿主逐字段一致
+```
+
+比[§7](#7-性能路线)预估的 8–15 倍还好：解释器每个节点都要过 `switch`、`Map` 查找和
+计步，这部分开销编译后直接消失，所以纯算术拿到 40 倍以上；"字符串 + 字典"为主的前端
+负载是 13–15 倍，正好是可用的量级——全语料前端从 20 s 掉到 1.4 s。
+
+代价：编译后的 `while True` 是真死循环，`maxSteps` 只剩语句级的拦截，粒度比解释器粗。
 
 #### C2 — 差分测试 + tick 插桩（1 天）
 
-- `tests/diff/`：同一程序三边跑（解释器 / 编译器 / OSL 前端+编译器），stdout 逐字节一致；
-- **`maxSteps` 必须插到循环回边**：编译后的 `while True` 是真死循环，会把主线程锁死。
-  形式 `if (--__steps < 0) throw`，一次自减加判断，可接受；
-- 行号：可能抛错的语句前写 `__line = N`，错误装饰仍走 `callStack`。
+已经落地一半：`tests/compiler.ts` 覆盖 15 组小程序 + `markdown.osl` 真实负载，
+两边 stdout 逐字节比对，已接进 `pnpm check`；tick 插桩在 C1 里就用
+`Interpreter.access()` 做完了。
+
+剩下的是**第三边**：让 OSL 前端（`self/parser.osl`）也跑在编译后端上，三边一起比。
+`pnpm compile` 已经验证过这条路线（编译后的解析器产出与宿主逐字段一致），还缺
+`tests/diff/` 目录和 CI 门禁。
 
 #### C3 — 静态变量提升（1–2 天，可选，S4 之后做）
 
@@ -390,7 +420,7 @@ src/osl/
   frontend.ts      FrontEnd 契约 + AST 缓存（按前端分桶的 LRU）
   boot-frontend.ts 用宿主解析器启动 self/parser.osl，产出可调用的前端
   self-runtime.ts  跑自举源码的最小内置库 + plainValue（devkit 与内核共用）
-  compiler.ts       C1 代码生成器（AST → JS 源码）
+  compiler.ts       C1 ✅ 代码生成器（AST → JS 源码）+ 生成代码用的运行时
   self/
     lexer.osl        S1 ✅ 362 行
     parser.osl       S2 ✅ 634 行
@@ -398,9 +428,10 @@ src/osl/
     stdlib.osl       S4
     runtime.osl      值类型、fmt、错误对象等公共部分
 tools/
-  osl-devkit.ts      bench / frontend / tokens / ast
+  osl-devkit.ts      bench / frontend / tokens / ast / compile
 tests/
   p0-lang.ts         S0 语言验收（throw / 中断 / 列号 / 语料回归）
+  compiler.ts        C1 差分：解释器 vs 编译后端，stdout 逐字节一致
   diff/              三边差分：解释器 / 编译器 / OSL 前端+编译器（C2）
   conformance/       *.osl + *.out（S4）
 docs/
@@ -422,9 +453,10 @@ docs/
 | 语言 | `tests/p0-lang.ts`：throw / 中断 / 列号 + 全语料解析回归 | `pnpm check` | 12 项全过 |
 | 词法 | `devkit tokens`：语料 × 两种换行 + 26 个极端用例 | `pnpm devkit tokens` | 72 项全过 |
 | 语法 | `devkit ast` 逐字段 + 键顺序比对 | `pnpm devkit ast` | 72 项全过 |
-| 编译 | `tests/diff/` 三边 stdout 逐字节比对 | `pnpm check` | 100% 一致 |
+| 编译 | `tests/compiler.ts`：15 组小程序 + 真实负载，解释器 vs 编译 stdout 逐字节比对 | `pnpm check` | 100% 一致 |
+| 三边 | `tests/diff/` 加进 OSL 前端，三边 stdout 比对 | 待建（C2） | 100% 一致 |
 | 语义 | conformance 套件的 stdout 逐字节比对 | 待建 | 100% 通过 |
-| 性能 | `devkit bench` 步/节点；`devkit frontend` 步/字符 | `pnpm bench` / `pnpm frontend` | ≤35 步/节点、≤200 步/字符 |
+| 性能 | `devkit bench` 步/节点；`devkit frontend` 步/字符；`devkit compile` 倍数 | `pnpm bench` / `frontend` / `compile` | ≤35 步/节点、≤200 步/字符 |
 
 `devkit` 的两个比对子命令在自举源码不存在时只打印提示并正常退出，所以 harness
 先于实现落地——S0 已经把它接进 CI（`check.yml`），S1 一提交就开始有真实信号。
@@ -439,10 +471,11 @@ docs/
 | S4 完成 | 25–31 步 | 直白实现，先对后快 |
 | + P1-1 `match` | ≈20 步 | 分派从 if 链变跳转表 |
 | + AST 快照缓存 | 前端归零 | 按源码哈希缓存序列化后的 AST |
-| **+ C1 编译后端** | **2.5–4 步（折算）** | **外层从解释执行变 JIT** |
+| **+ C1 编译后端** | **实测 4.5 步（折算）** | **外层从解释执行变 JIT** |
 | + C3 静态提升 | 1.5–2.5 步 | 局部变量不进 env |
 
-编译后自举的成本换算：20 步/节点 → 2.5–4 步（4–8 倍），全语料前端从 57 s 降到 7–11 s。
+编译后自举的成本换算：20 步/节点 → 4.5 步（fib 的 515,815 步除以 114,628 步），
+全语料前端实测从 20 s 降到 1.4 s。
 **这才是 L2/L3 可行的前提**；不做编译，L3 的 20 倍税率会直接把交互拖垮。
 
 注意"每节点成本"在编译后是折算值：不再有外层步的概念，用同一程序在解释器里的
@@ -459,7 +492,7 @@ docs/
 | 语义漂移 | 两层结果不同，且难定位 | AST 契约 + conformance 套件 + 20 文件回归，三闸齐下 |
 | 步数上限 | 4M 默认值在自举下几秒就爆 | 自举实例 `2e8`，同时用 wall clock 看门狗 |
 | 模块快照 | 拆文件后函数莫名 undefined | P1-3，或严格禁止循环依赖并在加载器里检测 |
-| 编译后失去步数保护 | 死循环直接锁死主线程，比"报错"严重得多 | C2 强制在循环回边插 `--__steps` 检查，且不可通过编译选项关闭 |
+| 编译后失去步数保护 | 死循环直接锁死主线程，比"报错"严重得多 | 已做：每条语句开头 `__rt.step()`，与解释器共用 `maxSteps` / `onTick`；粒度是语句不是节点 |
 | 编译语义漂移 | 同一程序两后端结果不同，且难定位 | 三边差分测试（解释器 / 编译器 / OSL 前端+编译器）作为合并门禁 |
 | `new Function` 被 CSP 拦截 | 部署环境加 CSP 后编译后端整体失效 | 保留解释器作为默认后端；闭包编译作为降级路径 |
 
@@ -474,11 +507,12 @@ docs/
 - [x] S1 词法器：`src/osl/self/lexer.osl` 通过 `tokens` 比对（72 项）
 - [x] S2 解析器：`src/osl/self/parser.osl` 通过 `ast` 比对（72 项，含键顺序）
 - [x] S3 L0 接线：`frontEnd` 注入 + 跨实例 AST 缓存 + `sys.setFrontEnd()` + IDE 开关
+- [x] C1 代码生成器：`src/osl/compiler.ts`，全部节点 → JS 源码；差分测试接进 `pnpm check`
+- [x] C1 接线：`sys.setBackend("compile")`，`OslFunction.code` 让两种函数互相调用
 
 ### 下一步（按此顺序）
 
-- [ ] **C1** 代码生成器：`src/osl/compiler.ts`，33 种节点 → JS 源码（2–3 天）
-- [ ] **C2** 差分测试 + tick 插桩：`tests/diff/` 三边一致（1 天）
+- [ ] **C2** 三边差分：`tests/diff/`，把 OSL 前端也放到编译后端上一起比（1 天）
 - [ ] **C3** 静态变量提升：污染分析 + 局部变量进 JS（1–2 天，可选）
 
 ### 之后

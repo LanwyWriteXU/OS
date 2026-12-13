@@ -1,0 +1,6 @@
+# 模块测试用：两个纯函数，不碰宿主。
+fn twice(x):
+    return x * 2
+
+fn name():
+    return "util"

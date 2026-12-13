@@ -83,6 +83,8 @@
 | `logs([limit])` | 读取日志，返回 `{ id, time, level, message }` 列表 |
 | `clearLogs()` | 清空日志环形缓冲 |
 | `metrics()` | 快照：`windows apps files bytes logs uptime` |
+| `frontEnd()` `setFrontEnd(kind)` | 解析后端：`"ts"` 或 `"osl"`（自举解析器）。只影响之后新建的解释器 |
+| `backend()` `setBackend(kind)` | 执行后端：`"interp"` 解释，`"compile"` 先编成 JS。只影响之后新建的解释器 |
 
 ## ui — 界面交互
 

@@ -28,6 +28,8 @@ import { Overlays } from '../oml/overlay';
 import { UiInstance } from '../oml/renderer';
 import { Interpreter } from '../osl/interp';
 import {
+  backendKind,
+  setBackendKind,
   frontEndKind,
   setFrontEndKind,
   registerOslFrontEnd,
@@ -36,6 +38,7 @@ import {
   type FrontEnd,
 } from '../osl/frontend';
 import { createOslFrontEnd } from '../osl/boot-frontend';
+import { installCompiler } from '../osl/compiler';
 import { createBuiltins, formatTime } from '../osl/builtins';
 import type { Host, KernelApi, WindowHandle, WindowInfo, AppInfo, UiBridge } from '../osl/host';
 import { APPS, getApp, type AppDef } from '../apps/registry';
@@ -865,6 +868,25 @@ export class Kernel implements KernelApi {
       }
     }
     return setFrontEndKind('osl');
+  }
+
+  /* ------------------------------------------------------------- backend */
+
+  /** 执行后端：`"interp"` 逐节点解释，`"compile"` 先编成 JS。 */
+  backend(): string {
+    return backendKind();
+  }
+
+  /**
+   * 切换执行后端，只影响之后新建的解释器。
+   *
+   * 编译后端是 C1 的产物：语义靠 tests/compiler.ts 的差分测试保证，
+   * 默认不开。切过去以后现有窗口还按解释执行，刷新页面就回到默认。
+   */
+  setBackend(kind: string): string {
+    if (kind !== 'compile') return setBackendKind('interp');
+    installCompiler();
+    return setBackendKind('compile');
   }
 
   /* --------------------------------------------------------------- logging */

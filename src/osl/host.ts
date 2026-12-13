@@ -129,6 +129,10 @@ export interface KernelApi {
    * asking for "osl" learns immediately if it could not be built.
    */
   setFrontEnd(kind: string): string;
+  /** Execution backend for newly created interpreters: "interp" or "compile". */
+  backend(): string;
+  /** Switches the execution backend; returns the one actually in effect. */
+  setBackend(kind: string): string;
   /** System log ring buffer. */
   log(level: string, message: string): void;
   logs(limit?: number): LogEntry[];

@@ -18,7 +18,7 @@
  * a plain `String(v)` diverges and every string comparison fails), `bool()`
  * goes through `truthy`, and `int`/`float` follow the host's parse rules.
  */
-import { Interpreter, NativeFunction, NativeObject } from './interp';
+import { Interpreter, NativeFunction, NativeObject, type Backend } from './interp';
 import { tsFrontEnd } from './frontend';
 
 export interface SelfRuntimeOptions {
@@ -26,6 +26,8 @@ export interface SelfRuntimeOptions {
   maxSteps?: number;
   /** Recursion ceiling. See the note below before lowering this. */
   maxDepth?: number;
+  /** 执行后端，默认解释执行；'compile' 用它跑同一份源码做对比。 */
+  backend?: Backend;
 }
 
 /**
@@ -50,6 +52,7 @@ export function createSelfRuntime(opts: SelfRuntimeOptions = {}): Interpreter {
       // the OSL parser parse itself into existence, which is the bootstrap knot
       // this whole arrangement exists to avoid.
       frontEnd: tsFrontEnd,
+      backend: opts.backend,
       maxSteps: opts.maxSteps ?? 200_000_000,
       maxDepth: opts.maxDepth ?? 100_000,
       tickEvery: 200_000,

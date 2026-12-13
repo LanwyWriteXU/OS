@@ -4,7 +4,7 @@
  *         OslClass | OslInstance
  */
 import { parseExpressionSource, parseStatementsSource, Node } from './parser';
-import { parseCached, currentFrontEnd, type FrontEnd } from './frontend';
+import { parseCached, currentFrontEnd, backendKind, makeCompiler, type FrontEnd } from './frontend';
 import { OslSyntaxError } from './lexer';
 
 export class OslError extends Error {
@@ -96,6 +96,11 @@ export class Env {
 
 export class OslFunction {
   __kind = 'fn' as const;
+  /**
+   * 编译后的函数体（见 compiler.ts）。有它就不再走 `execBlock`，
+   * 参数绑定、默认值、栈帧仍由 `call()` 负责，两边行为一致。
+   */
+  code: ((env: Env) => any) | null = null;
   constructor(
     public name: string,
     public params: string[],
@@ -130,11 +135,11 @@ export class NativeObject {
 
 export type OslValue = any;
 
-class ReturnSignal {
+export class ReturnSignal {
   constructor(public value: any) {}
 }
-class BreakSignal {}
-class ContinueSignal {}
+export class BreakSignal {}
+export class ContinueSignal {}
 /**
  * `throw v` 产生的信号：携带任意值，`except e` 绑定的就是 v 本身，
  * 而不是被字符串化后的错误对象。
@@ -156,7 +161,12 @@ export interface InterpreterOptions {
   onTick?: (steps: number, line: number) => void;
   /** 两次 onTick 之间的最小步数，默认 50 000（约 0.1 s）。 */
   tickEvery?: number;
+  /** 执行后端，默认解释执行。'compile' 需要编译器已注册，否则降级。 */
+  backend?: Backend;
 }
+
+/** AST 之后怎么跑：逐节点解释，还是先编成 JS。 */
+export type Backend = 'interp' | 'compile';
 
 export function isCallable(v: any): boolean {
   return v instanceof OslFunction || v instanceof NativeFunction || v instanceof OslClass;
@@ -201,6 +211,10 @@ export class Interpreter {
    */
   frontEnd: FrontEnd = currentFrontEnd();
 
+  /** 执行后端与它对应的编译器。'compile' 但没编译器时退回解释执行。 */
+  backend: Backend = 'interp';
+  compiler: ((ast: any) => (env: Env) => any) | null = null;
+
   constructor(builtins: Record<string, any> = {}, options: InterpreterOptions = {}) {
     if (options.maxSteps !== undefined) this.maxSteps = options.maxSteps;
     if (options.maxDepth !== undefined) this.maxDepth = options.maxDepth;
@@ -208,6 +222,11 @@ export class Interpreter {
     if (options.onTick) this.onTick = options.onTick;
     if (options.frontEnd) this.frontEnd = options.frontEnd;
     this.tickAt = this.tickEvery;
+    this.backend = options.backend ?? backendKind();
+    if (this.backend === 'compile') {
+      this.compiler = makeCompiler(this, this.backend);
+      if (!this.compiler) this.backend = 'interp';
+    }
     for (const [k, v] of Object.entries(builtins)) this.globals.define(k, v);
   }
 
@@ -262,7 +281,7 @@ export class Interpreter {
     this.modulePath = path;
     try {
       const ast = parseCached(this.frontEnd, source);
-      this.execBlock(ast.body, modEnv);
+      this.execute(ast, modEnv);
     } catch (e) {
       this.modules.delete(path);
       throw this.wrap(e);
@@ -279,11 +298,17 @@ export class Interpreter {
     if (path !== undefined) this.modulePath = path;
     const ast = parseCached(this.frontEnd, source);
     try {
-      return this.execBlock(ast.body, env ?? this.globals);
+      return this.execute(ast, env ?? this.globals);
     } catch (e) {
       if (e instanceof ReturnSignal) return e.value;
       throw this.wrap(e);
     }
+  }
+
+  /** 跑一个已解析的程序：有编译器就用编译后端，否则逐节点解释。 */
+  private execute(ast: any, env: Env): any {
+    if (this.compiler) return this.compiler(ast)(env);
+    return this.execBlock(ast.body, env);
   }
 
   runStatements(source: string, env: Env): any {
@@ -363,7 +388,15 @@ export class Interpreter {
     return err;
   }
 
-  private toErrorValue(e: any): OslErrorValue {
+  /** 当前调用栈的文本帧（内层在前），供错误对象与编译后端使用。 */
+  frames(limit = 0): string[] {
+    const list = limit ? this.callStack.slice(-limit) : this.callStack.slice();
+    return list
+      .reverse()
+      .map((f) => (f.line ? `    at ${f.name} (line ${f.line})` : `    at ${f.name}`));
+  }
+
+  toErrorValue(e: any): OslErrorValue {
     if (e instanceof OslErrorValue) return e;
     if (e instanceof OslError) {
       const m = /^(\w+): (.*)$/s.exec(e.message);
@@ -568,16 +601,24 @@ export class Interpreter {
 
   /* ------------------------------------------------------- expressions */
 
-  eval(node: Node, env: Env): any {
-    if (node.line) this.currentLine = node.line;
+  /**
+   * 计步、限步、tick。解释器每访问一个节点过一遍，编译后的代码每条语句过一遍；
+   * 两边的 maxSteps / onTick / requestCancel 因此是同一套。
+   */
+  access(line: number) {
+    if (line) this.currentLine = line;
     if (++this.steps > this.maxSteps) {
-      throw new OslError('Execution limit reached — possible infinite loop', node.line);
+      throw new OslError('Execution limit reached — possible infinite loop', line);
     }
     if (this.steps >= this.tickAt) {
       this.tickAt = this.steps + this.tickEvery;
-      if (this.cancelRequested) throw new OslError('执行已取消', node.line);
+      if (this.cancelRequested) throw new OslError('执行已取消', line);
       if (this.onTick) this.onTick(this.steps, this.currentLine);
     }
+  }
+
+  eval(node: Node, env: Env): any {
+    this.access(node.line ?? 0);
     switch (node.type) {
       case 'Num':
         return node.value;
@@ -678,18 +719,18 @@ export class Interpreter {
 
   /* ---------------------------------------------------------- operators */
 
-  binop(op: string, l: any, r: any, node?: Node): any {
+  binop(op: string, l: any, r: any, node?: Node | number): any {
     switch (op) {
       case '+':
         if (typeof l === 'number' && typeof r === 'number') return l + r;
         if (Array.isArray(l) && Array.isArray(r)) return [...l, ...r];
         if (l === null || l === undefined) {
           if (typeof r === 'string') return 'None' + r;
-          throw new OslError('Cannot add None to a number', node?.line);
+          throw new OslError('Cannot add None to a number', lineOf(node));
         }
         if (r === null || r === undefined) {
           if (typeof l === 'string') return l + 'None';
-          throw new OslError('Cannot add a number to None', node?.line);
+          throw new OslError('Cannot add a number to None', lineOf(node));
         }
         return this.toStr(l) + this.toStr(r);
       case '-':
@@ -735,7 +776,7 @@ export class Interpreter {
       case 'isnot':
         return l !== r;
     }
-    throw new OslError(`Unknown operator '${op}'`, node?.line);
+    throw new OslError(`Unknown operator '${op}'`, lineOf(node));
   }
 
   contains(container: any, value: any): boolean {
@@ -746,11 +787,11 @@ export class Interpreter {
     return false;
   }
 
-  num(v: any, node?: Node): number {
+  num(v: any, node?: Node | number): number {
     if (typeof v === 'number') return v;
     if (typeof v === 'boolean') return v ? 1 : 0;
     if (typeof v === 'string' && v.trim() !== '' && !isNaN(Number(v))) return Number(v);
-    throw new OslError(`Expected a number but got ${this.typeOf(v)}`, node?.line);
+    throw new OslError(`Expected a number but got ${this.typeOf(v)}`, lineOf(node));
   }
 
   truthy(v: any): boolean {
@@ -1002,6 +1043,8 @@ export class Interpreter {
         env.define(fn.params[i], v);
       }
       try {
+        // 编译过的函数直接返回；解释过的靠 ReturnSignal 冒上来。
+        if (fn.code) return fn.code(env);
         this.execBlock(fn.body, env);
         return null;
       } catch (e) {
@@ -1221,6 +1264,12 @@ export class Interpreter {
 }
 
 /* ------------------------------------------------------- module paths */
+
+/** 错误位置：解释器传节点，编译后端只传行号。 */
+function lineOf(node?: Node | number): number | undefined {
+  if (node === undefined) return undefined;
+  return typeof node === 'number' ? node : node.line;
+}
 
 function normalizeLocal(input: string): string {
   const out: string[] = [];
