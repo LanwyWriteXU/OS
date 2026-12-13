@@ -1,22 +1,24 @@
 # 布局与样式
 
-OML 只提供少量布局属性，其余交给 CSS 类。这样组件语义保持干净，视觉细节集中
-在 `src/styles`。
+OML 只管"怎么排"，好不好看交给 CSS。这样组件语义保持干净，视觉细节集中在
+`src/styles/` 的几份样式表里。
 
 ## 布局属性
 
-| 属性 | CSS 结果 | 说明 |
+这些属性都是内联样式的快捷写法，写 OML 时比记 CSS 属性名省事。
+
+| 属性 | 变成 | 说明 |
 | --- | --- | --- |
 | `gap` | `gap` | 子元素间距，纯数字自动补 `px` |
 | `pad` / `padding` | `padding` | 支持 `pad="8 12"` |
 | `px` / `py` | 左右 / 上下内边距 | |
 | `flex` | `flex` | `flex="1"` 展开为 `1 1 0%` |
-| `align` | `align-items` | `start end center stretch baseline` 等简写 |
-| `justify` | `justify-content` | `between around evenly` 等简写 |
+| `align` | `align-items` | 可以写 `start` `end` `center` `stretch` `baseline` |
+| `justify` | `justify-content` | 可以写 `between` `around` `evenly` |
 | `wrap` | `flex-wrap` | `wrap="true"` |
-| `cols` / `rows` | `grid-template-*` | 数字会展开成 `repeat(n, minmax(0,1fr))` |
-| `width` `height` `minw` `maxw` `minh` `maxh` | 对应尺寸 | 数字补 `px`，`100%` 等原样 |
-| `radius` `bg` `overflow` `z` | 对应 CSS | |
+| `cols` / `rows` | `grid-template-*` | 数字展开成 `repeat(n, minmax(0, 1fr))` |
+| `width` `height` `minw` `maxw` `minh` `maxh` | 对应尺寸 | 数字补 `px`，`100%` 原样 |
+| `radius` `bg` `overflow` `z` | 对应的 CSS | |
 
 ```xml
 <HBox pad="10 14" gap="8" align="center">
@@ -25,8 +27,7 @@ OML 只提供少量布局属性，其余交给 CSS 类。这样组件语义保�
 </HBox>
 ```
 
-`HBox` 默认 `gap: 6px`，这是为了避免相邻按钮贴在一起；需要紧凑排列时显式写
-`gap="0"` 或用自有类覆盖。
+这段就是"一行工具条：左边标题撑满，右边一个主按钮"。
 
 ## class 与 variant
 
@@ -37,8 +38,8 @@ OML 只提供少量布局属性，其余交给 CSS 类。这样组件语义保�
 <Button variant="ghost" text="取消"/>
 ```
 
-- `class` 会追加到组件初始类名之后，支持插值，可用来做选中态。
-- `variant` 只会加一个类名：`primary` / `danger` / `ghost`。
+- `class` 追加到组件自带的类名后面，支持插值，适合做选中态。
+- `variant` 只会加一个类名：`primary` / `danger` / `ghost`，别指望它做更多。
 
 ## style
 
@@ -47,12 +48,13 @@ OML 只提供少量布局属性，其余交给 CSS 类。这样组件语义保�
 <Label style="width:auto;flex:1;text-align:left"/>
 ```
 
-内联样式与元素初始样式合并；含插值时每次刷新重新计算。样式表优先使用
-CSS 变量，不要在 OML 里硬编码颜色。
+内联样式会跟元素初始样式合并；带插值时每次刷新重算。样式表里优先用 CSS 变量，
+不要把颜色硬编码在 OML 里 —— 主题一换就露馅。
 
 ## 设计令牌
 
-`src/styles/base.css` 定义了主题变量，随 `body[data-theme]` 切换：
+`src/styles/base.css` 里定义了一套变量，跟着 `body[data-theme]` 切换。写样式时用它们，
+不要写死颜色。
 
 | 变量 | 用途 |
 | --- | --- |
@@ -72,25 +74,25 @@ CSS 变量，不要在 OML 里硬编码颜色。
 }
 ```
 
-!!! warning "这个构建的 Chromium 不支持 `color-mix()`"
+!!! warning "这个构建的 Chromium 不支持 color-mix()"
 
-    所有强调色都预先算成了 `--accent-a8` … `--accent-a72` 这批变量。写 `color-mix`
-    会整条声明失效。
+    所以所有强调色都预先算成了 `--accent-a8` … `--accent-a72` 这一批变量。写
+    `color-mix(...)` 会让整条声明失效，不是"颜色不准"，是"完全没颜色"。
 
-## 用户样式表
+## 改样式：只有一个入口
 
-四份系统样式表（`base` / `shell` / `apps` / `terminal`）在构建期被内联，改不了
-运行结果；想读它们，去 `/usr/src/styles/*.css`（只读快照）。
+四份系统样式表（`base` / `shell` / `apps` / `terminal`）在构建期被内联进 bundle，
+运行时改不动。想看它们，去 `/usr/src/styles/*.css`（只读快照）。
 
-要加规则，改这一份：
+要加自己的规则，改这一份：
 
 ```
 /usr/share/user.css
 ```
 
-它被注入到所有系统样式**之后**，同优先级下后者胜 —— 覆盖不需要 `!important`，
-也不用动系统文件。**保存即生效**：内核监听 VFS，改完当场重绘，没有 reload 这一步
-（IDE、编辑器、文件管理器里改都一样）。
+它被注入到所有系统样式**之后**，同优先级下后者胜 —— 覆盖不需要 `!important`，也不用
+动系统文件。**保存即生效**：内核在监听 VFS，改完当场重绘，没有 reload 这一步。
+在 IDE、便签、文件管理器里改都一样。
 
 ```css
 /* /usr/share/user.css */
@@ -101,37 +103,38 @@ body[data-theme="dark"] { --accent: #ff9f45; }
 .win[data-app="calculator"] .cal-key { border-radius: 2px; }
 ```
 
-写坏了不会白屏：CSS 按规则失效，系统那几份仍在下面兜着，最坏是自定义部分
-不生效。删掉这个文件就是回退（下次启动会重建一份空模板，仍然没有自定义规则）。
+写坏了不会白屏：CSS 按规则失效，系统那几份还在下面兜着，最坏是自定义的部分不生效。
+删掉这个文件就是回退（下次启动会重建一份空模板）。
 
-**为什么不用 `@layer`**：目标环境早于 `color-mix`，也可能早于层叠层，所以靠
-注入顺序而不是层。效果一样，兼容性没有额外要求。
+!!! note "为什么不用 @layer"
 
-**为什么不给每个应用单开一份 CSS**：没必要。所有应用在同一个文档里，用户样式表
-用 `.win[data-app="…"]` 就能作用域化，一份文件比 N 份更好找。真需要拆分时再加。
+    目标环境早于 `color-mix`，也可能早于层叠层。所以靠注入顺序决定优先级，效果一样，
+    兼容性没有额外要求。
+
+    另外，没有给每个应用单开一份 CSS —— 所有应用在同一个文档里，用
+    `.win[data-app="…"]` 就能作用域化，一份文件比 N 份更好找。
 
 ## 全局外观开关
 
-`body` 上有两个属性由设置驱动：
+`body` 上有两个属性由设置驱动，样式可以据此切换窗口装饰：
 
 - `data-theme="dark|light"`
 - `data-style="win|mac"`
-
-样式可以据此切换窗口装饰，例如：
 
 ```css
 body[data-style="mac"] .win-btn { border-radius: 50%; }
 ```
 
-壁纸通过 `.wall-<名称>` 类实现，`<VBox class="shell wall-{wallpaper}">` 一行
-即可切换。
+壁纸用 `.wall-<名称>` 类实现，`<VBox class="shell wall-{wallpaper}">` 一行就切换了。
 
 ## 常用类
+
+写界面时反复会用到这几个，比自己造轮子快：
 
 | 类 | 用途 |
 | --- | --- |
 | `ui-card` | 卡片容器 |
-| `side-item` | 侧栏条目（选中态加 `active`） |
+| `side-item` | 侧栏条目，选中态加 `active` |
 | `seg` | 分段控件容器，内部按钮加 `on` 表示选中 |
 | `set-row` / `set-info` / `set-name` / `set-desc` | 设置项排版 |
 | `empty` | 空状态 |
@@ -140,6 +143,12 @@ body[data-style="mac"] .win-btn { border-radius: 50%; }
 
 ## 排版约定
 
-- 设置类的行使用 `<HBox class="set-row">`，左信息区 `flex="1"`，右侧控件固定宽度。
-- 工具条使用 `<HBox class="editor-bar">` 之类的专用类，高度与内边距已在 CSS 中统一。
-- 按钮组放在 `HBox` 里即可获得 6px 间距；需要贴合的分段控件用 `.seg`。
+几条不用商量的约定，照着写界面就不会歪：
+
+- 设置类的行用 `<HBox class="set-row">`，左信息区 `flex="1"`，右侧控件固定宽度。
+- 工具条用 `<HBox class="editor-bar">` 这类专用类，高度和内边距已经在 CSS 里统一。
+- 按钮组直接放 `HBox` 里就有 6px 间距；要贴合的分段控件用 `.seg`。
+
+---
+
+接着看：[多语言](05-i18n.md)。
