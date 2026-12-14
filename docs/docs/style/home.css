@@ -432,6 +432,7 @@
 
 @media (max-width: 76.1875em) {
   .os-hero { padding-top: 3.4rem; }
+}
 
 @media (max-width: 60em) {
   .os-points,
@@ -453,4 +454,20 @@
   .os-hero .os-window {
     margin-bottom: -2.4rem;
   }
+}
+
+/* 首页顶到标签栏为止：去掉 main 的 1.5rem 上边距与内容区的 .6rem 内边距 */
+.md-main__inner:has(.os-home),
+.md-content__inner:has(.os-home) {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.os-hero {
+  margin-top: 0;
+}
+
+/* 内容区自身的 8px 内边距：首页不需要 */
+.md-content:has(.os-home) {
+  padding-top: 0;
 }

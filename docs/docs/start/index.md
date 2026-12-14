@@ -143,7 +143,7 @@ IDE 内另有 ++ctrl+s++ 保存、 ++f5++ 运行、 ++ctrl+p++ 快速打开、 +
 | 你想做的事 | 建议顺序 |
 | --- | --- |
 | 写脚本 | [OSL 概览](../osl/01-overview.md) → [语法](../osl/02-syntax.md) → [函数与类](../osl/03-functions.md) |
-| 改界面 | [OML 概览](../oml/01-overview.md) → [组件](../oml/02-widgets.md) → [绑定与事件](../oml/03-bindings.md) |
+| 改界面 | [OML 概览](../oml/01-overview.md) → [布局与容器](../oml/02-widgets.md) → [绑定](../oml/03-bindings.md) → [列表](../oml/03b-lists.md) |
 | 抄一个能跑的应用 | [便签](../apps/notes.md) 或 [hello 模板](../apps/tools.md)，然后读 [IDE](../apps/ide.md) |
 | 搞清源码与升级机制 | [源码链路](../impl/source.md) → [覆盖与恢复](../impl/upgrade.md) |
 | 了解语言实现进度 | [自举](../impl/bootstrap.md) → [阶段与进度](../impl/phases.md) |

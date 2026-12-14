@@ -7,40 +7,62 @@ nav:
     - 快速开始: start/index.md
     - 界面截图: start/gallery.md
   - OSL:
-    - 概览: osl/01-overview.md
-    - 语法: osl/02-syntax.md
-    - 函数与类: osl/03-functions.md
-    - 异常与诊断: osl/04-errors.md
-    - 多文件模块: osl/05-modules.md
-    - 标准库: osl/06-stdlib.md
+    - 语言:
+      - 概览: osl/01-overview.md
+      - 语法: osl/02-syntax.md
+      - 控制流与坑: osl/02a-flow.md
+      - 函数与类: osl/03-functions.md
+    - 错误与模块:
+      - 异常与诊断: osl/04-errors.md
+      - 多文件模块: osl/05-modules.md
+    - 标准库:
+      - 全局函数: osl/06-stdlib.md
+      - 文件与路径: osl/06a-fs.md
+      - 系统与界面: osl/06b-sys.md
+      - 时间与数据: osl/06c-data.md
   - OML:
-    - 概览: oml/01-overview.md
-    - 组件: oml/02-widgets.md
-    - 绑定与事件: oml/03-bindings.md
-    - 布局与样式: oml/04-styling.md
-    - 多语言: oml/05-i18n.md
+    - 基础:
+      - 概览: oml/01-overview.md
+      - 布局与容器: oml/02-widgets.md
+      - 控件: oml/02a-controls.md
+    - 交互:
+      - 绑定: oml/03-bindings.md
+      - 事件: oml/03a-events.md
+      - 列表: oml/03b-lists.md
+    - 外观:
+      - 布局与样式属性: oml/04-styling.md
+      - 样式与主题: oml/04a-theme.md
+      - 多语言: oml/05-i18n.md
   - 应用:
-    - 应用总览: apps/index.md
-    - 文件管理器: apps/files.md
-    - 终端: apps/terminal.md
-    - IDE: apps/ide.md
-    - 便签: apps/notes.md
-    - 日历: apps/calendar.md
-    - 时钟: apps/clock.md
-    - 任务: apps/tasks.md
-    - 设置: apps/settings.md
-    - 小工具: apps/tools.md
+    - 桌面:
+      - 应用总览: apps/index.md
+      - 文件管理器: apps/files.md
+      - 终端: apps/terminal.md
+    - 生产力:
+      - IDE: apps/ide.md
+      - 便签: apps/notes.md
+      - 日历: apps/calendar.md
+      - 时钟: apps/clock.md
+      - 任务: apps/tasks.md
+    - 系统:
+      - 设置: apps/settings.md
+      - 小工具: apps/tools.md
   - 实现:
-    - 概览: impl/index.md
-    - 源码链路: impl/source.md
-    - 覆盖与恢复: impl/upgrade.md
-    - 分发与更新: impl/distribution.md
-    - 外壳与桌面: impl/shell.md
-    - 自举: impl/bootstrap.md
-    - 阶段与进度: impl/phases.md
-    - AST 契约: impl/ast.md
-    - 从 1.0 到 1.1: impl/migration.md
-    - 编码计划: impl/plan.md
+    - 系统:
+      - 概览: impl/index.md
+      - 源码链路: impl/source.md
+      - 覆盖与恢复: impl/upgrade.md
+      - 分发与更新: impl/distribution.md
+      - 外壳与桌面: impl/shell.md
+    - 语言:
+      - 自举: impl/bootstrap.md
+      - 阶段路线: impl/phases.md
+      - 测试与性能: impl/qa.md
+      - AST 契约: impl/ast.md
+    - 版本:
+      - 从 1.0 到 1.1: impl/migration.md
+      - 编码计划: impl/plan.md
+
 
 theme:
   name: material
