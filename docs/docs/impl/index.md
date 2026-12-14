@@ -7,48 +7,77 @@
 
 <div class="grid cards" markdown>
 
--   :material-file-tree: **源码怎么进内存**
+-   <img class="os-ico" src="../assets/icons/file.svg" alt=""> **源码怎么进内存**
+
+    ---
 
     构建期打成字符串，启动期写进虚拟文件系统，运行时文件优先。
 
-    [:material-arrow-right: 源码链路](source.md)
+    [源码链路](source.md)
 
--   :material-shield-check-outline: **升级怎么不冲掉改动**
+-   <img class="os-ico" src="../assets/icons/restore.svg" alt=""> **升级怎么不冲掉改动**
+
+    ---
 
     逐文件哈希判定，改过的一律保留，外壳坏了自动回退出厂版。
 
-    [:material-arrow-right: 覆盖与恢复](upgrade.md)
+    [覆盖与恢复](upgrade.md)
 
--   :material-package-variant-closed: **新版本怎么到用户手上**
+-   <img class="os-ico" src="../assets/icons/download.svg" alt=""> **新版本怎么到用户手上**
+
+    ---
 
     三条送达通道、引入网络的三道门槛、应用包该怎么做。
 
-    [:material-arrow-right: 分发与更新](distribution.md)
+    [分发与更新](distribution.md)
 
--   :material-monitor-dashboard: **窗口和桌面**
+-   <img class="os-ico" src="../assets/icons/window-maximize.svg" alt=""> **窗口和桌面**
+
+    ---
 
     图标拖动、任务栏合并、程序坞、窗口预览、运行窗口。
 
-    [:material-arrow-right: 外壳与桌面](shell.md)
+    [外壳与桌面](shell.md)
 
--   :material-language-javascript: **语言能描述自己吗**
+-   <img class="os-ico" src="../assets/icons/layers.svg" alt=""> **语言能描述自己吗**
+
+    ---
 
     四个层级的自举、二十倍税率、编译后端为什么能拿到四十倍。
 
-    [:material-arrow-right: 自举](bootstrap.md)
+    [自举](bootstrap.md)
 
--   :material-progress-clock: **做到哪一步了**
+-   <img class="os-ico" src="../assets/icons/cpu.svg" alt=""> **做到哪一步了**
 
-    S 系列与 C 系列的阶段、验收门限、性能账、风险清单。
+    ---
 
-    [:material-arrow-right: 阶段与进度](phases.md)
+    两条阶段的验收门限、性能账、风险清单。
+
+    [阶段与进度](phases.md)
 
 </div>
 
 ## 另外两页
 
-- [AST 契约](ast.md)：语法树的字段顺序与键存在规则，自举解析器和编译器共同的输入格式。
-- [从 1.0 到 1.1](migration.md)：破坏性变化和新能力，升级前先看这页。
+<div class="grid cards" markdown>
+
+-   <img class="os-ico" src="../assets/icons/code.svg" alt=""> **AST 契约**
+
+    ---
+
+    语法树的字段顺序与键存在规则，自举解析器和编译器共同的输入格式。
+
+    [AST 契约](ast.md)
+
+-   <img class="os-ico" src="../assets/icons/arrow-up.svg" alt=""> **从 1.0 到 1.1**
+
+    ---
+
+    破坏性变化和新能力，升级前先看这页。
+
+    [从 1.0 到 1.1](migration.md)
+
+</div>
 
 ## 读这组之前
 

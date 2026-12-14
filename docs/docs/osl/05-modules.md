@@ -118,7 +118,3 @@ interp.modulePath = '/home/user';
 - 没有包管理器、没有版本约束、没有 `export default`。
 - 路径区分大小写。
 - 不能导入 `.oml`，也不能动态 `import(表达式)` —— 导入路径必须是字面量。
-
----
-
-接着看：[标准库](06-stdlib.md)。

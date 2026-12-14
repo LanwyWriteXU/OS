@@ -46,12 +46,13 @@ theme:
   name: material
   custom_dir: overrides
   language: zh
+  logo: assets/icons/os-logo.svg
+  favicon: assets/icons/os-logo.svg
   icon:
     previous: fontawesome/solid/angle-left
     next: fontawesome/solid/angle-right
     repo: fontawesome/brands/github
     annotation: material/help-circle
-    logo: material/window-maximize
     admonition:
       note: fontawesome/solid/note-sticky
       abstract: fontawesome/solid/book
@@ -117,7 +118,8 @@ extra_javascript:
   - https://unpkg.com/tablesort@5.3.0/dist/tablesort.min.js
 
 copyright: >
-  Oriel System 1.1 · Oriel Software Language 与 Oriel Markup Language
+  Oriel System &copy; Copyright 2026 - present, Cyberexplorer all right reserved.<br>
+  <a href="#__consent">修改cookie设置</a>
 
 extra:
   generator: false

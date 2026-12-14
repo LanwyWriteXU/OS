@@ -8,95 +8,106 @@
 <div class="os-home">
 
   <section class="os-hero">
-    <div class="os-hero__grid" aria-hidden="true"></div>
-    <div class="os-hero__glow" aria-hidden="true"></div>
-    <div class="os-hero__scan" aria-hidden="true"></div>
-
-    <div class="os-hero__text">
-      <p class="os-eyebrow"><span class="os-cursor"></span>ORIEL SYSTEM 1.1 · ORIGIN</p>
-      <h1 class="os-title">两门语言，<br>一个<span class="os-hl">桌面</span>。</h1>
-      <p class="os-lead">
-        一个跑在浏览器里的桌面系统。任务栏、窗口、文件管理器，
-        全部由系统自己的脚本语言和标记语言写出来。
-      </p>
-      <div class="os-actions">
-        <a class="os-btn os-btn--primary" href="start/">快速开始</a>
-        <a class="os-btn" href="start/gallery/">界面截图</a>
-      </div>
+    <div class="os-hero__bg" aria-hidden="true">
+      <div class="os-hero__grid"></div>
+      <div class="os-hero__glow"></div>
+      <div class="os-hero__scan"></div>
     </div>
 
-    <figure class="os-window">
-      <span class="os-hud os-hud--tl" aria-hidden="true"></span>
-      <span class="os-hud os-hud--tr" aria-hidden="true"></span>
-      <span class="os-hud os-hud--bl" aria-hidden="true"></span>
-      <span class="os-hud os-hud--br" aria-hidden="true"></span>
-      <div class="os-window__bar">
-        <span class="os-dot"></span>
-        <span class="os-dot"></span>
-        <span class="os-dot"></span>
-        <span class="os-window__title">桌面 — Oriel System</span>
+    <div class="os-hero__inner">
+      <p class="os-eyebrow"><span class="os-cursor"></span>ORIEL SYSTEM · 1.1 · ORIGIN</p>
+      <h1 class="os-title">两门语言，<br>一个<span class="os-hl">桌面</span>。</h1>
+      <p class="os-lead">
+        窗口、任务栏、文件管理器、终端 —— 这里没有一行网页控件。
+        界面是 OML 的标签树，逻辑是 OSL 的脚本，宿主只负责解释、渲染、存文件和管窗口。
+      </p>
+      <div class="os-actions">
+        <a class="os-btn os-btn--primary" href="start/">开始阅读</a>
+        <a class="os-btn" href="start/gallery/">界面截图</a>
       </div>
-      <img src="assets/screenshots/light.jpg" alt="Oriel System 桌面">
-    </figure>
+
+      <figure class="os-window">
+        <span class="os-hud os-hud--tl" aria-hidden="true"></span>
+        <span class="os-hud os-hud--tr" aria-hidden="true"></span>
+        <span class="os-hud os-hud--bl" aria-hidden="true"></span>
+        <span class="os-hud os-hud--br" aria-hidden="true"></span>
+        <div class="os-window__bar">
+          <span class="os-dot"></span>
+          <span class="os-dot"></span>
+          <span class="os-dot"></span>
+          <span class="os-window__title">桌面 — Oriel System</span>
+        </div>
+        <img src="assets/screenshots/light.jpg" alt="Oriel System 桌面">
+      </figure>
+    </div>
   </section>
 
   <section class="os-points">
     <article>
-      <p class="os-no">01</p>
+      <img class="os-ico os-ico--lg" src="assets/icons/window-maximize.svg" alt="">
       <h2>界面不是模板</h2>
       <p>任务栏、开始菜单、通知中心都是 <code>shell.oml</code> 里的标签，行为在同目录的 <code>shell.osl</code> 里。</p>
     </article>
     <article>
-      <p class="os-no">02</p>
+      <img class="os-ico os-ico--lg" src="assets/icons/refresh.svg" alt="">
       <h2>改完就生效</h2>
       <p><code>/usr/share</code> 是可写的运行副本。在文件管理器里改一行，刷新一下桌面就变了，没有构建步骤。</p>
     </article>
     <article>
-      <p class="os-no">03</p>
+      <img class="os-ico os-ico--lg" src="assets/icons/code.svg" alt="">
       <h2>语言能描述自己</h2>
       <p>用 OSL 写 OSL 的解析器，再把语法树编译成 JS。自举解决"能描述自己"，编译解决"跑得够快"。</p>
     </article>
   </section>
 
-  <section class="os-langs">
-    <div class="os-lang">
-      <p class="os-label">OSL · 逻辑</p>
-      <p class="os-lang__desc">
-        缩进敏感，同步执行。没有 Promise，读文件直接拿返回值；
-        变量没声明就赋值会当场报错。
-      </p>
-      <pre><code><span class="tk-k">let</span> count = 0
+  <section class="os-band">
+    <div class="os-band__inner">
+      <p class="os-band__label">两门语言</p>
+      <div class="os-langs">
+        <div class="os-lang">
+          <div class="os-lang__head">
+            <img class="os-ico" src="assets/icons/app-terminal.svg" alt="">
+            <h2>OSL</h2>
+            <span>逻辑</span>
+          </div>
+          <p class="os-lang__desc">
+            缩进敏感，同步执行。没有 Promise，读文件直接拿返回值；变量没声明就赋值会当场报错。
+          </p>
+          <pre><code><span class="tk-k">let</span> count = 0
 
 <span class="tk-k">fn</span> bump():
     count += 1
     refresh()</code></pre>
-      <a class="os-link" href="osl/01-overview/">语言文档 →</a>
-    </div>
+          <a class="os-link" href="osl/01-overview/">语言文档</a>
+        </div>
 
-    <div class="os-lang">
-      <p class="os-label">OML · 界面</p>
-      <p class="os-lang__desc">
-        XML 方言。标签是组件，属性值是 OSL 表达式，每次刷新重新求值。
-        一个应用就是一对文件。
-      </p>
-      <pre><code>&lt;<span class="tk-k">VBox</span> pad=<span class="tk-s">"16"</span> gap=<span class="tk-s">"10"</span>&gt;
+        <div class="os-lang">
+          <div class="os-lang__head">
+            <img class="os-ico" src="assets/icons/layers.svg" alt="">
+            <h2>OML</h2>
+            <span>界面</span>
+          </div>
+          <p class="os-lang__desc">
+            XML 方言。标签是组件，属性值是 OSL 表达式，每次刷新重新求值。一个应用就是一对文件。
+          </p>
+          <pre><code>&lt;<span class="tk-k">VBox</span> pad=<span class="tk-s">"16"</span> gap=<span class="tk-s">"10"</span>&gt;
   &lt;<span class="tk-k">Label</span> text=<span class="tk-s">"点了 {count} 次"</span>/&gt;
   &lt;<span class="tk-k">Button</span> text=<span class="tk-s">"加一"</span> onclick=<span class="tk-s">"bump()"</span>/&gt;
 &lt;/<span class="tk-k">VBox</span>&gt;</code></pre>
-      <a class="os-link" href="oml/01-overview/">界面文档 →</a>
+          <a class="os-link" href="oml/01-overview/">界面文档</a>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="os-more">
-    <div>
-      <h2>想改点什么</h2>
-      <p>改外观、改桌面、改一个应用，三条路都有兜底：改坏了自动回退出厂版本。</p>
-      <a class="os-link" href="start/#想改东西三条路">三条路怎么走 →</a>
-    </div>
-    <div>
-      <h2>想知道为什么</h2>
-      <p>源码怎么进虚拟文件系统、升级为什么不冲掉你的改动、自举和编译现在做到哪。</p>
-      <a class="os-link" href="impl/">实现文档 →</a>
+  <section class="os-end">
+    <img class="os-end__mark" src="assets/icons/os-logo.svg" alt="">
+    <h2>从哪开始都行</h2>
+    <p>想改界面、想写脚本、想知道升级为什么不冲掉你的改动 —— 三条路都有文档，也都有出错的兜底。</p>
+    <div class="os-actions">
+      <a class="os-btn os-btn--solid" href="start/">快速开始</a>
+      <a class="os-btn os-btn--line" href="apps/">应用文档</a>
+      <a class="os-btn os-btn--line" href="impl/">实现细节</a>
     </div>
   </section>
 

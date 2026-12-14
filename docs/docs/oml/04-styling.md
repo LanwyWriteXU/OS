@@ -161,7 +161,3 @@ body[data-style="mac"] .win-btn { border-radius: 50%; }
 - 设置类的行用 `<HBox class="set-row">`，左信息区 `flex="1"`，右侧控件固定宽度。
 - 工具条用 `<HBox class="editor-bar">` 这类专用类，高度和内边距已在 CSS 里统一。
 - 按钮组直接放 `HBox` 里就有 6px 间距；要贴合的分段控件用 `.seg`。
-
----
-
-接着看：[多语言](05-i18n.md)。

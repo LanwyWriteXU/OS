@@ -144,7 +144,3 @@
 `onmousedown` `onmouseup` `onmouseenter` `onmouseleave` `onfocus` `onblur` `onsubmit`
 
 命名规则是 `on` + 小写事件名，跟 DOM 一致，不用查表。
-
----
-
-接着看：[绑定与事件](03-bindings.md)。

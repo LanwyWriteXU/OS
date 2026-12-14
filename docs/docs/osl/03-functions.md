@@ -175,7 +175,3 @@ let nums = [3, 1, 2]
 print(nums.map(x => x * 10))        # [30, 10, 20]
 print(nums.sort((a, b) => a - b))   # 原地排序，返回 None
 ```
-
----
-
-接着看：[异常与诊断](04-errors.md)。

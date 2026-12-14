@@ -221,7 +221,3 @@ let a = 1; let b = 2; print(a + b)
 - 没有 `del`、`assert`、`global` / `nonlocal`。
 - 没有位运算。
 - 没有正则表达式 —— 需要匹配就手写扫描或用字符串方法。
-
----
-
-接着看：[函数与类](03-functions.md)。

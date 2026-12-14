@@ -12,3 +12,42 @@
     --md-accent-bg-color:                #ffffff;
     --md-accent-bg-color--light:         #c9c9c9;
 }
+/* 系统自带图标：文档站里统一用这些 SVG，不用 Material 图标集 */
+.md-typeset .os-ico {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-right: .35rem;
+  vertical-align: -.14rem;
+}
+.md-typeset .os-ico--lg {
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: 0;
+  color: var(--md-primary-fg-color);
+}
+.md-typeset .os-ico--xs {
+  width: .8rem;
+  height: .8rem;
+  margin: 0;
+}
+.md-typeset .grid.cards .os-ico {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-bottom: .5rem;
+  margin-right: 0;
+}
+
+/* 首页有整幅通栏，避免 100vw 引起横向滚动条 */
+body {
+  overflow-x: hidden;
+}
+
+/* 深色主题下，单色图标（stroke=currentColor 的 SVG）反相才看得见 */
+body[data-md-color-scheme="slate"] .md-typeset .os-ico {
+  filter: invert(1);
+}
+
+.md-typeset .grid.cards .os-ico {
+  display: block;
+}
