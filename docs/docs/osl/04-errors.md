@@ -1,26 +1,32 @@
 # 异常与诊断
 
-OSL 的异常模型很小：能抛的只有"错误"，抛出去之后要么被 `try` 接住，要么一路冒到最外层，
-在窗口顶部显示成一段带栈的报错。这页讲清楚怎么抛、怎么接、以及出错时该看哪里。
+OSL 的异常模型很小：能抛的只有"错误"，抛出去要么被 `try` 接住，要么一路冒到最外层，
+在窗口顶部显示成一段带栈的报错。这页讲怎么抛、怎么接、出错时看哪里。
 
-## 抛出错误
+## 抛出
 
-```osl
-raise "disk full"
-raise ValueError("empty name")
-raise TypeError("expected a number")
-```
+=== "三种写法"
 
-裸字符串会被当成 `type = Error` 的错误。字符串如果长得像 `"ValueError: 内容"`，
-类型会被自动识别出来，这是为了兼容旧脚本的手写习惯。
+    ```osl
+    raise "disk full"                  # type = Error
+    raise ValueError("empty name")
+    raise TypeError("expected a number")
+    ```
 
-内建四个构造器：`Error` `TypeError` `ValueError` `RangeError`。它们返回的是**错误对象**，
-不是字符串，配合 `raise` 使用。
+    裸字符串会被当成 `Error` 类型的错误。字符串如果长得像 `"ValueError: 内容"`，
+    类型会被自动识别 —— 这是为了兼容旧脚本的手写习惯。
+
+=== "四个构造器"
+
+    `Error` `TypeError` `ValueError` `RangeError`
+
+    它们返回的是**错误对象**，不是字符串，配合 `raise` 使用。错误对象本身也能当字符串拼，
+    拼的时候取 `message`。
 
 ## throw：携带任意值
 
-`raise` 只能抛错误 —— 任何值进去都会被包装成错误对象。如果你需要原样传一个值（比如
-做非局部跳转），用 `throw`。解释器自己实现 `return` 走的就是这条路。
+`raise` 只能抛错误 —— 任何值进去都会被包装成错误对象。需要原样传一个值时用 `throw`，
+它主要用于非局部跳转（解释器实现 `return` 走的就是这条路）。
 
 ```osl
 try:
@@ -35,60 +41,55 @@ except e:
 | 语句 | `e` 是什么 |
 | --- | --- |
 | `raise x` | 错误对象：`e.type` / `e.message` / `e.line` / `e.frames` |
-| `throw v` | **就是 `v` 本身**，不包一层 |
+| `throw v` | 就是 `v` 本身，不包一层 |
 
-`throw` 并不绕过清理：`finally` 照样会跑，也照样能穿过函数调用。
-如果一路没人接，最后会变成一条 `未捕获的 throw: …` 报错，而不是把裸值丢给宿主。
+`throw` 仍会执行 `finally`，也仍能穿透函数调用。一路没人接时变成 `未捕获的 throw: …` 报错，
+而不是把裸值丢给宿主。
 
-## 接住它
+## 捕获
 
-```osl
-try:
-    risky()
-except e:
-    print(e.type)      # "ValueError"
-    print(e.message)   # "empty name"
-    print(e.line)      # 抛出的源码行号
-```
+=== "字段"
 
-`e` 是错误对象，不是字符串（1.1 起）。但它同时可以当字符串用，拼接时取 `message`：
+    ```osl
+    try:
+        risky()
+    except e:
+        print(e.type)      # "ValueError"
+        print(e.message)   # "empty name"
+        print(e.line)      # 抛出的源码行号
+    ```
 
-```osl
-except e:
-    print("caught: " + e)    # 输出 message
-```
+    | 字段 | 说明 |
+    | --- | --- |
+    | `e.type` | 错误类型名 |
+    | `e.message` | 错误信息，不含栈 |
+    | `e.line` | 行号，取不到时为 `None` |
+    | `e.frames` | 调用栈帧，字符串数组 |
 
-可用的字段：
+    `e` 是错误对象，不是字符串（1.1 起）。但可以当字符串用：
+    `print("caught: " + e)` 输出的是 message。
 
-| 字段 | 说明 |
-| --- | --- |
-| `e.type` | 错误类型名，例如 `ValueError` |
-| `e.message` | 错误信息，不含栈 |
-| `e.line` | 行号，取不到时为 `None` |
-| `e.frames` | 调用栈帧，字符串数组 |
+=== "finally"
 
-`finally` 是独立的子句，不管有没有异常都会执行：
+    ```osl
+    try:
+        doWork()
+    except e:
+        print("failed: " + e)
+    finally:
+        refresh()
+    ```
 
-```osl
-try:
-    doWork()
-except e:
-    print("failed: " + e)
-finally:
-    refresh()
-```
+    不管有没有异常都会执行。
 
-`return` / `break` / `continue` 会**穿透** `try`，不会被 `except` 吞掉。也就是说
-`try` 块里 `return` 了，函数就直接返回，`finally` 跑完就结束，不会进入 `except`。
+=== "穿透"
 
-!!! note "为什么要区分 raise 和 throw"
+    `return` / `break` / `continue` 会**穿透** `try`，不会被 `except` 吞掉。`finally` 照常执行，
+    然后继续往外走。
 
-    `raise` 面向"出错"，`throw` 面向"跳转"。把两者分开，报错信息里就不会混进
-    控制流的噪声，读栈的时候也更容易判断这次到底是真出错还是正常跳转。
+## 栈追踪
 
-## 栈长什么样
-
-未捕获的异常离开解释器时，会补上调用栈：
+未捕获的异常离开解释器时补上调用栈：
 
 ```
 ValueError: deep (line 12)
@@ -97,40 +98,37 @@ ValueError: deep (line 12)
     at <main>
 ```
 
-行号取最近的语句或表达式位置，最多保留十二帧。应用启动失败时，窗口顶部会显示完整信息；
-在终端里跑 `osl file.osl`，则直接打印到终端。
+行号取最近的语句或表达式，最多保留十二帧。应用启动失败时窗口顶部显示完整信息；
+终端里 `osl file.osl` 直接打印到终端。
 
 ## 常见的运行时错误
 
-下面这张表覆盖了九成的报错。左边是信息，右边是原因 —— 大部分都是"名字没声明"和"拼错"。
-
 | 信息 | 原因 |
 | --- | --- |
-| `Name 'x' is not defined` | 变量没声明，或拼错了 |
+| `Name 'x' is not defined` | 变量没声明，或拼错 |
 | `Cannot assign to constant 'x'` | 给 `const` 赋值 |
 | `Expected a number but got str` | 拿不可解析的字符串做算术 |
 | `X object has no attribute 'y'` | 实例上没这个字段或方法 |
 | `'None' is not callable` | 调用了不存在的成员，常见于方法名拼错 |
-| `Execution limit reached — possible infinite loop` | 超过步数上限 |
+| `Execution limit reached` | 超过步数上限 |
 | `Maximum recursion depth (180) exceeded` | 递归太深 |
 
 !!! tip "先怀疑名字，再怀疑逻辑"
 
-    `'None' is not callable` 几乎总是拼错方法名 —— 取不到成员时返回 `None`，调用 `None`
-    就成了这句。看到它，先去核对方法名，别急着查逻辑。
+    `'None' is not callable` 几乎总是拼错方法名 —— 取不到成员返回 `None`，调用它就成这句。
+    看到它先去核对方法名。
 
 ## 执行限制
 
-放在浏览器主线程里的解释器必须有刹车，否则一段死循环能把整页卡死。默认两道上限：
+放在浏览器主线程里的解释器必须有刹车，否则一段死循环能卡死整页。默认两道上限：
 
 | 限制 | 默认值 | 说明 |
 | --- | --- | --- |
 | 步数 | 4,000,000 | 每求值一次记一步，超限即中止 |
 | 递归深度 | 180 | 函数调用嵌套层数 |
-| 序列化深度 | 8 | OML 的 `For` 数据签名，超过就截断成 `…` |
+| 序列化深度 | 8 | OML 的 `For` 数据签名，超过截断成 `…` |
 
-这些数字都能按实例调整。宿主创建解释器时可以传选项，并挂一个进度钩子 —— 长任务靠它
-报进度或者主动中断：
+宿主创建解释器时可以传选项，并挂一个进度钩子：
 
 ```ts
 const interp = new Interpreter({}, {
@@ -144,12 +142,17 @@ const interp = new Interpreter({}, {
 interp.requestCancel();                   // 下一次 tick 抛「执行已取消」
 ```
 
-`onTick` 里抛出的任何异常都会中止本次执行。`requestCancel()` 适合绑在一个取消按钮上；
-`run()` 开始时会自动清掉取消标记，所以同一个实例可以反复用。
+`onTick` 里抛出的任何异常都会中止执行。`requestCancel()` 适合绑在取消按钮上；
+`run()` 开始时会自动清掉取消标记，同一个实例可以反复用。
+
+!!! note "自举时这两个数字要调"
+
+    四百万步对编译后端够用，对自举解析器几秒就爆。自举实例设成两亿并配实际耗时看门狗，
+    细节见[自举](../impl/bootstrap.md)。
 
 ## 调试
 
-没有断点，但有四种便宜的手段：
+没有断点，但有四种便宜手段：
 
 ```osl
 print(type(value))          # 先确认类型，再确认值
@@ -157,15 +160,15 @@ console.log("state", value) # 写进终端输出
 ui.toast("reached here")    # 界面上的即时反馈
 ```
 
-在终端里直接跑脚本最快：
+终端里跑脚本最快：
 
 ```bash
 osl ~/Projects/hello.osl
 ```
 
-窗口内脚本出错时，错误会显示在窗口顶部，可以滚动查看，同时打印到浏览器控制台。
-控制台里的前缀是 `[OSL:应用id]`，OML 求值错误是 `[OSL]`，同一条消息 1.5 秒内只打印一次 ——
-这样界面每帧刷新时的重复报错不会把控制台刷爆。
+窗口内出错时，错误显示在窗口顶部并可滚动，同时打印到浏览器控制台。控制台前缀是
+`[OSL:应用id]`，OML 求值错误是 `[OSL]`，同一条消息 1.5 秒内只打一次 ——
+界面每帧刷新时的重复报错不会刷爆控制台。
 
 ---
 

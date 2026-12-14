@@ -4,33 +4,43 @@ site_description: Oriel System — 用 OSL 与 OML 两门语言搭起来的玩�
 nav:
   - 主页: index.md
   - 开始:
-    - 先读这一页: guide.md
-    - 界面截图: gallery.md
-  - OSL 语言:
+    - 快速开始: start/index.md
+    - 界面截图: start/gallery.md
+  - OSL:
     - 概览: osl/01-overview.md
     - 语法: osl/02-syntax.md
     - 函数与类: osl/03-functions.md
     - 异常与诊断: osl/04-errors.md
     - 多文件模块: osl/05-modules.md
     - 标准库: osl/06-stdlib.md
-  - OML 界面:
+  - OML:
     - 概览: oml/01-overview.md
     - 组件: oml/02-widgets.md
     - 绑定与事件: oml/03-bindings.md
     - 布局与样式: oml/04-styling.md
     - 多语言: oml/05-i18n.md
   - 应用:
+    - 应用总览: apps/index.md
+    - 文件管理器: apps/files.md
+    - 终端: apps/terminal.md
     - IDE: apps/ide.md
-    - 小应用与设置: apps/utilities.md
-  - 系统:
-    - 源码链路: system-source.md
-    - 分发与更新: distribution.md
-  - 语言内部:
-    - 自举与编译: bootstrap.md
-    - AST 契约: osl/07-ast.md
-  - 版本与计划:
-    - 从 1.0 到 1.1: migration-1.1.md
-    - 编码计划: plan.md
+    - 便签: apps/notes.md
+    - 日历: apps/calendar.md
+    - 时钟: apps/clock.md
+    - 任务: apps/tasks.md
+    - 设置: apps/settings.md
+    - 小工具: apps/tools.md
+  - 实现:
+    - 概览: impl/index.md
+    - 源码链路: impl/source.md
+    - 覆盖与恢复: impl/upgrade.md
+    - 分发与更新: impl/distribution.md
+    - 外壳与桌面: impl/shell.md
+    - 自举: impl/bootstrap.md
+    - 阶段与进度: impl/phases.md
+    - AST 契约: impl/ast.md
+    - 从 1.0 到 1.1: impl/migration.md
+    - 编码计划: impl/plan.md
 
 theme:
   name: material
@@ -107,10 +117,17 @@ extra_javascript:
   - https://unpkg.com/tablesort@5.3.0/dist/tablesort.min.js
 
 copyright: >
-  Oriel System 1.1 "Origin" — 文档与系统源码同步维护。
+  Oriel System 1.1 · Oriel Software Language 与 Oriel Markup Language
 
 extra:
   generator: false
+  social:
+    - icon: fontawesome/brands/github 
+      link: https://github.com/LanwyWriteXU/OS
+      name: OS 仓库
+    - icon: fontawesome/solid/paper-plane
+      link: mailto:3091949883@qq.com
+      name: 联系作者
 
 markdown_extensions:
   - pymdownx.highlight:
@@ -118,6 +135,7 @@ markdown_extensions:
       line_spans: __span
       pygments_lang_class: true
   - pymdownx.inlinehilite
+  - pymdownx.keys
   - pymdownx.snippets
   - pymdownx.superfences
   - footnotes

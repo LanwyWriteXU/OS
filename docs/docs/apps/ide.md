@@ -106,4 +106,4 @@ for n in range(1, 6):
 
 ---
 
-接着看：[小应用与设置项](utilities.md)。
+接着看：[外壳与桌面](../impl/shell.md)。

@@ -94,7 +94,7 @@ total + 1            # 1.0 返回 None，1.1 抛 Cannot add None to a number
 
 | 能力 | 说明 |
 | --- | --- |
-| `import` / `from ... import` | 多文件模块，见 [多文件模块](osl/05-modules.md) |
+| `import` / `from ... import` | 多文件模块，见 [多文件模块](../osl/05-modules.md) |
 | 小写字面量 | `true` `false` `nil` `null` 与 `True` `False` `None` 等价 |
 | 块体匿名函数 | `fn(a):` 加缩进，返回函数 |
 | `class A extends B` | 继承真正生效（以前语法解析完就丢了） |
