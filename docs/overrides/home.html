@@ -2,112 +2,97 @@
 
 {% block htmltitle %}
   <title>{{ config.site_name }}</title>
-{%- endblock %}
+{% endblock %}
 
 {% block content -%}
 <div class="os-home">
 
-  <section class="os-hero">
-    <div class="os-hero__bg" aria-hidden="true">
-      <div class="os-hero__grid"></div>
-      <div class="os-hero__glow"></div>
-      <div class="os-hero__scan"></div>
+  <header class="os-head">
+    <p class="os-kicker">Oriel System 1.1 · Origin</p>
+    <h1>两门语言，<br>一个可以改的桌面。</h1>
+    <p class="os-intro">
+      窗口、任务栏、文件管理器、终端，全部由系统自己的脚本语言和标记语言写成。
+      在文件管理器里改一行，刷新一下，桌面就变了。
+    </p>
+    <div class="os-actions">
+      <a class="os-btn os-btn--solid" href="start/">开始读</a>
+      <a class="os-btn" href="start/gallery/">看截图</a>
     </div>
+  </header>
 
-    <div class="os-hero__inner">
-      <p class="os-eyebrow"><span class="os-cursor"></span>ORIEL SYSTEM · 1.1 · ORIGIN</p>
-      <h1 class="os-title">两门语言，<br>一个<span class="os-hl">桌面</span>。</h1>
-      <p class="os-lead">
-        窗口、任务栏、文件管理器、终端 —— 这里没有一行网页控件。
-        界面是 OML 的标签树，逻辑是 OSL 的脚本，宿主只负责解释、渲染、存文件和管窗口。
+  <figure class="os-plate">
+    <img src="assets/screenshots/ide.jpg" alt="Oriel System 桌面">
+    <figcaption>
+      <span>深色主题 · Windows 布局 · IDE 里跑一段 OSL</span>
+      <span>1440 × 900</span>
+    </figcaption>
+  </figure>
+
+  <section class="os-chapter">
+    <p class="os-num">01</p>
+    <div class="os-chapter__body">
+      <h2>两门语言，各管一半</h2>
+      <p>
+        <strong>OSL</strong> 管逻辑：按下按钮之后做什么、文件怎么读。缩进敏感、同步执行，
+        没有 Promise。读文件当场拿返回值，写错当场报错。
       </p>
-      <div class="os-actions">
-        <a class="os-btn os-btn--primary" href="start/">开始阅读</a>
-        <a class="os-btn" href="start/gallery/">界面截图</a>
-      </div>
+      <p>
+        <strong>OML</strong> 管界面：窗口里有什么、怎么排。它是一门 XML 方言，标签是组件，
+        属性里可以嵌 OSL 表达式。一个应用就是同名的一对文件。
+      </p>
 
-      <figure class="os-window">
-        <span class="os-hud os-hud--tl" aria-hidden="true"></span>
-        <span class="os-hud os-hud--tr" aria-hidden="true"></span>
-        <span class="os-hud os-hud--bl" aria-hidden="true"></span>
-        <span class="os-hud os-hud--br" aria-hidden="true"></span>
-        <div class="os-window__bar">
-          <span class="os-dot"></span>
-          <span class="os-dot"></span>
-          <span class="os-dot"></span>
-          <span class="os-window__title">桌面 — Oriel System</span>
-        </div>
-        <img src="assets/screenshots/light.jpg" alt="Oriel System 桌面">
-      </figure>
-    </div>
-  </section>
-
-  <section class="os-points">
-    <article>
-      <img class="os-ico os-ico--lg" src="assets/icons/window-maximize.svg" alt="">
-      <h2>界面不是模板</h2>
-      <p>任务栏、开始菜单、通知中心都是 <code>shell.oml</code> 里的标签，行为在同目录的 <code>shell.osl</code> 里。</p>
-    </article>
-    <article>
-      <img class="os-ico os-ico--lg" src="assets/icons/refresh.svg" alt="">
-      <h2>改完就生效</h2>
-      <p><code>/usr/share</code> 是可写的运行副本。在文件管理器里改一行，刷新一下桌面就变了，没有构建步骤。</p>
-    </article>
-    <article>
-      <img class="os-ico os-ico--lg" src="assets/icons/code.svg" alt="">
-      <h2>语言能描述自己</h2>
-      <p>用 OSL 写 OSL 的解析器，再把语法树编译成 JS。自举解决"能描述自己"，编译解决"跑得够快"。</p>
-    </article>
-  </section>
-
-  <section class="os-band">
-    <div class="os-band__inner">
-      <p class="os-band__label">两门语言</p>
-      <div class="os-langs">
-        <div class="os-lang">
-          <div class="os-lang__head">
-            <img class="os-ico" src="assets/icons/app-terminal.svg" alt="">
-            <h2>OSL</h2>
-            <span>逻辑</span>
-          </div>
-          <p class="os-lang__desc">
-            缩进敏感，同步执行。没有 Promise，读文件直接拿返回值；变量没声明就赋值会当场报错。
-          </p>
-          <pre><code><span class="tk-k">let</span> count = 0
+      <div class="os-pair">
+        <div>
+          <p class="os-file">counter.osl</p>
+<pre><code><span class="tk-k">let</span> count = 0
 
 <span class="tk-k">fn</span> bump():
-    count += 1
-    refresh()</code></pre>
-          <a class="os-link" href="osl/01-overview/">语言文档</a>
+    count += 1</code></pre>
         </div>
-
-        <div class="os-lang">
-          <div class="os-lang__head">
-            <img class="os-ico" src="assets/icons/layers.svg" alt="">
-            <h2>OML</h2>
-            <span>界面</span>
-          </div>
-          <p class="os-lang__desc">
-            XML 方言。标签是组件，属性值是 OSL 表达式，每次刷新重新求值。一个应用就是一对文件。
-          </p>
-          <pre><code>&lt;<span class="tk-k">VBox</span> pad=<span class="tk-s">"16"</span> gap=<span class="tk-s">"10"</span>&gt;
+        <div>
+          <p class="os-file">counter.oml</p>
+<pre><code>&lt;<span class="tk-k">VBox</span> pad=<span class="tk-s">"16"</span>&gt;
   &lt;<span class="tk-k">Label</span> text=<span class="tk-s">"点了 {count} 次"</span>/&gt;
-  &lt;<span class="tk-k">Button</span> text=<span class="tk-s">"加一"</span> onclick=<span class="tk-s">"bump()"</span>/&gt;
+  &lt;<span class="tk-k">Button</span> text=<span class="tk-s">"加一"</span>
+          onclick=<span class="tk-s">"bump()"</span>/&gt;
 &lt;/<span class="tk-k">VBox</span>&gt;</code></pre>
-          <a class="os-link" href="oml/01-overview/">界面文档</a>
         </div>
       </div>
+
+      <p class="os-note">
+        两门语言靠花括号连接。<code>{count}</code> 里的表达式每次刷新重算，
+        所以脚本只改变量，不用告诉界面"你该更新了"。
+      </p>
     </div>
   </section>
 
-  <section class="os-end">
-    <img class="os-end__mark" src="assets/icons/os-logo.svg" alt="">
-    <h2>从哪开始都行</h2>
-    <p>想改界面、想写脚本、想知道升级为什么不冲掉你的改动 —— 三条路都有文档，也都有出错的兜底。</p>
-    <div class="os-actions">
-      <a class="os-btn os-btn--solid" href="start/">快速开始</a>
-      <a class="os-btn os-btn--line" href="apps/">应用文档</a>
-      <a class="os-btn os-btn--line" href="impl/">实现细节</a>
+  <section class="os-chapter">
+    <p class="os-num">02</p>
+    <div class="os-chapter__body">
+      <h2>三个设计决定</h2>
+      <dl class="os-spec">
+        <dt>界面不是模板</dt>
+        <dd>任务栏、开始菜单、通知中心都是 <code>shell.oml</code> 里的标签，行为在同目录的 <code>shell.osl</code>。没有硬编码的控件。</dd>
+
+        <dt>改完就生效</dt>
+        <dd><code>/usr/share</code> 是可写的运行副本。改文件、刷新页面，没有构建步骤。改坏外壳会自动回退出厂版本。</dd>
+
+        <dt>语言能描述自己</dt>
+        <dd>用 OSL 写 OSL 的解析器，再把语法树编译成 JS。自举证明能描述自己，编译保证跑得够快。</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="os-chapter">
+    <p class="os-num">03</p>
+    <div class="os-chapter__body">
+      <h2>从哪读起</h2>
+      <ul class="os-links">
+        <li><a href="start/">快速开始</a><span>系统由哪三层组成，第一次打开会看到什么，改东西的三条路</span></li>
+        <li><a href="osl/01-overview/">OSL 语言</a><span>从值、语句到函数与类，一本可以按顺序读的教材</span></li>
+        <li><a href="oml/01-overview/">OML 界面</a><span>用标签描出窗口，用花括号把数据接上去</span></li>
+        <li><a href="impl/">实现</a><span>源码怎么进内存，升级为什么不冲掉你的改动</span></li>
+      </ul>
     </div>
   </section>
 
