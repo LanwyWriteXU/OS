@@ -194,7 +194,7 @@
 }
 
 .os-boot .os-actions {
-  justify-content: center;
+  justify-content: flex-start;
   margin-top: 1.8rem;
   opacity: 0;
   transition: opacity .5s ease;
@@ -459,4 +459,11 @@
 .md-content__inner:has(.os-home)::before,
 .md-content__inner:has(.os-home)::after {
   display: none;
+}
+
+/* 按钮行 */
+.os-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
 }
