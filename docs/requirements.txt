@@ -1,0 +1,4 @@
+# 文档站依赖：版本固定，避免 Material 升级导致样式或 --strict 构建失败
+mkdocs==1.6.1
+mkdocs-material==9.6.17
+pymdown-extensions==10.16.1

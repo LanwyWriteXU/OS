@@ -1,5 +1,6 @@
 site_name: Oriel System 文档
 site_description: Oriel System — 用 OSL 与 OML 两门语言搭起来的玩具桌面系统
+site_url: https://cyberneko.cn/OS/docs/
 repo_url: https://github.com/LanwyWriteXU/OS
 repo_name: OS
 
