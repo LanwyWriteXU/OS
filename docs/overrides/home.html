@@ -7,26 +7,33 @@
 {% block content -%}
 <div class="os-home">
 
-  <header class="os-head">
-    <p class="os-kicker">Oriel System 1.1 · Origin</p>
-    <h1>两门语言，<br>一个可以改的桌面。</h1>
-    <p class="os-intro">
-      窗口、任务栏、文件管理器、终端，全部由系统自己的脚本语言和标记语言写成。
-      在文件管理器里改一行，刷新一下，桌面就变了。
-    </p>
-    <div class="os-actions">
-      <a class="os-btn os-btn--solid" href="start/">开始读</a>
-      <a class="os-btn" href="start/gallery/">看截图</a>
-    </div>
-  </header>
+  <section class="os-stage" id="os-stage">
 
-  <figure class="os-plate">
-    <img src="assets/screenshots/ide.jpg" alt="Oriel System 桌面">
-    <figcaption>
-      <span>深色主题 · Windows 布局 · IDE 里跑一段 OSL</span>
-      <span>1440 × 900</span>
-    </figcaption>
-  </figure>
+    <div class="os-term" id="os-term" aria-hidden="true">
+      <p class="os-tline">
+        <span class="os-u">admin</span><span class="os-dim">@</span><span class="os-u">origin</span><span class="os-dim">:</span><span class="os-p">~</span><span class="os-dim">$</span>
+        <span class="os-cmd" id="os-cmd1"></span><span class="os-caret" id="os-caret1"></span>
+      </p>
+      <p class="os-tline os-out" id="os-out1"></p>
+      <p class="os-tline" id="os-line2">
+        <span class="os-u">admin</span><span class="os-dim">@</span><span class="os-u">origin</span><span class="os-dim">:</span><span class="os-p">~</span><span class="os-dim">$</span>
+        <span class="os-cmd" id="os-cmd2"></span><span class="os-caret" id="os-caret2"></span>
+      </p>
+      <div class="os-out" id="os-out2"></div>
+    </div>
+
+    <div class="os-boot" id="os-boot">
+      <img class="os-boot__logo" src="assets/icons/os-logo-nocolor.svg" alt="">
+      <p class="os-boot__name"><span class="n">Oriel</span><span class="q">System</span><span class="v">Origin</span></p>
+      <div class="os-boot__bar"><i></i></div>
+      <p class="os-boot__text">从两个简单的玩具开始，到一个更大的<strong>玩具</strong>。</p>
+      <div class="os-actions">
+        <a class="os-btn os-btn--solid" href="start/">开始读</a>
+        <a class="os-btn" href="start/gallery/">看截图</a>
+      </div>
+    </div>
+
+  </section>
 
   <section class="os-chapter">
     <p class="os-num">01</p>
@@ -97,4 +104,143 @@
   </section>
 
 </div>
+
+<script>
+(function () {
+  var stage = document.getElementById('os-stage');
+  if (!stage) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+
+  stage.classList.add('is-anim');
+
+  var cmd1 = document.getElementById('os-cmd1');
+  var out1 = document.getElementById('os-out1');
+  var line2 = document.getElementById('os-line2');
+  var cmd2 = document.getElementById('os-cmd2');
+  var out2 = document.getElementById('os-out2');
+  var caret1 = document.getElementById('os-caret1');
+  var caret2 = document.getElementById('os-caret2');
+
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function type(el, text, speed) {
+    return new Promise(function (done) {
+      var i = 0;
+      (function step() {
+        el.textContent = text.slice(0, ++i);
+        if (i < text.length) setTimeout(step, speed);
+        else done();
+      })();
+    });
+  }
+
+  function buildFastfetch() {
+    var O = ['.###.', '#...#', '#...#', '#...#', '#...#', '.###.'];
+    var S = ['.####', '#....', '#....', '.###.', '....#', '####.'];
+    var rows = [];
+    for (var y = 0; y < 6; y++) rows.push(' ' + O[y] + ' ' + S[y]);
+
+    var art = document.createElement('div');
+    art.className = 'os-art';
+    rows.forEach(function (row, y) {
+      for (var x = 0; x < row.length; x++) {
+        var cell = document.createElement('i');
+        if (row[x] === '#') {
+          cell.className = 'on c' + (y < 2 ? 0 : y < 4 ? 1 : 2);
+        }
+        art.appendChild(cell);
+      }
+    });
+
+    var data = [
+      ['OS', 'Oriel System 1.1 "Origin" x86_64'],
+      ['Host', 'Origin Virtual Machine'],
+      ['Kernel', 'osk 1.1.0 (oml-runtime)'],
+      ['Uptime', '12 mins'],
+      ['Shell', 'osh 1.1'],
+      ['DE', 'OML Shell 1.1'],
+      ['WM', 'OWM (Windows chrome)'],
+      ['Terminal', 'oterm'],
+      ['CPU', '8 × Virtual Core @ 3.2 GHz'],
+      ['Memory', '96 MiB / 512 MiB'],
+      ['Disk', '412 files · 2.4 MB'],
+      ['Resolution', '1440x900'],
+      ['Theme', 'Dark · Windows'],
+      ['Locale', 'zh_CN.UTF-8']
+    ];
+
+    var info = document.createElement('div');
+    info.className = 'os-info';
+    var who = document.createElement('p');
+    who.className = 'who';
+    who.innerHTML = '<b>admin</b><span>@</span><b>origin</b>';
+    info.appendChild(who);
+    var rule = document.createElement('p');
+    rule.className = 'rule';
+    textRule(rule);
+    info.appendChild(rule);
+    data.forEach(function (pair) {
+      var p = document.createElement('p');
+      p.className = 'kv';
+      var k = document.createElement('span');
+      k.className = 'k';
+      k.textContent = pair[0];
+      var v = document.createElement('span');
+      v.className = 'v';
+      v.textContent = pair[1];
+      p.appendChild(k);
+      p.appendChild(v);
+      info.appendChild(p);
+    });
+
+    var wrap = document.createElement('div');
+    wrap.className = 'os-ff';
+    wrap.appendChild(art);
+    wrap.appendChild(info);
+
+    var foot = document.createElement('p');
+    foot.className = 'os-ff__foot';
+    foot.textContent = 'OSL 1.1 · OML 1.1 · IndexedDB VFS';
+
+    var box = document.createElement('div');
+    box.className = 'os-ffbox';
+    box.appendChild(wrap);
+    box.appendChild(foot);
+    return box;
+  }
+
+  function textRule(el) {
+    el.textContent = '──────────────────────';
+  }
+
+  async function run() {
+    line2.style.visibility = 'hidden';
+    out1.style.visibility = 'hidden';
+
+    await sleep(500);
+    await type(cmd1, 'whoami', 85);
+    await sleep(260);
+    out1.textContent = 'Admin';
+    out1.style.visibility = 'visible';
+    caret1.style.display = 'none';
+    await sleep(520);
+
+    line2.style.visibility = 'visible';
+    await type(cmd2, 'fastfetch', 65);
+    await sleep(200);
+    caret2.style.display = 'none';
+    out2.appendChild(buildFastfetch());
+    await sleep(3000);
+
+    stage.classList.add('is-boot');
+    await sleep(900);
+    stage.classList.add('is-text');
+    await sleep(500);
+    stage.classList.add('is-act');
+  }
+
+  run();
+})();
+</script>
 {%- endblock %}

@@ -1,55 +1,244 @@
-/* 首页：编辑式版面，只作用于 .os-home */
+/* 首页：终端开场 + 开机屏，然后编辑式章节。只作用于 .os-home */
 
 .os-home {
   --os-line: var(--md-default-fg-color--lightest);
   --os-muted: var(--md-default-fg-color--light);
   --os-ink: var(--md-typeset-color);
   --os-accent: var(--md-primary-fg-color);
-  padding: 1.2rem 0 3rem;
+  padding: 0 0 3rem;
 }
 
-/* ---------- 标题区 ---------- */
+/* ================= 开场舞台 ================= */
 
-.os-kicker {
-  display: flex;
-  align-items: center;
-  gap: .5rem;
-  margin: 0 0 1.1rem;
-  font-family: var(--md-code-font, monospace);
-  font-size: .6rem;
-  letter-spacing: .14em;
-  color: var(--os-muted);
+.os-stage {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  min-height: min(84vh, 660px);
+  display: grid;
+  place-items: center;
+  padding: 3.2rem 1.4rem;
+  background: #090c12;
+  color: #dfe8ff;
+  font-family: var(--md-code-font, ui-monospace, monospace);
+  overflow: hidden;
 }
 
-.os-kicker::before {
-  content: "";
-  width: .55rem;
-  height: 1px;
-  background: var(--os-accent);
+/* ---------- 终端 ---------- */
+
+.os-term {
+  grid-area: 1 / 1;
+  display: none;
+  width: 100%;
+  max-width: 54rem;
+  font-size: .74rem;
+  line-height: 1.85;
+  color: #cfd9ea;
+  transition: opacity .55s ease, transform .55s ease;
 }
 
-.md-typeset .os-head h1 {
+.os-stage.is-anim .os-term { display: block; }
+.os-stage.is-boot .os-term { opacity: 0; transform: translateY(-10px); pointer-events: none; }
+
+.os-tline {
   margin: 0;
-  font-size: clamp(2.2rem, 4.4vw, 3rem);
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: -.025em;
-  color: var(--os-ink);
 }
 
-.md-typeset .os-intro {
-  margin: 1rem 0 1.4rem;
-  max-width: 33rem;
-  font-size: .8rem;
-  line-height: 2;
-  color: var(--os-muted);
+.os-out {
+  margin: 0;
 }
 
-.os-actions {
+.os-tline #os-out1,
+.os-out #os-out1 {
+  margin: 0 0 .1rem;
+}
+
+.os-u { color: #79e08a; }
+.os-p { color: #5fd7e0; }
+.os-dim { color: #6b7a90; }
+
+.os-caret {
+  display: inline-block;
+  width: .5em;
+  height: 1.05em;
+  margin-left: .12em;
+  vertical-align: -.2em;
+  background: #dbe6f7;
+  animation: os-blink 1.05s steps(1) infinite;
+}
+
+/* fastfetch 输出 */
+.os-ffbox {
+  margin: .5rem 0 0;
+}
+
+.os-ff {
   display: flex;
-  flex-wrap: wrap;
-  gap: .5rem;
+  align-items: flex-start;
+  gap: 1.7rem;
 }
+
+.os-art {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(12, .6em);
+  grid-auto-rows: 1em;
+}
+
+.os-art i { display: block; }
+.os-art i.on.c0 { background: #59d6e6; }
+.os-art i.on.c1 { background: #5b8cff; }
+.os-art i.on.c2 { background: #c07bff; }
+
+.os-info {
+  font-size: .68rem;
+  line-height: 1.6;
+}
+
+.os-info p { margin: 0; }
+
+.os-info .who b { color: #79e08a; font-weight: 400; }
+.os-info .who span { color: #6b7a90; }
+
+.os-info .rule {
+  margin: 0 0 .3rem;
+  color: #34435c;
+  letter-spacing: -.06em;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.os-info .kv { display: flex; }
+.os-info .k { flex: none; width: 6.6em; color: #5fd7e0; }
+.os-info .v { color: #b9c6d8; }
+
+.os-ff__foot {
+  margin: .7rem 0 0;
+  color: #5d6d85;
+  font-size: .66rem;
+}
+
+/* ---------- 开机屏 ---------- */
+
+.os-boot {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .85rem;
+  width: 100%;
+  max-width: 40rem;
+  text-align: center;
+  opacity: 1;
+  transition: opacity .7s ease;
+}
+
+.os-stage.is-anim .os-boot { opacity: 0; }
+.os-stage.is-anim.is-boot .os-boot { opacity: 1; }
+
+.os-boot__logo {
+  width: 3.2rem;
+  height: 3.2rem;
+  filter: brightness(0) invert(1);
+  animation: os-breathe 3.2s ease-in-out infinite;
+}
+
+.os-boot__name {
+  display: flex;
+  align-items: baseline;
+  gap: .32rem;
+  margin: 0;
+  line-height: 1;
+  font-family: var(--md-text-font, system-ui), sans-serif;
+  color: #eaf1ff;
+}
+
+.os-boot__name .n { font-size: 1.55rem; font-weight: 700; letter-spacing: -.025em; }
+.os-boot__name .q { font-size: 1.55rem; font-weight: 300; letter-spacing: -.005em; }
+
+.os-boot__name .v {
+  font-size: .5rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  color: #7d8ba6;
+  transform: translateY(-.55rem);
+}
+
+.md-typeset .os-boot__text {
+  margin: .9rem 0 0;
+  font-family: var(--md-text-font, system-ui), sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  letter-spacing: .02em;
+  color: #cfd9ea;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+
+.os-stage.is-text .os-boot__text {
+  opacity: 1;
+  transform: none;
+}
+
+.md-typeset .os-boot__text strong {
+  color: var(--os-accent);
+  font-weight: 700;
+}
+
+.os-boot__bar {
+  width: 8.4rem;
+  height: 2px;
+  margin-top: .3rem;
+  background: rgba(255, 255, 255, .08);
+  overflow: hidden;
+}
+
+.os-boot__bar i {
+  display: block;
+  width: 30%;
+  height: 100%;
+  background: var(--os-accent);
+  animation: os-slide 1.25s ease-in-out infinite;
+}
+
+.os-boot .os-actions {
+  justify-content: center;
+  margin-top: .9rem;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .5s ease, transform .5s ease;
+}
+
+.os-stage.is-act .os-boot .os-actions {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes os-slide {
+  0%   { transform: translateX(-110%); }
+  100% { transform: translateX(420%); }
+}
+
+@keyframes os-breathe {
+  0%, 100% { opacity: .88; }
+  50%      { opacity: 1; }
+}
+
+@keyframes os-blink {
+  0%, 45%  { opacity: 1; }
+  50%, 95% { opacity: .12; }
+  100%     { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .os-boot__logo,
+  .os-boot__bar i,
+  .os-caret { animation: none; }
+}
+
+/* ================= 按钮 ================= */
 
 .md-typeset .os-btn {
   display: inline-flex;
@@ -58,6 +247,7 @@
   padding: 0 1rem;
   border: 1px solid var(--os-line);
   border-radius: 2px;
+  font-family: var(--md-text-font, system-ui), sans-serif;
   font-size: .7rem;
   color: var(--os-ink);
   text-decoration: none;
@@ -72,52 +262,45 @@
 .md-typeset .os-btn--solid {
   background: var(--os-accent);
   border-color: var(--os-accent);
-  color: #fff;
+  color: #2a1511;
 }
 
 .md-typeset .os-btn--solid:hover {
-  background: var(--md-primary-fg-color--dark, #007acc);
-  border-color: var(--md-primary-fg-color--dark, #007acc);
+  background: var(--md-primary-fg-color--light, #ffb4a2);
+  border-color: var(--md-primary-fg-color--light, #ffb4a2);
+  color: #2a1511;
+}
+
+.os-stage .os-btn {
+  border-color: rgba(255, 255, 255, .2);
+  color: #dfe8ff;
+}
+
+.os-stage .os-btn:hover {
+  border-color: var(--os-accent);
   color: #fff;
 }
 
-/* ---------- 截图版块 ---------- */
-
-.os-plate {
-  margin: 2.4rem 0 0;
-  border: 1px solid var(--os-line);
-  border-radius: 2px;
-  overflow: hidden;
-  background: var(--md-code-bg-color);
+.os-stage .os-btn--solid {
+  background: var(--os-accent);
+  border-color: var(--os-accent);
+  color: #2a1511;
 }
 
-.os-plate img {
-  display: block;
-  width: 100%;
-  height: auto;
+.os-stage .os-btn--solid:hover {
+  background: var(--md-primary-fg-color--light, #ffb4a2);
+  border-color: var(--md-primary-fg-color--light, #ffb4a2);
+  color: #2a1511;
 }
 
-.os-plate figcaption {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: .5rem .75rem;
-  border-top: 1px solid var(--os-line);
-  background: var(--md-default-bg-color);
-  font-family: var(--md-code-font, monospace);
-  font-size: .58rem;
-  letter-spacing: .02em;
-  color: var(--os-muted);
-}
-
-/* ---------- 章节 ---------- */
+/* ================= 章节 ================= */
 
 .os-chapter {
   display: grid;
   grid-template-columns: 3rem minmax(0, 1fr);
   gap: 1.2rem;
   padding: 2.6rem 0 0;
-  margin-top: 2.6rem;
+  margin-top: 2.8rem;
   border-top: 1px solid var(--os-line);
 }
 
@@ -263,19 +446,23 @@
   color: var(--os-muted);
 }
 
-/* ---------- 窄屏 ---------- */
+/* ================= 窄屏 ================= */
 
 @media (max-width: 60em) {
+  .os-stage {
+    min-height: 70vh;
+    padding: 2.4rem 1rem;
+  }
+  .os-ff {
+    flex-direction: column;
+    gap: .7rem;
+  }
   .os-chapter {
     grid-template-columns: minmax(0, 1fr);
     gap: .5rem;
   }
   .os-pair {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .os-plate figcaption {
-    flex-direction: column;
-    gap: .2rem;
   }
 }
 

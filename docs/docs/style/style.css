@@ -1,16 +1,34 @@
 :root > * {
-    /* Primary color shades */
-    --md-primary-fg-color:               #0099ff;
-    --md-primary-fg-color--light:        #40b0ff;
-    --md-primary-fg-color--dark:         #007acc;
-    --md-primary-bg-color:               #ffffff;
-    --md-primary-bg-color--light:        #cccccc;
-  
-    /* Accent color shades */
-    --md-accent-fg-color:                #0099ff;
-    --md-accent-fg-color--transparent:   #40b0ff;
-    --md-accent-bg-color:                #ffffff;
-    --md-accent-bg-color--light:         #c9c9c9;
+    /* Primary color shades：主题色 #ff9b86，主色上的文字用深色保证对比度 */
+    --md-primary-fg-color:               #ff9b86;
+    --md-primary-fg-color--light:        #ffb6a4;
+    --md-primary-fg-color--dark:         #e5826b;
+    --md-primary-bg-color:               #2a1511;
+    --md-primary-bg-color--light:        rgba(42, 21, 17, .72);
+
+    /* Accent color shades：浅色底上链接用深一档的粉，深色底上用原色 */
+    --md-accent-fg-color:                #d4583f;
+    --md-accent-fg-color--transparent:   rgba(212, 88, 63, .28);
+    --md-accent-bg-color:                #2a1511;
+    --md-accent-bg-color--light:         rgba(42, 21, 17, .72);
+}
+
+body[data-md-color-scheme="slate"] {
+    --md-accent-fg-color:              #ff9b86;
+    --md-accent-fg-color--transparent: rgba(255, 155, 134, .28);
+}
+
+/* 键帽：去掉 Material 默认的 ⌃ / ⎇ 前缀符号，只留文字 */
+.md-typeset .keys .key-control:before,
+.md-typeset .keys .key-alt:before,
+.md-typeset .keys .key-left-alt:before,
+.md-typeset .keys .key-right-alt:before,
+.md-typeset .keys .key-shift:before,
+.md-typeset .keys .key-command:before,
+.md-typeset .keys .key-meta:before,
+.md-typeset .keys .key-left-meta:before,
+.md-typeset .keys .key-right-meta:before {
+    content: none;
 }
 /* 系统自带图标：文档站里统一用这些 SVG，不用 Material 图标集 */
 .md-typeset .os-ico {
