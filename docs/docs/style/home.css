@@ -123,9 +123,7 @@
 
 .os-boot {
   grid-area: 1 / 1;
-  align-self: stretch;
-  justify-self: stretch;
-  position: relative;
+  position: static;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -133,16 +131,18 @@
   transition: opacity .8s ease;
 }
 
-.os-stage.is-anim .os-boot { opacity: 0; }
-.os-stage.is-anim.is-boot .os-boot { opacity: 1; }
+.os-stage.is-anim .os-boot {
+  opacity: 0;
+  transition: none;
+}
+.os-stage.is-anim.is-boot .os-boot { opacity: 1; transition: opacity .8s ease; }
 
 .os-boot__mark {
   position: absolute;
-  right: -16%;
-  top: 50%;
-  width: min(66vw, 44rem);
+  right: -12%;
+  top: -30%;
+  width: min(72vw, 48rem);
   height: auto;
-  transform: translateY(-50%);
   opacity: .07;
   filter: brightness(0) invert(1);
   pointer-events: none;
