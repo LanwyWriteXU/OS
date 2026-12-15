@@ -39,7 +39,7 @@
 }
 
 .os-stage.is-anim .os-term { display: block; }
-.os-stage.is-boot .os-term { opacity: 0; transform: translateY(-10px); pointer-events: none; }
+.os-stage.is-boot .os-term { opacity: 0; pointer-events: none; }
 
 .os-tline {
   margin: 0;
@@ -138,9 +138,9 @@
 
 .os-boot__mark {
   position: absolute;
-  right: -5%;
+  right: -16%;
   top: 50%;
-  width: min(46vw, 30rem);
+  width: min(66vw, 44rem);
   height: auto;
   transform: translateY(-50%);
   opacity: .07;
