@@ -177,15 +177,14 @@
   font-size: 1rem;
   line-height: 1.95;
   letter-spacing: .04em;
+  text-align: left;
   color: #b9c6d8;
   opacity: 0;
-  transform: translateY(8px);
-  transition: opacity .8s ease, transform .8s ease;
+  transition: opacity .8s ease;
 }
 
 .os-stage.is-text .os-boot__text {
   opacity: 1;
-  transform: none;
 }
 
 .md-typeset .os-boot__text strong {
@@ -198,13 +197,11 @@
   justify-content: center;
   margin-top: 1.8rem;
   opacity: 0;
-  transform: translateY(6px);
-  transition: opacity .5s ease, transform .5s ease;
+  transition: opacity .5s ease;
 }
 
 .os-stage.is-act .os-boot .os-actions {
   opacity: 1;
-  transform: none;
 }
 
 @keyframes os-blink {
