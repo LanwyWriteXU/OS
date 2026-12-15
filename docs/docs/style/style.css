@@ -56,9 +56,10 @@ body[data-md-color-scheme="slate"] {
   margin-right: 0;
 }
 
-/* 首页有整幅通栏，避免 100vw 引起横向滚动条 */
+/* 首页有整幅通栏，裁掉 100vw 造成的横向溢出；用 clip 而不是 hidden，
+   否则 body 会变成滚动容器，页头的 position:sticky 就失效了 */
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* 深色主题下，单色图标（stroke=currentColor 的 SVG）反相才看得见 */
