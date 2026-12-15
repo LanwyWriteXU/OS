@@ -23,13 +23,13 @@
     </div>
 
     <div class="os-boot" id="os-boot">
-      <img class="os-boot__logo" src="assets/icons/os-logo-nocolor.svg" alt="">
-      <p class="os-boot__name"><span class="n">Oriel</span><span class="q">System</span><span class="v">Origin</span></p>
-      <div class="os-boot__bar"><i></i></div>
-      <p class="os-boot__text">从两个简单的玩具开始，到一个更大的<strong>玩具</strong>。</p>
-      <div class="os-actions">
-        <a class="os-btn os-btn--solid" href="start/">开始读</a>
-        <a class="os-btn" href="start/gallery/">看截图</a>
+      <img class="os-boot__mark" src="assets/icons/os-logo-nocolor.svg" alt="" aria-hidden="true">
+      <div class="os-boot__inner">
+        <p class="os-boot__name"><span class="n">Oriel</span><span class="q">System</span></p>
+        <p class="os-boot__text">从两个简单的玩具开始，<br>到一个更大的<strong>玩具</strong>。</p>
+        <div class="os-actions">
+          <a class="os-btn os-btn--solid" href="start/">开始读</a>
+        </div>
       </div>
     </div>
 
@@ -109,6 +109,16 @@
 (function () {
   var stage = document.getElementById('os-stage');
   if (!stage) return;
+
+  // 首屏撑满：从标签栏下沿一直到视口底部
+  function fit() {
+    var top = stage.getBoundingClientRect().top + window.scrollY;
+    var h = window.innerHeight - top;
+    stage.style.minHeight = Math.max(420, h) + 'px';
+  }
+  fit();
+  window.addEventListener('resize', fit);
+
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
 

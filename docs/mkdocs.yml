@@ -68,7 +68,7 @@ theme:
   name: material
   custom_dir: overrides
   language: zh
-  logo: assets/icons/os-logo.svg
+  logo: assets/icons/os-logo-nocolor.svg
   favicon: assets/icons/os-logo.svg
   icon:
     previous: fontawesome/solid/angle-left

@@ -119,62 +119,68 @@
   font-size: .66rem;
 }
 
-/* ---------- 开机屏 ---------- */
+/* ---------- 开机屏：右侧淡出的大 logo + 正中大字 + 两行 slogan ---------- */
 
 .os-boot {
   grid-area: 1 / 1;
+  align-self: stretch;
+  justify-self: stretch;
+  position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: .85rem;
-  width: 100%;
-  max-width: 40rem;
-  text-align: center;
+  justify-content: center;
   opacity: 1;
-  transition: opacity .7s ease;
+  transition: opacity .8s ease;
 }
 
 .os-stage.is-anim .os-boot { opacity: 0; }
 .os-stage.is-anim.is-boot .os-boot { opacity: 1; }
 
-.os-boot__logo {
-  width: 3.2rem;
-  height: 3.2rem;
+.os-boot__mark {
+  position: absolute;
+  right: -5%;
+  top: 50%;
+  width: min(46vw, 30rem);
+  height: auto;
+  transform: translateY(-50%);
+  opacity: .07;
   filter: brightness(0) invert(1);
-  animation: os-breathe 3.2s ease-in-out infinite;
+  pointer-events: none;
+  user-select: none;
 }
 
-.os-boot__name {
+.os-boot__inner {
+  position: relative;
+  z-index: 1;
+  padding: 0 1.2rem;
+  text-align: center;
+}
+
+.md-typeset .os-boot__name {
   display: flex;
   align-items: baseline;
-  gap: .32rem;
+  justify-content: center;
+  gap: .38rem;
   margin: 0;
-  line-height: 1;
   font-family: var(--md-text-font, system-ui), sans-serif;
-  color: #eaf1ff;
+  font-size: clamp(2.4rem, 5vw, 3.4rem);
+  line-height: 1.05;
+  color: #f4f8ff;
 }
 
-.os-boot__name .n { font-size: 1.55rem; font-weight: 700; letter-spacing: -.025em; }
-.os-boot__name .q { font-size: 1.55rem; font-weight: 300; letter-spacing: -.005em; }
-
-.os-boot__name .v {
-  font-size: .5rem;
-  font-weight: 600;
-  letter-spacing: .14em;
-  color: #7d8ba6;
-  transform: translateY(-.55rem);
-}
+.os-boot__name .n { font-weight: 700; letter-spacing: -.03em; }
+.os-boot__name .q { font-weight: 300; letter-spacing: -.01em; }
 
 .md-typeset .os-boot__text {
-  margin: .9rem 0 0;
+  margin: 1.3rem 0 0;
   font-family: var(--md-text-font, system-ui), sans-serif;
-  font-size: 1.05rem;
-  line-height: 1.7;
-  letter-spacing: .02em;
-  color: #cfd9ea;
+  font-size: 1rem;
+  line-height: 1.95;
+  letter-spacing: .04em;
+  color: #b9c6d8;
   opacity: 0;
-  transform: translateY(6px);
-  transition: opacity .7s ease, transform .7s ease;
+  transform: translateY(8px);
+  transition: opacity .8s ease, transform .8s ease;
 }
 
 .os-stage.is-text .os-boot__text {
@@ -185,27 +191,12 @@
 .md-typeset .os-boot__text strong {
   color: var(--os-accent);
   font-weight: 700;
-}
-
-.os-boot__bar {
-  width: 8.4rem;
-  height: 2px;
-  margin-top: .3rem;
-  background: rgba(255, 255, 255, .08);
-  overflow: hidden;
-}
-
-.os-boot__bar i {
-  display: block;
-  width: 30%;
-  height: 100%;
-  background: var(--os-accent);
-  animation: os-slide 1.25s ease-in-out infinite;
+  letter-spacing: .02em;
 }
 
 .os-boot .os-actions {
   justify-content: center;
-  margin-top: .9rem;
+  margin-top: 1.8rem;
   opacity: 0;
   transform: translateY(6px);
   transition: opacity .5s ease, transform .5s ease;
@@ -216,16 +207,6 @@
   transform: none;
 }
 
-@keyframes os-slide {
-  0%   { transform: translateX(-110%); }
-  100% { transform: translateX(420%); }
-}
-
-@keyframes os-breathe {
-  0%, 100% { opacity: .88; }
-  50%      { opacity: 1; }
-}
-
 @keyframes os-blink {
   0%, 45%  { opacity: 1; }
   50%, 95% { opacity: .12; }
@@ -233,8 +214,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .os-boot__logo,
-  .os-boot__bar i,
   .os-caret { animation: none; }
 }
 
@@ -471,4 +450,16 @@
 .md-content__inner:has(.os-home) {
   margin-top: 0;
   padding-top: 0;
+}
+
+/* 首页正文只有一个块：flex 排掉首个子节点前的空白盒，避免标签栏下露一条缝 */
+.md-content__inner:has(.os-home) {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Material 在内容区首尾塞了 8px 高的 ::before / ::after 清浮动，首页不需要 */
+.md-content__inner:has(.os-home)::before,
+.md-content__inner:has(.os-home)::after {
+  display: none;
 }
