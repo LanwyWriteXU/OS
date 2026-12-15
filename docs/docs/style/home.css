@@ -424,14 +424,35 @@
 
 /* ================= 窄屏 ================= */
 
-@media (max-width: 60em) {
-  .os-stage {
-    min-height: 70vh;
-    padding: 2.4rem 1rem;
+@media (max-width: 76.1875em) {
+  .os-term {
+    font-size: .68rem;
+  }
+  .os-info {
+    font-size: .62rem;
+    line-height: 1.5;
   }
   .os-ff {
-    flex-direction: column;
-    gap: .7rem;
+    gap: 1.1rem;
+  }
+}
+
+@media (max-height: 760px) {
+  .os-term {
+    font-size: .64rem;
+  }
+  .os-info {
+    font-size: .58rem;
+    line-height: 1.45;
+  }
+  .os-ff__foot {
+    display: none;
+  }
+}
+
+@media (max-width: 60em) {
+  .os-stage {
+    padding: 2.2rem 1rem;
   }
   .os-chapter {
     grid-template-columns: minmax(0, 1fr);
@@ -439,6 +460,13 @@
   }
   .os-pair {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 42em) {
+  .os-ff {
+    flex-direction: column;
+    gap: .7rem;
   }
 }
 
